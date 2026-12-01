@@ -1,0 +1,690 @@
+{
+  "generated_at": "2026-12-01T19:10:25Z",
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+    "cpu_cores": 8,
+    "ram_gb": 15.9,
+    "os": "Windows 11",
+    "python": "3.13.5"
+  },
+  "dataset": {
+    "total_documents": 190,
+    "synthetic_documents": 175,
+    "real_world_sroie_documents": 15
+  },
+  "rules_only_full": {
+    "mode": "rules_only",
+    "llm_model": null,
+    "documents_evaluated": 190,
+    "valid_documents_expected": 180,
+    "valid_documents_succeeded": 180,
+    "document_success_rate_pct": 100.0,
+    "unexpected_failure_rate_pct": 0.0,
+    "corrupt_files_tested": 10,
+    "corrupt_files_cleanly_rejected": 10,
+    "overall_field_exact_pct": 98.35,
+    "overall_field_normalized_pct": 98.42,
+    "field_accuracy": {
+      "invoice_number": {
+        "total": 198,
+        "exact_pct": 100.0,
+        "normalized_pct": 100.0
+      },
+      "invoice_date": {
+        "total": 215,
+        "exact_pct": 97.21,
+        "normalized_pct": 97.21
+      },
+      "supplier_name": {
+        "total": 215,
+        "exact_pct": 95.35,
+        "normalized_pct": 95.81
+      },
+      "customer_name": {
+        "total": 200,
+        "exact_pct": 100.0,
+        "normalized_pct": 100.0
+      },
+      "subtotal": {
+        "total": 200,
+        "exact_pct": 100.0,
+        "normalized_pct": 100.0
+      },
+      "tax": {
+        "total": 200,
+        "exact_pct": 100.0,
+        "normalized_pct": 100.0
+      },
+      "total": {
+        "total": 213,
+        "exact_pct": 94.84,
+        "normalized_pct": 94.84
+      },
+      "currency": {
+        "total": 200,
+        "exact_pct": 100.0,
+        "normalized_pct": 100.0
+      }
+    },
+    "line_items": {
+      "tp": 484,
+      "fp": 0,
+      "fn": 118,
+      "precision_pct": 100.0,
+      "recall_pct": 80.4,
+      "f1_pct": 89.13
+    },
+    "validation_flags": {
+      "tp": 15,
+      "fp": 13,
+      "fn": 0,
+      "precision_pct": 53.57,
+      "recall_pct": 100.0
+    },
+    "grounding": {
+      "non_null_values": 1649,
+      "grounded_with_source_proof": 1649,
+      "grounded_rate_pct": 100.0,
+      "ungrounded_rejections_to_null": 5
+    },
+    "performance": {
+      "total_pages": 215,
+      "wall_time_secs": 323.56,
+      "throughput_pages_per_min": 39.9,
+      "doc_p50_ms": 62.0,
+      "doc_p95_ms": 5591.8,
+      "doc_mean_ms": 1792.3,
+      "page_p50_ms": 42.6,
+      "page_p95_ms": 5345.9
+    },
+    "by_format": {
+      "corrupt_or_invalid": {
+        "docs": 10,
+        "success": 0,
+        "failed": 10,
+        "pages": 0,
+        "field_norm_accuracy_pct": null,
+        "p50_ms": 0.1,
+        "p95_ms": 6.4
+      },
+      "csv": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 35.0,
+        "p95_ms": 59.2
+      },
+      "jpg": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 2772.9,
+        "p95_ms": 3790.3
+      },
+      "pdf_digital": {
+        "docs": 45,
+        "success": 45,
+        "failed": 0,
+        "pages": 45,
+        "field_norm_accuracy_pct": 99.72,
+        "p50_ms": 25.1,
+        "p95_ms": 41.9
+      },
+      "pdf_multi_invoice": {
+        "docs": 5,
+        "success": 5,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 72.0,
+        "p95_ms": 88.9
+      },
+      "pdf_scanned": {
+        "docs": 20,
+        "success": 20,
+        "failed": 0,
+        "pages": 20,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 5029.3,
+        "p95_ms": 5729.1
+      },
+      "png": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 3345.1,
+        "p95_ms": 4093.4
+      },
+      "sroie_real_jpg": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 44.44,
+        "p50_ms": 4521.5,
+        "p95_ms": 5453.5
+      },
+      "tiff_multiframe": {
+        "docs": 10,
+        "success": 10,
+        "failed": 0,
+        "pages": 20,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 5621.0,
+        "p95_ms": 7158.3
+      },
+      "validation_trap": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 15,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 41.4,
+        "p95_ms": 46.9
+      },
+      "xls": {
+        "docs": 10,
+        "success": 10,
+        "failed": 0,
+        "pages": 10,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 17.1,
+        "p95_ms": 25.7
+      },
+      "xlsx": {
+        "docs": 15,
+        "success": 15,
+        "failed": 0,
+        "pages": 30,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 61.3,
+        "p95_ms": 111.8
+      }
+    },
+    "failure_examples": [
+      {
+        "id": "doc_036",
+        "format": "pdf_digital",
+        "field": "invoice_date",
+        "expected": "2026-10-05",
+        "predicted": "2026-05-10"
+      },
+      {
+        "id": "doc_052",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_056",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_059",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_061",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_068",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_070",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_074",
+        "format": "jpg",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_081",
+        "format": "jpg",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_101",
+        "format": "tiff_multiframe",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_104",
+        "format": "tiff_multiframe",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_105",
+        "format": "tiff_multiframe",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_109",
+        "format": "tiff_multiframe",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_110",
+        "format": "tiff_multiframe",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "sroie_001",
+        "format": "sroie_real_jpg",
+        "field": "supplier_name",
+        "expected": "OJC MARKETING SDN BHD",
+        "predicted": "tan chay yee"
+      }
+    ]
+  },
+  "gemini_comparison": {
+    "slice_size": 30,
+    "rules_only_slice": {
+      "mode": "rules_only_slice",
+      "llm_model": null,
+      "documents_evaluated": 30,
+      "valid_documents_expected": 30,
+      "valid_documents_succeeded": 30,
+      "document_success_rate_pct": 100.0,
+      "unexpected_failure_rate_pct": 0.0,
+      "corrupt_files_tested": 0,
+      "corrupt_files_cleanly_rejected": 0,
+      "overall_field_exact_pct": 84.24,
+      "overall_field_normalized_pct": 84.85,
+      "field_accuracy": {
+        "invoice_number": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "invoice_date": {
+          "total": 30,
+          "exact_pct": 83.33,
+          "normalized_pct": 83.33
+        },
+        "supplier_name": {
+          "total": 30,
+          "exact_pct": 66.67,
+          "normalized_pct": 70.0
+        },
+        "customer_name": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "subtotal": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "tax": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "total": {
+          "total": 30,
+          "exact_pct": 63.33,
+          "normalized_pct": 63.33
+        },
+        "currency": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        }
+      },
+      "line_items": {
+        "tp": 38,
+        "fp": 0,
+        "fn": 3,
+        "precision_pct": 100.0,
+        "recall_pct": 92.68,
+        "f1_pct": 96.2
+      },
+      "validation_flags": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision_pct": 0.0,
+        "recall_pct": 0.0
+      },
+      "grounding": {
+        "non_null_values": 173,
+        "grounded_with_source_proof": 173,
+        "grounded_rate_pct": 100.0,
+        "ungrounded_rejections_to_null": 5
+      },
+      "performance": {
+        "total_pages": 30,
+        "wall_time_secs": 6.27,
+        "throughput_pages_per_min": 287.0,
+        "doc_p50_ms": 96.7,
+        "doc_p95_ms": 738.5,
+        "doc_mean_ms": 208.5,
+        "page_p50_ms": 96.7,
+        "page_p95_ms": 738.5
+      },
+      "by_format": {
+        "jpg": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 63.1,
+          "p95_ms": 190.3
+        },
+        "pdf_digital": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 21.3,
+          "p95_ms": 29.0
+        },
+        "pdf_scanned": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 728.7,
+          "p95_ms": 750.9
+        },
+        "sroie_real_jpg": {
+          "docs": 15,
+          "success": 15,
+          "failed": 0,
+          "pages": 15,
+          "field_norm_accuracy_pct": 44.44,
+          "p50_ms": 99.7,
+          "p95_ms": 371.2
+        }
+      },
+      "failure_examples": [
+        {
+          "id": "sroie_001",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "OJC MARKETING SDN BHD",
+          "predicted": "tan chay yee"
+        },
+        {
+          "id": "sroie_002",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "OJC MARKETING SDN BHD",
+          "predicted": "OJC MARKETING SDN BHD ROC NO: 538358-H tan chay yee"
+        },
+        {
+          "id": "sroie_002",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "02/01/2019",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_002",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "170.00",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_003",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "PERNIAGAAN ZHENG HUI",
+          "predicted": "102038"
+        },
+        {
+          "id": "sroie_003",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "436.20",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_005",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "18/01/2018",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_005",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "38.90",
+          "predicted": "6"
+        },
+        {
+          "id": "sroie_006",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "7.30",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_007",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "29/01/2018",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_007",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "6.35",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_008",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "31/12/2017",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_008",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "7.95",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_010",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "LIGHTROOM GALLERY SDN BHD",
+          "predicted": "LIGHTROOM GALLERY SDN BHD No: 28, JALAN ASTANA 1C"
+        },
+        {
+          "id": "sroie_010",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "278.80",
+          "predicted": "None"
+        }
+      ]
+    },
+    "gemini_slice": {
+      "mode": "gemini",
+      "llm_model": "gemini-3.1-flash-lite",
+      "documents_evaluated": 30,
+      "valid_documents_expected": 30,
+      "valid_documents_succeeded": 30,
+      "document_success_rate_pct": 100.0,
+      "unexpected_failure_rate_pct": 0.0,
+      "corrupt_files_tested": 0,
+      "corrupt_files_cleanly_rejected": 0,
+      "overall_field_exact_pct": 96.36,
+      "overall_field_normalized_pct": 97.58,
+      "field_accuracy": {
+        "invoice_number": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "invoice_date": {
+          "total": 30,
+          "exact_pct": 90.0,
+          "normalized_pct": 90.0
+        },
+        "supplier_name": {
+          "total": 30,
+          "exact_pct": 90.0,
+          "normalized_pct": 96.67
+        },
+        "customer_name": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "subtotal": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "tax": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "total": {
+          "total": 30,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        },
+        "currency": {
+          "total": 15,
+          "exact_pct": 100.0,
+          "normalized_pct": 100.0
+        }
+      },
+      "line_items": {
+        "tp": 39,
+        "fp": 1,
+        "fn": 2,
+        "precision_pct": 97.5,
+        "recall_pct": 95.12,
+        "f1_pct": 96.3
+      },
+      "validation_flags": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision_pct": 0.0,
+        "recall_pct": 0.0
+      },
+      "grounding": {
+        "non_null_values": 211,
+        "grounded_with_source_proof": 211,
+        "grounded_rate_pct": 100.0,
+        "ungrounded_rejections_to_null": 3
+      },
+      "performance": {
+        "total_pages": 30,
+        "wall_time_secs": 579.49,
+        "throughput_pages_per_min": 3.1,
+        "doc_p50_ms": 16012.7,
+        "doc_p95_ms": 53814.9,
+        "doc_mean_ms": 19315.7,
+        "page_p50_ms": 16012.7,
+        "page_p95_ms": 53814.9
+      },
+      "by_format": {
+        "jpg": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 5374.8,
+          "p95_ms": 15209.0
+        },
+        "pdf_digital": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 16319.7,
+          "p95_ms": 32226.8
+        },
+        "pdf_scanned": {
+          "docs": 5,
+          "success": 5,
+          "failed": 0,
+          "pages": 5,
+          "field_norm_accuracy_pct": 100.0,
+          "p50_ms": 24742.3,
+          "p95_ms": 49199.2
+        },
+        "sroie_real_jpg": {
+          "docs": 15,
+          "success": 15,
+          "failed": 0,
+          "pages": 15,
+          "field_norm_accuracy_pct": 91.11,
+          "p50_ms": 16660.5,
+          "p95_ms": 55135.0
+        }
+      },
+      "failure_examples": [
+        {
+          "id": "sroie_002",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "02/01/2019",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_005",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "18/01/2018",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_012",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "SECURE PARKING CORPORATION S/B",
+          "predicted": "SECUREPARKING CORPORATION S/B"
+        },
+        {
+          "id": "sroie_014",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "22 MAR 18",
+          "predicted": "None"
+        },
+        {
+          "id": "doc_052",
+          "format": "pdf_scanned",
+          "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        },
+        {
+          "id": "doc_074",
+          "format": "jpg",
+          "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        }
+      ]
+    }
+  }
+}

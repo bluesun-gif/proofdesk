@@ -52,13 +52,9 @@ class FileRecord(Base):
     detected_mime: Mapped[str] = mapped_column(String(128), nullable=False)
     file_size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
     page_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
-    documents: Mapped[list[Document]] = relationship(
-        back_populates="file", cascade="all, delete-orphan"
-    )
+    documents: Mapped[list[Document]] = relationship(back_populates="file", cascade="all, delete-orphan")
     pages: Mapped[list[Page]] = relationship(back_populates="file", cascade="all, delete-orphan")
 
 
@@ -80,26 +76,18 @@ class Document(Base):
     extraction_mode: Mapped[str] = mapped_column(String(32), default="rules_only", nullable=False)
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     search_tsv: Mapped[Any] = mapped_column(TSVectorVariant, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
     )
 
     file: Mapped[FileRecord] = relationship(back_populates="documents")
-    extractions: Mapped[list[Extraction]] = relationship(
-        back_populates="document", cascade="all, delete-orphan"
-    )
+    extractions: Mapped[list[Extraction]] = relationship(back_populates="document", cascade="all, delete-orphan")
     validation_issues: Mapped[list[ValidationIssue]] = relationship(
         back_populates="document", cascade="all, delete-orphan"
     )
-    corrections: Mapped[list[Correction]] = relationship(
-        back_populates="document", cascade="all, delete-orphan"
-    )
-    embeddings: Mapped[list[Embedding]] = relationship(
-        back_populates="document", cascade="all, delete-orphan"
-    )
+    corrections: Mapped[list[Correction]] = relationship(back_populates="document", cascade="all, delete-orphan")
+    embeddings: Mapped[list[Embedding]] = relationship(back_populates="document", cascade="all, delete-orphan")
 
 
 class Page(Base):
@@ -140,13 +128,9 @@ class Job(Base):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
-    events: Mapped[list[JobEvent]] = relationship(
-        back_populates="job", cascade="all, delete-orphan"
-    )
+    events: Mapped[list[JobEvent]] = relationship(back_populates="job", cascade="all, delete-orphan")
 
 
 class JobEvent(Base):
@@ -160,18 +144,14 @@ class JobEvent(Base):
     level: Mapped[str] = mapped_column(String(16), default="info", nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     payload: Mapped[dict[str, Any] | None] = mapped_column(JSONVariant, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     job: Mapped[Job] = relationship(back_populates="events")
 
 
 class Extraction(Base):
     __tablename__ = "extractions"
-    __table_args__ = (
-        UniqueConstraint("document_id", "version", name="uq_extractions_doc_version"),
-    )
+    __table_args__ = (UniqueConstraint("document_id", "version", name="uq_extractions_doc_version"),)
 
     id: Mapped[str] = mapped_column(UUIDVariant, primary_key=True, default=_uuid_str)
     document_id: Mapped[str] = mapped_column(
@@ -190,14 +170,10 @@ class Extraction(Base):
     fields_meta: Mapped[dict[str, Any]] = mapped_column(JSONVariant, default=dict, nullable=False)
     overall_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_by: Mapped[str] = mapped_column(String(64), default="system", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     document: Mapped[Document] = relationship(back_populates="extractions")
-    line_items: Mapped[list[LineItem]] = relationship(
-        back_populates="extraction", cascade="all, delete-orphan"
-    )
+    line_items: Mapped[list[LineItem]] = relationship(back_populates="extraction", cascade="all, delete-orphan")
 
 
 class LineItem(Base):
@@ -235,9 +211,7 @@ class ValidationIssue(Base):
     message: Mapped[str] = mapped_column(Text, nullable=False)
     details: Mapped[dict[str, Any] | None] = mapped_column(JSONVariant, nullable=True)
     resolved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     document: Mapped[Document] = relationship(back_populates="validation_issues")
 
@@ -258,9 +232,7 @@ class Correction(Base):
     actor: Mapped[str] = mapped_column(String(128), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     changes_json: Mapped[dict[str, Any]] = mapped_column(JSONVariant, default=dict, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     document: Mapped[Document] = relationship(back_populates="corrections")
 
@@ -275,12 +247,8 @@ class Embedding(Base):
     chunk_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
     embedding: Mapped[Any] = mapped_column(EmbeddingVectorVariant, nullable=False)
-    model_name: Mapped[str] = mapped_column(
-        String(128), default="BAAI/bge-small-en-v1.5", nullable=False
-    )
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    model_name: Mapped[str] = mapped_column(String(128), default="BAAI/bge-small-en-v1.5", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     document: Mapped[Document] = relationship(back_populates="embeddings")
 
@@ -296,9 +264,7 @@ class Reconciliation(Base):
     source_b_doc_ids: Mapped[list[str]] = mapped_column(JSONVariant, default=list, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
     summary_json: Mapped[dict[str, Any]] = mapped_column(JSONVariant, default=dict, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     items: Mapped[list[ReconciliationItem]] = relationship(

@@ -17,8 +17,7 @@ lint:
 	cd frontend && npm run lint
 
 eval:
-	@echo "Evaluation runner will be implemented in Gate 2 (Day 2)."
-	@exit 1
+	cd backend && python ../eval/run_eval.py
 
 dev-api:
 	cd backend && uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

@@ -6,7 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --system proofdesk && useradd --system --gid proofdesk proofdesk \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system proofdesk && useradd --system --gid proofdesk proofdesk \
     && mkdir -p /var/lib/proofdesk/storage \
     && chown -R proofdesk:proofdesk /var/lib/proofdesk
 

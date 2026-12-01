@@ -22,3 +22,4 @@ ProofDesk uses only permissive open-source dependencies (MIT, Apache-2.0, BSD-3-
 | fastembed (`BAAI/bge-small-en-v1.5`) | Apache-2.0 / MIT | Free local CPU embeddings |
 | Next.js / React / Tailwind CSS / TanStack | MIT | Web interface & data tables |
 | invoice2data *(design patterns studied)* | MIT | Inspiration for canonical schema & deterministic date/currency normalisers |
+| ICDAR 2019 SROIE *(eval subset)* | CC-BY-4.0 | 15 real-world scanned receipts used strictly for offline OCR/extraction benchmarking |

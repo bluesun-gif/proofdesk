@@ -8,7 +8,9 @@ from typing import Any
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.documents import router as documents_router
 from app.api.routes.health import router as health_router
+from app.api.routes.jobs import router as jobs_router
 from app.config import get_settings
 from app.db import models  # noqa: F401
 from app.db.base import Base
@@ -54,6 +56,8 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health_router)
+    app.include_router(documents_router)
+    app.include_router(jobs_router)
 
     @app.get("/", include_in_schema=False)
     def root() -> dict[str, str]:

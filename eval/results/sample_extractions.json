@@ -1,0 +1,609 @@
+[
+  {
+    "id": "doc_001",
+    "filename": "digital_pdf_001.pdf",
+    "format": "pdf_digital",
+    "mode": "rules_only",
+    "ground_truth": {
+      "invoice_number": "INV-2026-1001",
+      "invoice_date": "2026-05-09",
+      "supplier_name": "Dhaka Fiber Systems",
+      "customer_name": "Maple Health Services",
+      "subtotal": "387.00",
+      "tax": "38.70",
+      "total": "425.70",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Enterprise Support SLA",
+          "quantity": "1.00",
+          "unit_price": "350.00",
+          "amount": "350.00"
+        },
+        {
+          "description": "Thermal Label Rolls",
+          "quantity": "2.00",
+          "unit_price": "18.50",
+          "amount": "37.00"
+        }
+      ]
+    },
+    "extraction": {
+      "overall_confidence": 0.92,
+      "extraction_mode": "rules_only",
+      "llm_model": null,
+      "fields": {
+        "invoice_number": {
+          "value": "INV-2026-1001",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.21755,
+              0.1102,
+              0.33943,
+              0.12409
+            ],
+            "snippet": "Invoice Number: INV-2026-1001",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "invoice_date": {
+          "value": "2026-05-09",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.19159,
+              0.13798,
+              0.28351,
+              0.15186
+            ],
+            "snippet": "Invoice Date: 2026-05-09",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "supplier_name": {
+          "value": "Dhaka Fiber Systems",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.0817,
+              0.05464,
+              0.13364,
+              0.06853
+            ],
+            "snippet": "Dhaka Fiber Systems",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "customer_name": {
+          "value": "Maple Health Services",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.14162,
+              0.19353,
+              0.19057,
+              0.20742
+            ],
+            "snippet": "Bill To: Maple Health Services",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "subtotal": {
+          "value": "387.00",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.15764,
+              0.30464,
+              0.2126,
+              0.31853
+            ],
+            "snippet": "Subtotal: \u20ac387.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "tax": {
+          "value": "38.70",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12166,
+              0.33242,
+              0.16663,
+              0.34631
+            ],
+            "snippet": "Tax: \u20ac38.70",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "total": {
+          "value": "425.70",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.16961,
+              0.3602,
+              0.22457,
+              0.37409
+            ],
+            "snippet": "Total Due: \u20ac425.70",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "currency": {
+          "value": "EUR",
+          "confidence": 0.92,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.16459,
+              0.16575,
+              0.20254,
+              0.17964
+            ],
+            "snippet": "EUR",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      },
+      "line_items": [
+        {
+          "line_index": 0,
+          "description": "Enterprise Support SLA",
+          "quantity": "1",
+          "unit_price": "350.00",
+          "amount": "350.00",
+          "currency": "EUR",
+          "confidence": 1.0,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.0817,
+              0.24909,
+              0.34547,
+              0.26298
+            ],
+            "snippet": "Enterprise Support SLA 1 350.00 350.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 1,
+          "description": "Thermal Label Rolls",
+          "quantity": "2",
+          "unit_price": "18.50",
+          "amount": "37.00",
+          "currency": "EUR",
+          "confidence": 1.0,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.0817,
+              0.27686,
+              0.35643,
+              0.29075
+            ],
+            "snippet": "Thermal Label Rolls 2 18.50 37.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      ]
+    },
+    "validation_issues": [],
+    "needs_review": false
+  },
+  {
+    "id": "doc_051",
+    "filename": "scanned_pdf_001.pdf",
+    "format": "pdf_scanned",
+    "mode": "rules_only",
+    "ground_truth": {
+      "invoice_number": "INV-2026-1051",
+      "invoice_date": "2026-09-05",
+      "supplier_name": "Meridian Cloud Ltd.",
+      "customer_name": "Delta Construction LLC",
+      "subtotal": "625.00",
+      "tax": "125.00",
+      "total": "750.00",
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Enterprise Support SLA",
+          "quantity": "1.00",
+          "unit_price": "350.00",
+          "amount": "350.00"
+        },
+        {
+          "description": "Network Switch 24-Port",
+          "quantity": "1.00",
+          "unit_price": "275.00",
+          "amount": "275.00"
+        }
+      ]
+    },
+    "extraction": {
+      "overall_confidence": 0.9089,
+      "extraction_mode": "rules_only",
+      "llm_model": null,
+      "fields": {
+        "invoice_number": {
+          "value": "INV-2026-1051",
+          "confidence": 0.895,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.17492,
+              0.40928,
+              0.19268
+            ],
+            "snippet": "Invoice Number: INV-2026-1051",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "invoice_date": {
+          "value": "2026-09-05",
+          "confidence": 0.902,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12415,
+              0.20452,
+              0.34925,
+              0.2239
+            ],
+            "snippet": "Invoice Date: 2026-09-05",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "supplier_name": {
+          "value": "Meridian Cloud Ltd.",
+          "confidence": 0.9181,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.11464,
+              0.29877,
+              0.1324
+            ],
+            "snippet": "Meridian Cloud Ltd.",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "customer_name": {
+          "value": "Delta Construction LLC",
+          "confidence": 0.9051,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.26588,
+              0.39905,
+              0.28525
+            ],
+            "snippet": "Bill To: Delta Construction LLC",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "subtotal": {
+          "value": "625.00",
+          "confidence": 0.8973,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.38698,
+              0.31719,
+              0.40635
+            ],
+            "snippet": "Subtotal: BDT 625.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "tax": {
+          "value": "125.00",
+          "confidence": 0.9163,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.41765,
+              0.27831,
+              0.43595
+            ],
+            "snippet": "Tax: BDT 125.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "total": {
+          "value": "750.00",
+          "confidence": 0.9189,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12483,
+              0.44779,
+              0.33083,
+              0.46717
+            ],
+            "snippet": "Total Due: BDT 750.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "currency": {
+          "value": "BDT",
+          "confidence": 0.9186,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12415,
+              0.23466,
+              0.26194,
+              0.25673
+            ],
+            "snippet": "Currency: BDT",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      },
+      "line_items": [
+        {
+          "line_index": 0,
+          "description": "Enterprise Support SLA",
+          "quantity": "1",
+          "unit_price": "350.00",
+          "amount": "350.00",
+          "currency": "BDT",
+          "confidence": 0.994,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12415,
+              0.32616,
+              0.4809,
+              0.34661
+            ],
+            "snippet": "Enterprise Support SLA 1 350.00 350.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 1,
+          "description": "Network Switch 24-Port",
+          "quantity": "1",
+          "unit_price": "275.00",
+          "amount": "275.00",
+          "currency": "BDT",
+          "confidence": 0.9924,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.12415,
+              0.35684,
+              0.48158,
+              0.37621
+            ],
+            "snippet": "Network Switch 24-Port 1 275.00 275.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      ]
+    },
+    "validation_issues": [],
+    "needs_review": false
+  },
+  {
+    "id": "doc_111",
+    "filename": "workbook_01.xlsx",
+    "format": "xlsx",
+    "mode": "rules_only",
+    "ground_truth": {
+      "invoice_number": "INV-2026-2111",
+      "invoice_date": "2026-08-27",
+      "supplier_name": "Summit Hardware Group",
+      "customer_name": "Maple Health Services",
+      "subtotal": "2650.00",
+      "tax": "397.50",
+      "total": "3047.50",
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Packaging Tape Case",
+          "quantity": "4.00",
+          "unit_price": "32.50",
+          "amount": "130.00"
+        },
+        {
+          "description": "Compliance Audit Review",
+          "quantity": "6.00",
+          "unit_price": "420.00",
+          "amount": "2520.00"
+        }
+      ]
+    },
+    "extraction": {
+      "overall_confidence": 0.96,
+      "extraction_mode": "rules_only",
+      "llm_model": null,
+      "fields": {
+        "invoice_number": {
+          "value": "INV-2026-2111",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!A3: INV-2026-2111",
+            "cell_ref": "Invoices_A!A3"
+          },
+          "ungrounded_reason": null
+        },
+        "invoice_date": {
+          "value": "2026-08-27",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!B3: 2026-08-27",
+            "cell_ref": "Invoices_A!B3"
+          },
+          "ungrounded_reason": null
+        },
+        "supplier_name": {
+          "value": "Summit Hardware Group",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!C3: Summit Hardware Group",
+            "cell_ref": "Invoices_A!C3"
+          },
+          "ungrounded_reason": null
+        },
+        "customer_name": {
+          "value": "Maple Health Services",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!D3: Maple Health Services",
+            "cell_ref": "Invoices_A!D3"
+          },
+          "ungrounded_reason": null
+        },
+        "subtotal": {
+          "value": "2650.00",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!I3: 2650.00",
+            "cell_ref": "Invoices_A!I3"
+          },
+          "ungrounded_reason": null
+        },
+        "tax": {
+          "value": "397.50",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!J3: 397.50",
+            "cell_ref": "Invoices_A!J3"
+          },
+          "ungrounded_reason": null
+        },
+        "total": {
+          "value": "3047.50",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!K3: 3047.50",
+            "cell_ref": "Invoices_A!K3"
+          },
+          "ungrounded_reason": null
+        },
+        "currency": {
+          "value": "BDT",
+          "confidence": 0.97,
+          "method": "spreadsheet",
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Invoices_A!L3: BDT",
+            "cell_ref": "Invoices_A!L3"
+          },
+          "ungrounded_reason": null
+        }
+      },
+      "line_items": [
+        {
+          "line_index": 0,
+          "description": "Packaging Tape Case",
+          "quantity": "4.00",
+          "unit_price": "32.50",
+          "amount": "130.00",
+          "currency": "BDT",
+          "confidence": 0.96,
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Packaging Tape Case | 4.00 | 32.50 | 130.00",
+            "cell_ref": "Invoices_A!E3"
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 1,
+          "description": "Compliance Audit Review",
+          "quantity": "6.00",
+          "unit_price": "420.00",
+          "amount": "2520.00",
+          "currency": "BDT",
+          "confidence": 0.96,
+          "source": {
+            "page": 1,
+            "bbox": null,
+            "snippet": "Compliance Audit Review | 6.00 | 420.00 | 2520.00",
+            "cell_ref": "Invoices_A!E4"
+          },
+          "ungrounded_reason": null
+        }
+      ]
+    },
+    "validation_issues": [],
+    "needs_review": false
+  }
+]

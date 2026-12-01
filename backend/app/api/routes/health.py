@@ -40,9 +40,7 @@ def _check_database(db: Session) -> ServiceStatus:
         db.execute(text("SELECT 1"))
         dialect = db.bind.dialect.name if db.bind is not None else "unknown"
         if dialect == "postgresql":
-            ext = db.execute(
-                text("SELECT extname FROM pg_extension WHERE extname = 'vector'")
-            ).scalar()
+            ext = db.execute(text("SELECT extname FROM pg_extension WHERE extname = 'vector'")).scalar()
             pgv = "pgvector enabled" if ext else "pgvector missing"
             return ServiceStatus(status="ok", detail=f"postgresql ({pgv})")
         return ServiceStatus(status="ok", detail=f"{dialect} (no-docker local mode)")
@@ -96,9 +94,7 @@ def healthz(
         "openai_compatible": "Hybrid Rules + OpenAI-Compatible Endpoint",
     }
 
-    all_ok = (
-        db_status.status == "ok" and redis_status.status == "ok" and worker_status.status == "ok"
-    )
+    all_ok = db_status.status == "ok" and redis_status.status == "ok" and worker_status.status == "ok"
     overall = "ok" if all_ok else ("degraded" if db_status.status == "ok" else "error")
 
     return HealthResponse(

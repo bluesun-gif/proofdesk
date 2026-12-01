@@ -31,6 +31,10 @@ data/
 # Clean-room third-party captures (kept locally for study; never published to git)
 research/craft/
 
+# Generated binary evaluation fixtures (reproduced deterministically via eval/generate_dataset.py)
+eval/dataset/files/
+eval/dataset/sroie_real/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db

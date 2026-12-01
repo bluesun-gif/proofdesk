@@ -1,0 +1,579 @@
+"""Layer 1 deterministic rule & layout extractor (works 100% offline with zero API keys)."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal
+from typing import Any
+
+from app.pipeline.normalizers import (
+    ISO_CURRENCIES,
+    normalize_currency,
+    parse_date_iso,
+    parse_decimal,
+)
+from app.pipeline.types import (
+    ExtractedField,
+    ExtractedLineItem,
+    FieldSource,
+    InvoiceExtractionResult,
+    ParsedPage,
+    StructuredSpreadsheetInvoice,
+)
+
+# Regex patterns engineered to work across multi-layout PDFs and OCR-noisy scans
+_INV_NO_PATTERNS = (
+    re.compile(
+        r"(?:invoice\s*(?:number|no\.?|#)|inv\.?\s*(?:number|no\.?|#)|"
+        r"bill\s*(?:number|no\.?|#)|receipt\s*(?:number|no\.?|#)|"
+        r"document\s*(?:number|no\.?|#))\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-/_.]{2,32})",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b((?:INV|BILL|RCPT|REC|DOC)[-/]?\d{3,12}(?:[-/]\d{1,6})?)\b", re.IGNORECASE),
+)
+
+_INV_NO_STOPWORDS = {
+    "DATE",
+    "TOTAL",
+    "DUE",
+    "NUMBER",
+    "AMOUNT",
+    "PAGE",
+    "SUBTOTAL",
+    "TAX",
+    "VAT",
+    "CURRENCY",
+    "SUMMARY",
+    "DETAILS",
+    "TO",
+    "FROM",
+    "BILL",
+    "INVOICE",
+}
+
+_INV_DATE_PATTERNS = (
+    re.compile(
+        r"(?:invoice\s*date|date\s*of\s*issue|issue\s*date|bill\s*date|issued(?:\s*on)?|"
+        r"receipt\s*date|dated)\s*[:\-]?\s*"
+        r"([A-Za-z0-9,./\-\s]{6,24})",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?<!due\s)(?<!payment\s)\bdate\s*[:\-]\s*([A-Za-z0-9,./\-\s]{6,24})",
+        re.IGNORECASE,
+    ),
+)
+
+_SUPPLIER_LABELS = re.compile(
+    r"^(?:from|supplier|vendor|seller|issued\s*by|remit\s*to|merchant|company)\s*[:\-]\s*(.*)$",
+    re.IGNORECASE,
+)
+_CUSTOMER_LABELS = re.compile(
+    r"^(?:bill\s*to|billed\s*to|sold\s*to|customer|client|buyer|ship\s*to|to|invoice\s*to)"
+    r"\s*[:\-]\s*(.*)$",
+    re.IGNORECASE,
+)
+
+_AMOUNT_TOKEN = (
+    r"([(\-]?\s*(?:US\$|CA\$|A\$|C\$|HK\$|S\$|NZ\$|TK\.?|RS\.?|[A-Z]{3}\s*|[€£$৳₹¥])?"
+    r"\s*\d[\d,.\s]*\d(?:\s*[A-Z]{3})?\)?|\d+(?:[.,]\d{1,2})?)"
+)
+
+_SUBTOTAL_RE = re.compile(
+    rf"(?:sub\s*[-]?\s*total|net\s*amount|net\s*total|taxable\s*amount|amount\s*before\s*tax)"
+    rf"[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
+    re.IGNORECASE,
+)
+_TAX_RE = re.compile(
+    rf"(?:^|\b)(?:sales\s*tax|total\s*tax|tax|vat|gst)(?:\s*\([^)]*\)|\s*\d+(?:\.\d+)?%)?"
+    rf"\s*[:\-]?\s*{_AMOUNT_TOKEN}",
+    re.IGNORECASE,
+)
+_TOTAL_RE = re.compile(
+    rf"(?:grand\s*total|total\s*due|amount\s*due|balance\s*due|invoice\s*total|"
+    rf"total\s*payable|total\s*\([A-Z]{{3}}\)|^total\b|\btotal\s*[:\-])"
+    rf"[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
+    re.IGNORECASE,
+)
+_CURRENCY_LABEL_RE = re.compile(
+    r"(?:currency|curr\.?|ccy)\s*[:\-]?\s*([A-Z]{3}|US\$|CA\$|A\$|[€£$৳₹¥])",
+    re.IGNORECASE,
+)
+
+_TABLE_HEADER_RE = re.compile(
+    r"(?:description|item|service|product|particulars).*(?:qty|quantity|hours|units|"
+    r"rate|unit\s*price|price|amount|total)",
+    re.IGNORECASE,
+)
+_TABLE_STOP_RE = re.compile(
+    r"^\s*(?:sub\s*[-]?\s*total|tax|vat|gst|sales\s*tax|grand\s*total|total\s*due|"
+    r"amount\s*due|balance\s*due|invoice\s*total|total\s*[:\-]|notes\s*:|payment\s*terms|"
+    r"bank\s*details|thank\s*you)",
+    re.IGNORECASE,
+)
+_LINE_ROW_FULL_RE = re.compile(
+    r"^(?P<desc>.+?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s+"
+    r"(?P<c1>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<up>\d[\d,.]*)\s+"
+    r"(?P<c2>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<amt>\d[\d,.]*)\s*$",
+    re.IGNORECASE,
+)
+_LINE_ROW_SIMPLE_RE = re.compile(
+    r"^(?P<desc>[A-Za-z][A-Za-z0-9\s\-/,().#&]{2,90}?)\s+"
+    r"(?P<c2>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<amt>\d[\d,]*[.,]\d{2})\s*$",
+    re.IGNORECASE,
+)
+
+_HEADER_SKIP_WORDS = (
+    "invoice",
+    "tax invoice",
+    "receipt",
+    "credit note",
+    "statement",
+    "bill",
+    "page ",
+    "date",
+    "due date",
+    "invoice #",
+    "invoice no",
+    "inv-",
+    "www.",
+    "http",
+    "tel:",
+    "phone:",
+    "email:",
+    "vat ",
+    "tin ",
+    "abn ",
+)
+
+
+def _clean_party_name(raw: str) -> str | None:
+    text = raw.strip(" :-\t|,")
+    if not text or len(text) < 2:
+        return None
+    # Cut trailing metadata accidentally sharing the same visual line (e.g. "Acme Corp   Invoice #: ...")
+    text = re.split(
+        r"\s{2,}|\b(?:invoice\s*(?:no|#|number|date)|due\s*date|date\s*:|bill\s*to\s*:|po\s*#)\b",
+        text,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0].strip(" :-\t|,")
+    if not text or len(text) < 2:
+        return None
+    if text.lower() in {
+        "invoice",
+        "tax invoice",
+        "receipt",
+        "bill to",
+        "from",
+        "supplier",
+        "customer",
+    }:
+        return None
+    return text[:180]
+
+
+def _extract_invoice_number(
+    lines: list[tuple[int, str]],
+) -> tuple[str | None, int | None, str | None]:
+    for pat in _INV_NO_PATTERNS:
+        for page_num, line in lines:
+            m = pat.search(line)
+            if not m:
+                continue
+            cand = m.group(1).strip(" .,:;#")
+            if cand.upper() in _INV_NO_STOPWORDS:
+                continue
+            if len(cand) >= 3 and any(ch.isdigit() for ch in cand):
+                return cand, page_num, line.strip()
+    return None, None, None
+
+
+def _extract_invoice_date(lines: list[tuple[int, str]]) -> tuple[Any, int | None, str | None]:
+    for pat in _INV_DATE_PATTERNS:
+        for page_num, line in lines:
+            # Skip due date lines if matched loosely
+            if re.search(r"\bdue\s*date\b", line, re.IGNORECASE) and not re.search(
+                r"\binvoice\s*date\b|\bissue\s*date\b", line, re.IGNORECASE
+            ):
+                continue
+            m = pat.search(line)
+            if not m:
+                continue
+            # Truncate candidate before another label on same line
+            raw_cand = re.split(
+                r"\s{2,}|\b(?:due|inv|invoice|po|ref|total|currency)\b",
+                m.group(1),
+                maxsplit=1,
+                flags=re.I,
+            )[0]
+            parsed = parse_date_iso(raw_cand)
+            if parsed is not None:
+                return parsed, page_num, line.strip()
+
+    # Fallback: first parseable date in top 20 lines (excluding due date lines)
+    for page_num, line in lines[:20]:
+        if re.search(r"\bdue\b", line, re.IGNORECASE):
+            continue
+        m_iso = re.search(
+            r"\b(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4})\b",
+            line,
+            re.IGNORECASE,
+        )
+        if m_iso:
+            parsed = parse_date_iso(m_iso.group(1))
+            if parsed is not None:
+                return parsed, page_num, line.strip()
+    return None, None, None
+
+
+def _extract_parties(
+    lines: list[tuple[int, str]],
+) -> tuple[tuple[str | None, int | None, str | None], tuple[str | None, int | None, str | None]]:
+    supplier: tuple[str | None, int | None, str | None] = (None, None, None)
+    customer: tuple[str | None, int | None, str | None] = (None, None, None)
+
+    for idx, (page_num, line) in enumerate(lines):
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        # Handle two-column header row like "From: Acme Ltd    Bill To: Beta LLC"
+        if re.search(r"\bbill\s*to\b|\bcustomer\b", stripped, re.IGNORECASE) and re.search(
+            r"\bfrom\b|\bsupplier\b|\bvendor\b", stripped, re.IGNORECASE
+        ):
+            parts = re.split(r"(?=\bbill\s*to\b|\bcustomer\b)", stripped, maxsplit=1, flags=re.IGNORECASE)
+            if len(parts) == 2:
+                left_val = re.sub(r"^(?:from|supplier|vendor)\s*[:\-]?\s*", "", parts[0], flags=re.I)
+                right_val = re.sub(r"^(?:bill\s*to|customer)\s*[:\-]?\s*", "", parts[1], flags=re.I)
+                if supplier[0] is None:
+                    c_left = _clean_party_name(left_val)
+                    if c_left:
+                        supplier = (c_left, page_num, stripped)
+                if customer[0] is None:
+                    c_right = _clean_party_name(right_val)
+                    if c_right:
+                        customer = (c_right, page_num, stripped)
+                continue
+
+        if supplier[0] is None:
+            m_sup = _SUPPLIER_LABELS.match(stripped)
+            if m_sup:
+                inline = _clean_party_name(m_sup.group(1))
+                if inline:
+                    supplier = (inline, page_num, stripped)
+                elif idx + 1 < len(lines):
+                    nxt_page, nxt_line = lines[idx + 1]
+                    nxt = _clean_party_name(nxt_line)
+                    if nxt:
+                        supplier = (nxt, nxt_page, nxt_line.strip())
+
+        if customer[0] is None:
+            m_cus = _CUSTOMER_LABELS.match(stripped)
+            if m_cus:
+                inline = _clean_party_name(m_cus.group(1))
+                if inline:
+                    customer = (inline, page_num, stripped)
+                elif idx + 1 < len(lines):
+                    nxt_page, nxt_line = lines[idx + 1]
+                    nxt = _clean_party_name(nxt_line)
+                    if nxt:
+                        customer = (nxt, nxt_page, nxt_line.strip())
+
+    # Letterhead heuristic for supplier when no explicit "From:"/"Supplier:" label appeared
+    if supplier[0] is None:
+        for page_num, line in lines[:8]:
+            stripped = line.strip()
+            low = stripped.lower()
+            if not stripped or len(stripped) < 3 or len(stripped) > 85:
+                continue
+            if any(low.startswith(sw) or low == sw.strip() for sw in _HEADER_SKIP_WORDS):
+                continue
+            if re.match(r"^\d+[\s,]", stripped):  # street address line
+                continue
+            if "@" in stripped:
+                continue
+            cand = _clean_party_name(stripped)
+            if cand and cand != customer[0]:
+                supplier = (cand, page_num, stripped)
+                break
+
+    return supplier, customer
+
+
+def _extract_money_field(
+    lines: list[tuple[int, str]],
+    pattern: re.Pattern[str],
+    exclude_re: re.Pattern[str] | None = None,
+    prefer_last: bool = True,
+) -> tuple[Decimal | None, int | None, str | None, str | None]:
+    matches: list[tuple[Decimal, int, str, str]] = []
+    for page_num, line in lines:
+        if exclude_re is not None and exclude_re.search(line):
+            continue
+        m = pattern.search(line)
+        if not m:
+            continue
+        raw_tok = m.group(1).strip()
+        dec = parse_decimal(raw_tok)
+        if dec is not None:
+            matches.append((dec, page_num, line.strip(), raw_tok))
+    if not matches:
+        return None, None, None, None
+    picked = matches[-1] if prefer_last else matches[0]
+    return picked[0], picked[1], picked[2], picked[3]
+
+
+def _extract_currency(
+    lines: list[tuple[int, str]],
+    full_text: str,
+    amount_tokens: list[str],
+) -> tuple[str | None, bool, int | None, str | None]:
+    # 1. Explicit currency label
+    for page_num, line in lines:
+        m = _CURRENCY_LABEL_RE.search(line)
+        if m:
+            code, ambig, _ = normalize_currency(m.group(1), context_text=full_text)
+            if code:
+                return code, ambig, page_num, line.strip()
+
+    # 2. Explicit ISO code anywhere in amount lines or header
+    for page_num, line in lines:
+        for iso in ISO_CURRENCIES:
+            if re.search(rf"\b{iso}\b", line):
+                return iso, False, page_num, line.strip()
+
+    # 3. Currency symbol attached to extracted total/subtotal/tax tokens
+    for tok in amount_tokens:
+        code, ambig, _ = normalize_currency(tok, context_text=full_text)
+        if code:
+            for page_num, line in lines:
+                if tok.strip() in line:
+                    return code, ambig, page_num, line.strip()
+            return code, ambig, lines[0][0] if lines else 1, tok
+
+    # 4. Any currency symbol in document text
+    for sym in ("US$", "CA$", "A$", "€", "£", "৳", "₹", "¥", "$"):
+        for page_num, line in lines:
+            if sym in line:
+                code, ambig, _ = normalize_currency(sym, context_text=full_text)
+                if code:
+                    return code, ambig, page_num, line.strip()
+
+    return None, False, None, None
+
+
+def _extract_line_items(
+    lines: list[tuple[int, str]],
+    default_currency: str | None,
+) -> list[ExtractedLineItem]:
+    items: list[ExtractedLineItem] = []
+    in_table = False
+    line_idx = 0
+
+    for page_num, raw_line in lines:
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        if _TABLE_HEADER_RE.search(line):
+            in_table = True
+            continue
+
+        if in_table and _TABLE_STOP_RE.search(line):
+            in_table = False
+            continue
+
+        m_full = _LINE_ROW_FULL_RE.match(line)
+        if m_full and (in_table or len(m_full.group("desc").strip()) >= 3):
+            desc = m_full.group("desc").strip(" -|")
+            # Avoid matching summary/header rows as line items
+            if _TABLE_STOP_RE.search(desc) or re.search(r"\b(subtotal|total|tax|vat|gst|invoice)\b", desc, re.I):
+                continue
+            qty = parse_decimal(m_full.group("qty"))
+            up = parse_decimal(m_full.group("up"))
+            amt = parse_decimal(m_full.group("amt"))
+            if qty is not None and up is not None and amt is not None:
+                c_raw = m_full.group("c2") or m_full.group("c1")
+                c_iso, _, _ = normalize_currency(c_raw, context_text=line) if c_raw else (default_currency, False, None)
+                items.append(
+                    ExtractedLineItem(
+                        line_index=line_idx,
+                        description=desc,
+                        quantity=qty,
+                        unit_price=up,
+                        amount=amt,
+                        currency=c_iso or default_currency,
+                        confidence=0.82,
+                        source=FieldSource(page=page_num, snippet=line),
+                        method="rule",
+                    )
+                )
+                line_idx += 1
+                continue
+
+        if in_table:
+            m_simple = _LINE_ROW_SIMPLE_RE.match(line)
+            if m_simple:
+                desc = m_simple.group("desc").strip(" -|")
+                if _TABLE_STOP_RE.search(desc):
+                    continue
+                amt = parse_decimal(m_simple.group("amt"))
+                if amt is not None:
+                    c_raw = m_simple.group("c2")
+                    c_iso, _, _ = (
+                        normalize_currency(c_raw, context_text=line) if c_raw else (default_currency, False, None)
+                    )
+                    items.append(
+                        ExtractedLineItem(
+                            line_index=line_idx,
+                            description=desc,
+                            quantity=None,
+                            unit_price=None,
+                            amount=amt,
+                            currency=c_iso or default_currency,
+                            confidence=0.74,
+                            source=FieldSource(page=page_num, snippet=line),
+                            method="rule",
+                        )
+                    )
+                    line_idx += 1
+
+    return items
+
+
+def extract_from_pages_rules(pages: list[ParsedPage]) -> InvoiceExtractionResult:
+    """Run deterministic rules across one logical invoice's pages."""
+    lines: list[tuple[int, str]] = []
+    full_parts: list[str] = []
+    for p in pages:
+        if p.status != "ok":
+            continue
+        full_parts.append(p.text)
+        for ln in p.text.splitlines():
+            if ln.strip():
+                lines.append((p.page_number, ln))
+    full_text = "\n".join(full_parts)
+
+    inv_no, inv_no_p, inv_no_s = _extract_invoice_number(lines)
+    inv_date, inv_date_p, inv_date_s = _extract_invoice_date(lines)
+    (sup_val, sup_p, sup_s), (cus_val, cus_p, cus_s) = _extract_parties(lines)
+
+    sub_val, sub_p, sub_s, sub_tok = _extract_money_field(lines, _SUBTOTAL_RE)
+    tax_val, tax_p, tax_s, tax_tok = _extract_money_field(
+        lines,
+        _TAX_RE,
+        exclude_re=re.compile(r"\b(?:tax\s*invoice|tax\s*id|vat\s*(?:id|no|number|#)|taxable)\b", re.I),
+    )
+    tot_val, tot_p, tot_s, tot_tok = _extract_money_field(
+        lines,
+        _TOTAL_RE,
+        exclude_re=re.compile(r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*tax\b", re.I),
+    )
+
+    amt_tokens = [t for t in (tot_tok, sub_tok, tax_tok) if t]
+    curr_val, curr_ambig, curr_p, curr_s = _extract_currency(lines, full_text, amt_tokens)
+    line_items = _extract_line_items(lines, default_currency=curr_val)
+
+    def _mk(val: Any, page: int | None, snippet: str | None, conf: float, ambig: bool = False) -> ExtractedField:
+        if val is None:
+            return ExtractedField(value=None, confidence=0.0, method="rule")
+        return ExtractedField(
+            value=val,
+            confidence=conf,
+            source=FieldSource(page=page, snippet=snippet),
+            method="rule",
+            currency_ambiguous=ambig,
+        )
+
+    return InvoiceExtractionResult(
+        invoice_number=_mk(inv_no, inv_no_p, inv_no_s, 0.88),
+        invoice_date=_mk(inv_date, inv_date_p, inv_date_s, 0.86),
+        supplier_name=_mk(sup_val, sup_p, sup_s, 0.80),
+        customer_name=_mk(cus_val, cus_p, cus_s, 0.80),
+        subtotal=_mk(sub_val, sub_p, sub_s, 0.87),
+        tax=_mk(tax_val, tax_p, tax_s, 0.85),
+        total=_mk(tot_val, tot_p, tot_s, 0.90),
+        currency=_mk(curr_val, curr_p, curr_s, 0.72 if curr_ambig else 0.92, ambig=curr_ambig),
+        line_items=line_items,
+        extraction_mode="rules_only",
+    )
+
+
+def extract_from_spreadsheet_invoice(rec: StructuredSpreadsheetInvoice) -> InvoiceExtractionResult:
+    """Convert a structured spreadsheet record into a grounded InvoiceExtractionResult."""
+    fields = rec.fields
+    prov = rec.provenance
+
+    def _cell_source(key: str) -> FieldSource | None:
+        p = prov.get(key)
+        if not p:
+            return None
+        return FieldSource(page=1, cell_ref=p.cell_ref, snippet=f"{p.cell_ref}: {p.raw_value}")
+
+    def _mk_scalar(key: str, val: Any, conf: float = 0.97, ambig: bool = False) -> ExtractedField:
+        if val is None or (isinstance(val, str) and not val.strip()):
+            return ExtractedField(value=None, confidence=0.0, method="spreadsheet")
+        return ExtractedField(
+            value=val,
+            confidence=conf,
+            source=_cell_source(key),
+            method="spreadsheet",
+            currency_ambiguous=ambig,
+        )
+
+    inv_no = str(fields["invoice_number"]).strip() if fields.get("invoice_number") is not None else None
+    inv_date = parse_date_iso(fields.get("invoice_date"))
+    supplier = str(fields["supplier_name"]).strip() if fields.get("supplier_name") is not None else None
+    customer = str(fields["customer_name"]).strip() if fields.get("customer_name") is not None else None
+    subtotal = parse_decimal(fields.get("subtotal"))
+    tax = parse_decimal(fields.get("tax"))
+    total = parse_decimal(fields.get("total"))
+
+    raw_curr = str(fields.get("currency") or "")
+    if not raw_curr:
+        for k in ("total", "subtotal", "tax"):
+            if fields.get(k) is not None:
+                raw_curr = str(fields[k])
+                if any(sym in raw_curr for sym in ("$", "€", "£", "৳", "₹", "¥")):
+                    break
+    curr_code, curr_ambig, _ = normalize_currency(raw_curr, context_text=rec.raw_text)
+
+    line_items: list[ExtractedLineItem] = []
+    for idx, li in enumerate(rec.line_items):
+        line_items.append(
+            ExtractedLineItem(
+                line_index=idx,
+                description=li.get("description"),
+                quantity=parse_decimal(li.get("quantity")),
+                unit_price=parse_decimal(li.get("unit_price")),
+                amount=parse_decimal(li.get("amount")),
+                currency=curr_code,
+                confidence=0.96,
+                source=FieldSource(
+                    page=1,
+                    cell_ref=li.get("cell_ref"),
+                    snippet=li.get("snippet"),
+                ),
+                method="spreadsheet",
+            )
+        )
+
+    return InvoiceExtractionResult(
+        invoice_number=_mk_scalar("invoice_number", inv_no),
+        invoice_date=_mk_scalar("invoice_date", inv_date),
+        supplier_name=_mk_scalar("supplier_name", supplier),
+        customer_name=_mk_scalar("customer_name", customer),
+        subtotal=_mk_scalar("subtotal", subtotal),
+        tax=_mk_scalar("tax", tax),
+        total=_mk_scalar("total", total),
+        currency=_mk_scalar(
+            "currency",
+            curr_code,
+            conf=0.72 if curr_ambig else 0.97,
+            ambig=curr_ambig,
+        ),
+        line_items=line_items,
+        overall_confidence=0.96,
+        extraction_mode="rules_only",
+    )

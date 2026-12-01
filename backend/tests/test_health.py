@@ -61,7 +61,7 @@ def test_extraction_mode_auto_selection() -> None:
 
     s_gemini = Settings(_env_file=None, GEMINI_API_KEY="test-key-placeholder")
     assert s_gemini.active_extraction_mode == "gemini"
-    assert s_gemini.active_llm_model == "gemini-2.5-flash"
+    assert s_gemini.active_llm_model == "gemini-3.1-flash-lite"
 
     s_ollama = Settings(
         _env_file=None,
@@ -79,9 +79,7 @@ def test_magic_bytes_and_filename_sanitization() -> None:
     assert detect_mime_from_bytes(b"PK\x03\x04xlsx") == (
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    assert detect_mime_from_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1xls") == (
-        "application/vnd.ms-excel"
-    )
+    assert detect_mime_from_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1xls") == ("application/vnd.ms-excel")
     assert detect_mime_from_bytes(b"inv_no,total\nINV-1,100.00\n") == "text/csv"
     assert detect_mime_from_bytes(b"") is None
     assert sanitize_filename("../../etc/passwd;rm -rf.pdf") == "passwd_rm_-rf.pdf"
