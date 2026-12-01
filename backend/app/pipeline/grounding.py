@@ -211,7 +211,7 @@ def _ground_currency_value(
                             wb.confidence,
                         )
                 elif needle.upper() in {"RM", "RM."}:
-                    if re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", wb.text, re.IGNORECASE):
+                    if re.search(r"\(\s*RM\.?\s*\)|(?<![A-Za-z])RM\.?(?=\s|\d|\)|:|$)", wb.text, re.IGNORECASE):
                         return (
                             FieldSource(page=page.page_number, bbox=wb.bbox, snippet=wb.text),
                             wb.confidence,
@@ -229,7 +229,9 @@ def _ground_currency_value(
                         FieldSource(page=page.page_number, bbox=None, snippet=ln.strip()[:240]),
                         page.ocr_confidence or 0.93,
                     )
-                if needle.upper() in {"RM", "RM."} and re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", ln, re.IGNORECASE):
+                if needle.upper() in {"RM", "RM."} and re.search(
+                    r"\(\s*RM\.?\s*\)|(?<![A-Za-z])RM\.?(?=\s|\d|\)|:|$)", ln, re.IGNORECASE
+                ):
                     return (
                         FieldSource(page=page.page_number, bbox=None, snippet=ln.strip()[:240]),
                         page.ocr_confidence or 0.93,
@@ -300,23 +302,48 @@ def _locate_boxes_for_tokens(
 ) -> list[WordBox]:
     if not words:
         return []
+    n = len(target_tokens)
+    norm_words = [normalize_text(wb.text) for wb in words]
+
+    # 1. Exact full target contained inside a single WordBox (e.g. invoice numbers)
     for wb in words:
         wb_compact = normalize_text(wb.text).replace(" ", "")
-        if compact_target and (compact_target in wb_compact or (len(wb_compact) >= 4 and wb_compact in compact_target)):
+        if compact_target and compact_target in wb_compact:
             return [wb]
 
-    n = len(target_tokens)
+    # 2. Exact contiguous multi-token window (e.g. "Crescent Traders Ltd.")
     if n > 0:
-        norm_words = [normalize_text(wb.text) for wb in words]
-        for i in range(len(words)):
+        for i in range(len(words) - n + 1):
             window = norm_words[i : i + n]
             if window == target_tokens:
                 return words[i : i + n]
-        hits = [wb for wb, nw in zip(words, norm_words, strict=False) if nw and nw in target_tokens]
-        if hits:
-            y0_anchor = hits[0].bbox[1]
-            same_line = [wb for wb in hits if abs(wb.bbox[1] - y0_anchor) <= 0.03]
-            return same_line[: max(1, n + 1)]
+
+        # 3. Same-line best token coverage (prefers the line matching the most target tokens)
+        best_line_boxes: list[WordBox] = []
+        best_score = 0
+        target_set = set(target_tokens)
+        for wb, nw in zip(words, norm_words, strict=False):
+            if not nw or nw not in target_set:
+                continue
+            y0 = wb.bbox[1]
+            line_hits = [
+                w
+                for w, w_norm in zip(words, norm_words, strict=False)
+                if abs(w.bbox[1] - y0) <= 0.025 and w_norm in target_set
+            ]
+            unique_matched = len({normalize_text(w.text) for w in line_hits})
+            if unique_matched > best_score:
+                best_score = unique_matched
+                best_line_boxes = line_hits[: max(1, n + 1)]
+        if best_line_boxes:
+            return best_line_boxes
+
+    # 4. Last-resort single-token partial match
+    if n <= 1:
+        for wb in words:
+            wb_compact = normalize_text(wb.text).replace(" ", "")
+            if compact_target and len(wb_compact) >= 4 and wb_compact in compact_target:
+                return [wb]
     return []
 
 

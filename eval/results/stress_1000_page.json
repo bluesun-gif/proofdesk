@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-12-01T21:06:56Z",
+  "target_url": "http://localhost:8000",
+  "pdf": {
+    "path": "eval/dataset/files/stress_1000_pages.pdf",
+    "pages": 1000,
+    "expected_invoices": 500,
+    "file_size_mb": 0.64,
+    "generation_secs": 2.06
+  },
+  "job_id": "a3820bd6-7192-4314-8f2d-fa7a5c39a371",
+  "job_status": "succeeded",
+  "total_pages": 1000,
+  "processed_pages": 1000,
+  "failed_pages": 0,
+  "split_invoices_detected": 500,
+  "total_documents_in_db": 502,
+  "wall_time_secs": 232.93,
+  "throughput_pages_per_min": 257.6,
+  "sse_events_received": 67,
+  "sse_sample_events": [
+    {
+      "event": "progress",
+      "stage": "ingest",
+      "processed_pages": null,
+      "total_pages": null,
+      "pct": null,
+      "message": "Dispatched 1000 page(s) across 40 Celery chunk(s) (chunk_size=25)"
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 25,
+      "total_pages": 1000,
+      "pct": 2.5,
+      "message": "Parsed pages 26-50 (25/1000, 2.5%)"
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 50,
+      "total_pages": 1000,
+      "pct": 5.0,
+      "message": "Parsed pages 1-25 (50/1000, 5.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 50,
+      "total_pages": 1000,
+      "pct": 5.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 75,
+      "total_pages": 1000,
+      "pct": 7.5,
+      "message": "Parsed pages 51-75 (75/1000, 7.5%)"
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 100,
+      "total_pages": 1000,
+      "pct": 10.0,
+      "message": "Parsed pages 76-100 (100/1000, 10.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 100,
+      "total_pages": 1000,
+      "pct": 10.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 125,
+      "total_pages": 1000,
+      "pct": 12.5,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 125,
+      "total_pages": 1000,
+      "pct": 12.5,
+      "message": "Parsed pages 101-125 (125/1000, 12.5%)"
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 150,
+      "total_pages": 1000,
+      "pct": 15.0,
+      "message": "Parsed pages 126-150 (150/1000, 15.0%)"
+    }
+  ],
+  "lazy_page_render_bytes": 79238,
+  "docker_peak_ram_mib_by_container": {
+    "proofdesk-worker": 928.4,
+    "proofdesk-api": 152.6,
+    "proofdesk-web": 63.4,
+    "proofdesk-redis": 9.3,
+    "proofdesk-postgres": 59.6
+  },
+  "docker_peak_total_ram_mib": 1168.5,
+  "worker_concurrency": 2,
+  "chunk_size_pages": 25
+}

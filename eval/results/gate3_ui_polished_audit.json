@@ -1,0 +1,66 @@
+{
+  "fresh_doc_id": "3f5d8552-68c2-43c7-9a86-5b5ee7bd95d2",
+  "flagged_doc_id": "a1eb5072-7f4b-4103-8c74-e2e34b9ed953",
+  "interactive_checks": {
+    "boxes_off": true,
+    "boxes_on": true,
+    "zoom_120": true,
+    "zoom_fit": true,
+    "json_drawer": true,
+    "shortcuts_modal": true
+  },
+  "captures": [
+    {
+      "name": "04_review_workspace_dark_1440",
+      "width": 1440,
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "hasOverflow": false
+      },
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "name": "04_review_workspace_flagged_1440",
+      "width": 1440,
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "hasOverflow": false
+      },
+      "errors": []
+    },
+    {
+      "name": "05_search_1440",
+      "width": 1440,
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "hasOverflow": false
+      },
+      "errors": []
+    },
+    {
+      "name": "05_search_768",
+      "width": 768,
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "hasOverflow": false
+      },
+      "errors": []
+    },
+    {
+      "name": "05_search_390",
+      "width": 390,
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "hasOverflow": false
+      },
+      "errors": []
+    }
+  ]
+}

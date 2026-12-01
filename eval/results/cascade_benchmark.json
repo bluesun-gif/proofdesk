@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-01T21:16:14Z",
+  "model": "gemini-3.1-flash-lite",
+  "batch_composition": {
+    "clean_digital_pdfs": 10,
+    "heldout_unseen_layouts": 5,
+    "real_world_sroie": 5,
+    "total": 20
+  },
+  "always_llm": {
+    "use_cascade": false,
+    "docs": 20,
+    "llm_calls_made": 20,
+    "rate_limit_429_retries": 0,
+    "docs_escalated_to_llm": 20,
+    "docs_served_by_rules_only": 0,
+    "wall_time_secs": 188.26,
+    "mean_ms_per_doc": 9413.0,
+    "field_normalized_accuracy_pct": 98.52,
+    "cascade_reasons": {
+      "cascade_disabled": 20
+    }
+  },
+  "smart_cascade": {
+    "use_cascade": true,
+    "docs": 20,
+    "llm_calls_made": 10,
+    "rate_limit_429_retries": 0,
+    "docs_escalated_to_llm": 10,
+    "docs_served_by_rules_only": 10,
+    "wall_time_secs": 146.69,
+    "mean_ms_per_doc": 7334.5,
+    "field_normalized_accuracy_pct": 97.78,
+    "cascade_reasons": {
+      "high_confidence_rules_verified": 10,
+      "validation_errors:LINE_ITEMS_SUM_MISMATCH": 1,
+      "missing_required:invoice_number,total": 3,
+      "missing_required:invoice_number": 3,
+      "validation_errors:IMPLAUSIBLE_TAX_RATE,LINE_ITEMS_SUM_MISMATCH,TOTAL_MATH_MISMATCH": 1,
+      "missing_required:invoice_date": 2
+    }
+  },
+  "speedup_factor": 1.28,
+  "api_calls_saved_pct": 50.0
+}

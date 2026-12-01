@@ -118,6 +118,8 @@ class InvoiceExtractionResult(BaseModel):
     overall_confidence: float = 0.0
     extraction_mode: str = "rules_only"
     llm_model: str | None = None
+    cascade_used_llm: bool = False
+    cascade_reason: str | None = None
 
     def scalar_fields(self) -> dict[str, ExtractedField]:
         return {

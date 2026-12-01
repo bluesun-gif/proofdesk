@@ -21,7 +21,7 @@ celery_app = Celery(
     "proofdesk",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["app.tasks.health"],
+    include=["app.tasks.health", "app.tasks.pipeline"],
 )
 
 celery_app.conf.update(

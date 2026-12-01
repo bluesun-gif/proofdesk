@@ -84,7 +84,7 @@ _AMOUNT_TOKEN = (
 _SUBTOTAL_RE = re.compile(
     rf"(?:sub\s*[-]?\s*total|net\s*amount|net\s*total|taxable\s*amount|amount\s*before\s*tax|"
     rf"total\s*exclude\s*gst|total\s*excl\.?\s*(?:gst|vat|tax))"
-    rf"[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
+    rf"(?:\s*\([A-Za-z]{{2,5}}\))?[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
     re.IGNORECASE,
 )
 _TAX_RE = re.compile(
@@ -95,8 +95,8 @@ _TAX_RE = re.compile(
 _TOTAL_RE = re.compile(
     rf"(?:grand\s*total|total\s*due|amount\s*due|balance\s*due|invoice\s*total|"
     rf"total\s*payable|net\s*payable|total\s*inclusive\s*gst|total\s*incl\.?\s*(?:gst|vat|tax)|"
-    rf"total\s*\([A-Z]{{3}}\)|^total\b|\btotal\s*[:\-])"
-    rf"(?!\s*(?:gst|vat|tax)\s*@)[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
+    rf"total\s*\([A-Z]{{2,4}}\)|^total\b|\btotal\s*[:\-])"
+    rf"(?!\s*(?:gst|vat|tax)\s*@)[^\d(\-€£$৳₹¥]{{0,24}}{_AMOUNT_TOKEN}",
     re.IGNORECASE,
 )
 _CURRENCY_LABEL_RE = re.compile(
@@ -116,9 +116,9 @@ _TABLE_STOP_RE = re.compile(
     re.IGNORECASE,
 )
 _LINE_ROW_FULL_RE = re.compile(
-    r"^(?P<desc>.+?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s*(?:x\s*)?"
-    r"(?P<c1>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<up>\d[\d,.]*)\s*"
-    r"(?:=\s*)?(?P<c2>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<amt>\d[\d,.]*)\s*$",
+    r"^(?P<desc>.+?)\s+(?P<qty>\d+(?:[.,]\d+)?)(?:\s+x\s*|\s*x\s+|\s+)"
+    r"(?P<c1>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<up>\d[\d,.]*)"
+    r"(?:\s*=\s*|\s+)(?P<c2>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<amt>\d[\d,.]*)\s*$",
     re.IGNORECASE,
 )
 _LINE_ROW_SIMPLE_RE = re.compile(
@@ -291,6 +291,8 @@ def _extract_parties(
             stripped = line.strip()
             if not stripped or len(stripped) > 95 or "@" in stripped:
                 continue
+            if re.search(r"\b\d[\d,]*\.\d{2}\b", stripped):
+                continue
             if _COMPANY_SUFFIX_RE.search(stripped):
                 cand = _clean_party_name(stripped)
                 if cand and cand != customer[0]:
@@ -303,7 +305,7 @@ def _extract_parties(
             stripped = line.strip()
             if not stripped or len(stripped) > 85 or "@" in stripped:
                 continue
-            if re.match(r"^\d+[\s,]", stripped):
+            if re.match(r"^\d+[\s,]", stripped) or re.search(r"\b\d[\d,]*\.\d{2}\b", stripped):
                 continue
             cand = _clean_party_name(stripped)
             if cand and cand != customer[0]:
@@ -349,18 +351,33 @@ def _extract_currency(
             if code:
                 return code, ambig, page_num, line.strip()
 
-    # 2. Explicit ISO code anywhere in document
+    # 2. Primary ISO currency codes anywhere in document (high-confidence major currencies)
+    primary_iso = ("USD", "EUR", "GBP", "BDT", "MYR", "CAD", "AUD", "INR", "JPY", "CHF", "SAR", "AED", "SGD", "NZD")
     for page_num, line in lines:
-        for iso in ISO_CURRENCIES:
+        for iso in primary_iso:
             if re.search(rf"\b{iso}\b", line):
                 return iso, False, page_num, line.strip()
 
-    # 3. Malaysian Ringgit "RM" prefix anywhere in document
+    # 3. Malaysian Ringgit "(RM)" or "RM" prefix anywhere in document (prioritized over secondary codes)
+    rm_re = re.compile(r"\(\s*RM\.?\s*\)|(?<![A-Za-z])RM\.?(?=\s|\d|\)|:|$)", re.IGNORECASE)
     for page_num, line in lines:
-        if re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", line, re.IGNORECASE):
+        if rm_re.search(line):
             return "MYR", False, page_num, line.strip()
 
-    # 4. Currency symbol attached to extracted total/subtotal/tax tokens
+    # 4. Secondary ISO codes only with a monetary cue or decimal (avoids product SKUs like "KWD 805")
+    secondary_iso = ISO_CURRENCIES - set(primary_iso)
+    money_context_re = re.compile(
+        r"\b(?:total|subtotal|amount|price|rate|currency|curr|net|due|payable|tax|vat|gst)\b|\d+\.\d{2}",
+        re.IGNORECASE,
+    )
+    for page_num, line in lines:
+        if not money_context_re.search(line):
+            continue
+        for iso in secondary_iso:
+            if re.search(rf"\b{iso}\b", line):
+                return iso, False, page_num, line.strip()
+
+    # 5. Currency symbol attached to extracted total/subtotal/tax tokens
     for tok in amount_tokens:
         code, ambig, _ = normalize_currency(tok, context_text=full_text)
         if code:
@@ -369,7 +386,7 @@ def _extract_currency(
                     return code, ambig, page_num, line.strip()
             return code, ambig, lines[0][0] if lines else 1, tok
 
-    # 5. Any currency symbol in document text
+    # 6. Any currency symbol in document text
     for sym in ("US$", "CA$", "A$", "€", "£", "৳", "₹", "¥", "$"):
         for page_num, line in lines:
             if sym in line:
@@ -480,14 +497,19 @@ def extract_from_pages_rules(pages: list[ParsedPage]) -> InvoiceExtractionResult
         lines,
         _TAX_RE,
         exclude_re=re.compile(
-            r"\b(?:tax\s*invoice|tax\s*id|vat\s*(?:id|no|number|#)|gst\s*(?:id|no|reg)|taxable)\b", re.I
+            r"\b(?:tax\s*invoice|tax\s*id|vat\s*(?:id|no|number|#)|gst\s*(?:id|no|reg)|taxable|"
+            r"excl(?:ude|uded|uding)?\.?\s*(?:gst|vat|tax)|incl(?:ude|uded|uding)?\.?\s*(?:gst|vat|tax)|"
+            r"before\s*tax|pre\s*[-]?\s*tax|without\s*tax|sub\s*[-]?\s*total)\b",
+            re.I,
         ),
     )
     tot_val, tot_p, tot_s, tot_tok = _extract_money_field(
         lines,
         _TOTAL_RE,
         exclude_re=re.compile(
-            r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*tax\b|\btotal\s*gst\b|\btotal\s*exclude\b",
+            r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*(?:tax|gst|vat|qty|quantity|items?|units?)\b|"
+            r"\bexcl(?:uded|uding)?\.?\s*(?:gst|vat|tax)\b|\btotal\s*excl(?:ude|uded|uding)?\b|"
+            r"\bbefore\s*tax\b|\bpre\s*[-]?\s*tax\b|\bwithout\s*tax\b|\btaxable\b",
             re.I,
         ),
     )

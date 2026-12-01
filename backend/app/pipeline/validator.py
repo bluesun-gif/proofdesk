@@ -24,6 +24,7 @@ class ExistingInvoiceFingerprint:
     supplier_name: str | None
     invoice_date: date | None
     total: Decimal | None
+    file_id: str | None = None
 
 
 def validate_extraction(
@@ -31,6 +32,7 @@ def validate_extraction(
     *,
     file_sha256: str = "",
     current_document_id: str | None = None,
+    current_file_id: str | None = None,
     existing_invoices: list[ExistingInvoiceFingerprint] | None = None,
     math_tolerance: Decimal = Decimal("0.01"),
     low_confidence_threshold: float = 0.75,
@@ -166,39 +168,53 @@ def validate_extraction(
             )
 
     # 4. Sum of line items == subtotal (or total if subtotal missing and tax is 0/None)
+    # Note: If subtotal + tax == total already reconciles AND lines_sum < subtotal, OCR likely missed
+    # a line item row (incomplete capture) -> emit a warning instead of a hard error to keep review queue signal high.
+    headers_reconcile = (
+        isinstance(subtotal, Decimal)
+        and isinstance(total, Decimal)
+        and abs((subtotal + (tax if isinstance(tax, Decimal) else Decimal("0.00"))) - total) <= math_tolerance
+    )
     if line_amounts:
         lines_sum = sum(line_amounts, Decimal("0.00"))
         if isinstance(subtotal, Decimal):
             diff = abs(lines_sum - subtotal)
             if diff > math_tolerance:
+                incomplete_only = headers_reconcile and lines_sum < subtotal
                 issues.append(
                     ValidationIssueResult(
                         rule_code="LINE_ITEMS_SUM_MISMATCH",
-                        severity="error",
+                        severity="warning" if incomplete_only else "error",
                         field_name="subtotal",
                         message=(
-                            f"Sum of line items ({lines_sum}) does not equal subtotal ({subtotal}) (delta {diff})"
+                            f"Captured line items sum ({lines_sum}) is below subtotal ({subtotal}) "
+                            f"(delta {diff}); subtotal + tax = total reconciles so line capture may be incomplete"
+                            if incomplete_only
+                            else f"Sum of line items ({lines_sum}) does not equal subtotal ({subtotal}) (delta {diff})"
                         ),
                         details={
                             "line_items_sum": str(lines_sum),
                             "subtotal": str(subtotal),
                             "delta": str(diff),
+                            "incomplete_capture_warning": incomplete_only,
                         },
                     )
                 )
         elif isinstance(total, Decimal) and (tax is None or tax == Decimal("0")):
             diff = abs(lines_sum - total)
             if diff > math_tolerance:
+                incomplete_only = lines_sum < total
                 issues.append(
                     ValidationIssueResult(
                         rule_code="LINE_ITEMS_SUM_MISMATCH",
-                        severity="error",
+                        severity="warning" if incomplete_only else "error",
                         field_name="total",
                         message=(f"Sum of line items ({lines_sum}) does not equal total ({total}) (delta {diff})"),
                         details={
                             "line_items_sum": str(lines_sum),
                             "total": str(total),
                             "delta": str(diff),
+                            "incomplete_capture_warning": incomplete_only,
                         },
                     )
                 )
@@ -275,7 +291,11 @@ def validate_extraction(
             if current_document_id and existing.document_id == current_document_id:
                 continue
 
-            if file_sha256 and existing.file_sha256 == file_sha256:
+            if (
+                file_sha256
+                and existing.file_sha256 == file_sha256
+                and not (current_file_id and existing.file_id == current_file_id)
+            ):
                 issues.append(
                     ValidationIssueResult(
                         rule_code="DUPLICATE_FILE_HASH",

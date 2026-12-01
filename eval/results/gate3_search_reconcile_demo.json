@@ -1,0 +1,287 @@
+{
+  "search_keyword": {
+    "total": 1,
+    "top": [
+      {
+        "document_id": "3b7e1079-e986-4e4b-8b24-b8b04818a666",
+        "filename": "stress_1000_pages.pdf",
+        "detected_mime": "application/pdf",
+        "page_start": 199,
+        "page_end": 200,
+        "status": "needs_review",
+        "extraction_mode": "rules_only",
+        "open_issues_count": 1,
+        "invoice_number": "INV-STRESS-00100",
+        "invoice_date": "2026-04-10",
+        "supplier_name": "Dhaka Fiber Systems",
+        "customer_name": "Delta Construction LLC",
+        "total": "961.00",
+        "currency": "BDT",
+        "overall_confidence": 0.92,
+        "score": 10.3,
+        "keyword_rank": 1,
+        "semantic_rank": null,
+        "semantic_score": null,
+        "snippet": "From: Dhaka Fiber Systems\nBill To: Delta Construction LLC\nInvoice Number: <mark>INV</mark>-<mark>STRESS</mark>-<mark>00100</mark>\nInvoice Date: 2026-04-10\nCurrency: BDT\nDescription Qty Unit Price ... Enterprise Support SLA 4 90.00 360.00\n\nInvoice Number: <mark>INV</mark>-<mark>STRESS</mark>-<mark>00100</mark> (Continued) Page 2 of 2\nSubtotal: BDT 860.00\nTax: BDT 86.00\nTotal"
+      }
+    ]
+  },
+  "search_semantic_filtered": {
+    "total": 100,
+    "top": [
+      {
+        "document_id": "331d1a61-8447-4364-8143-d55eaa1dc0f0",
+        "filename": "stress_1000_pages.pdf",
+        "detected_mime": "application/pdf",
+        "page_start": 853,
+        "page_end": 854,
+        "status": "extracted",
+        "extraction_mode": "rules_only",
+        "open_issues_count": 0,
+        "invoice_number": "INV-STRESS-00427",
+        "invoice_date": "2026-04-17",
+        "supplier_name": "Meridian Cloud Ltd.",
+        "customer_name": "Harbor Retail Ltd.",
+        "total": "1705.00",
+        "currency": "EUR",
+        "overall_confidence": 0.92,
+        "score": 0.640286,
+        "keyword_rank": null,
+        "semantic_rank": 1,
+        "semantic_score": 0.6403,
+        "snippet": "Supplier: Meridian <mark>Cloud</mark> Ltd."
+      },
+      {
+        "document_id": "0064dbd9-a140-4905-81c9-8f0bfde708ea",
+        "filename": "stress_1000_pages.pdf",
+        "detected_mime": "application/pdf",
+        "page_start": 613,
+        "page_end": 614,
+        "status": "extracted",
+        "extraction_mode": "rules_only",
+        "open_issues_count": 0,
+        "invoice_number": "INV-STRESS-00307",
+        "invoice_date": "2026-11-03",
+        "supplier_name": "Meridian Cloud Ltd.",
+        "customer_name": "Harbor Retail Ltd.",
+        "total": "381.15",
+        "currency": "EUR",
+        "overall_confidence": 0.92,
+        "score": 0.63133,
+        "keyword_rank": null,
+        "semantic_rank": 2,
+        "semantic_score": 0.6313,
+        "snippet": "Supplier: Meridian <mark>Cloud</mark> Ltd."
+      }
+    ]
+  },
+  "search_hybrid_rrf_filtered": {
+    "total": 6,
+    "top": [
+      {
+        "document_id": "9cf99742-cd19-4aa2-9ee8-7247d3f42a9a",
+        "filename": "stress_1000_pages.pdf",
+        "detected_mime": "application/pdf",
+        "page_start": 799,
+        "page_end": 800,
+        "status": "needs_review",
+        "extraction_mode": "rules_only",
+        "open_issues_count": 1,
+        "invoice_number": "INV-STRESS-00400",
+        "invoice_date": "2026-03-21",
+        "supplier_name": "Crescent Office Supplies",
+        "customer_name": "Delta Construction LLC",
+        "total": "611.75",
+        "currency": "BDT",
+        "overall_confidence": 0.92,
+        "score": 0.031778,
+        "keyword_rank": 1,
+        "semantic_rank": 5,
+        "semantic_score": 0.6342,
+        "snippet": "<mark>Cloud</mark> <mark>Compute</mark> Cluster 4 120.00 480.00"
+      },
+      {
+        "document_id": "a1eb5072-7f4b-4103-8c74-e2e34b9ed953",
+        "filename": "stress_1000_pages.pdf",
+        "detected_mime": "application/pdf",
+        "page_start": 999,
+        "page_end": 1000,
+        "status": "needs_review",
+        "extraction_mode": "rules_only",
+        "open_issues_count": 1,
+        "invoice_number": "INV-STRESS-00500",
+        "invoice_date": "2026-06-29",
+        "supplier_name": "Dhaka Fiber Systems",
+        "customer_name": "Evergreen Logistics",
+        "total": "1236.00",
+        "currency": "BDT",
+        "overall_confidence": 0.92,
+        "score": 0.031754,
+        "keyword_rank": 4,
+        "semantic_rank": 2,
+        "semantic_score": 0.7487,
+        "snippet": "<mark>Dhaka</mark> <mark>Fiber</mark> <mark>Systems</mark>\nBill To: Evergreen Logistics\nInvoice Number: INV-STRESS-00500\nInvoice Date: 2026-06-29\nCurrency: BDT\nDescription Qty Unit Price Amount\n<mark>Cloud</mark> ... <mark>Compute</mark> Cluster 3 310.00 930.00\nEnterprise Support SLA 4 45.00 180.00\n\nInvoice Number: INV-STRESS-00500 (Continued) Page 2 of 2\nSubtotal"
+      }
+    ]
+  },
+  "reconciliation_pdf_vs_excel": {
+    "id": "9f7391f1-f0cd-4007-8abb-aacb7d385bc3",
+    "name": "Q4 Vendor PDFs vs ERP Excel Ledger",
+    "summary": {
+      "matched": 1,
+      "mismatched": 1,
+      "total_items": 4,
+      "missing_in_a": 1,
+      "missing_in_b": 1,
+      "source_a_count": 3,
+      "source_b_count": 3,
+      "total_absolute_delta": "25.00"
+    },
+    "items": [
+      {
+        "id": "ae6cd3d8-bb7f-4146-8b7a-3148c2a5229b",
+        "match_status": "matched",
+        "match_method": "exact_invoice_no",
+        "match_score": 1.0,
+        "doc_a": {
+          "document_id": "087b2533-2564-4ac7-b5e7-86b2c279cc58",
+          "filename": "digital_pdf_001.pdf",
+          "detected_mime": "application/pdf",
+          "status": "extracted",
+          "invoice_number": "INV-2026-1001",
+          "invoice_date": "2026-05-09",
+          "supplier_name": "Dhaka Fiber Systems",
+          "customer_name": "Maple Health Services",
+          "subtotal": "387.00",
+          "tax": "38.70",
+          "total": "425.70",
+          "currency": "EUR"
+        },
+        "doc_b": {
+          "document_id": "1b1ef440-854e-4f17-b6b1-aff9b060c89a",
+          "filename": "erp_ledger.xlsx",
+          "detected_mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "status": "needs_review",
+          "invoice_number": "INV-2026-1001",
+          "invoice_date": "2026-05-09",
+          "supplier_name": "Dhaka Fiber Systems",
+          "customer_name": "Maple Health Services",
+          "subtotal": "387.00",
+          "tax": "38.70",
+          "total": "425.70",
+          "currency": "EUR"
+        },
+        "field_diffs": {}
+      },
+      {
+        "id": "337480da-b1f3-4d95-9d53-edb3e1cbb2ec",
+        "match_status": "mismatched",
+        "match_method": "exact_invoice_no",
+        "match_score": 1.0,
+        "doc_a": {
+          "document_id": "227a5f3c-e55f-460e-8342-022262d1e923",
+          "filename": "digital_pdf_002.pdf",
+          "detected_mime": "application/pdf",
+          "status": "extracted",
+          "invoice_number": "INV-2026-1002",
+          "invoice_date": "2026-04-09",
+          "supplier_name": "Northwind Supply Co.",
+          "customer_name": "Bayview Electronics Inc.",
+          "subtotal": "3687.50",
+          "tax": "553.12",
+          "total": "4240.62",
+          "currency": "GBP"
+        },
+        "doc_b": {
+          "document_id": "f12551ab-dd95-48ed-9888-3280aa2b0d73",
+          "filename": "erp_ledger.xlsx",
+          "detected_mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "status": "needs_review",
+          "invoice_number": "INV-2026-1002",
+          "invoice_date": "2026-04-09",
+          "supplier_name": "Northwind Supply Co.",
+          "customer_name": "Bayview Electronics Inc.",
+          "subtotal": "3687.50",
+          "tax": "553.12",
+          "total": "4265.62",
+          "currency": "GBP"
+        },
+        "field_diffs": {
+          "total": {
+            "a": "4240.62",
+            "b": "4265.62",
+            "delta": "25.00"
+          }
+        }
+      },
+      {
+        "id": "8cfe59a9-ae9c-42eb-b262-8c44828f3c0f",
+        "match_status": "missing_in_a",
+        "match_method": "unmatched",
+        "match_score": 0.0,
+        "doc_a": null,
+        "doc_b": {
+          "document_id": "4b441d45-41a5-4e75-a212-a60734148d89",
+          "filename": "erp_ledger.xlsx",
+          "detected_mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "status": "extracted",
+          "invoice_number": "INV-LEDGER-ONLY-999",
+          "invoice_date": "2026-11-28",
+          "supplier_name": "Horizon Freight Ltd.",
+          "customer_name": "Maple Health Services",
+          "subtotal": "500.00",
+          "tax": "50.00",
+          "total": "550.00",
+          "currency": "USD"
+        },
+        "field_diffs": {}
+      },
+      {
+        "id": "887239e8-7689-4509-95b1-188cbe6fa9fe",
+        "match_status": "missing_in_b",
+        "match_method": "unmatched",
+        "match_score": 0.0,
+        "doc_a": {
+          "document_id": "fec971a4-3a7c-4ec8-865b-fe8aa6121830",
+          "filename": "digital_pdf_003.pdf",
+          "detected_mime": "application/pdf",
+          "status": "extracted",
+          "invoice_number": "INV-2026-1003",
+          "invoice_date": "2026-07-31",
+          "supplier_name": "Crescent Office Supplies",
+          "customer_name": "Crescent Traders Ltd.",
+          "subtotal": "1152.50",
+          "tax": "230.50",
+          "total": "1383.00",
+          "currency": "CAD"
+        },
+        "doc_b": null,
+        "field_diffs": {}
+      }
+    ],
+    "csv_export_status": 200,
+    "csv_export_bytes": 986,
+    "xlsx_export_status": 200,
+    "xlsx_export_bytes": 7151
+  },
+  "metrics_operational": {
+    "total_documents": 507,
+    "processed_today": 507,
+    "by_status": {
+      "extracted": 499,
+      "needs_review": 8
+    },
+    "extracted_count": 499,
+    "needs_review_count": 8,
+    "approved_count": 0,
+    "failed_count": 0,
+    "failure_rate_pct": 0.0,
+    "open_issues_count": 11,
+    "avg_confidence": 0.9202,
+    "avg_processing_ms": 40260.3,
+    "total_reconciliations": 1,
+    "extraction_mode": "rules_only",
+    "extraction_mode_label": "Rules-Only Mode (No API Key Required)",
+    "llm_model": null
+  }
+}

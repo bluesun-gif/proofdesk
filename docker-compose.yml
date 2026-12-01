@@ -49,6 +49,7 @@ services:
       CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
       CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
       PROOFDESK_STORAGE_DIR: /var/lib/proofdesk/storage
+      FASTEMBED_CACHE_PATH: /var/lib/proofdesk/storage/.fastembed_cache
       PROOFDESK_CORS_ORIGINS: ${PROOFDESK_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
@@ -57,6 +58,7 @@ services:
     volumes:
       - proofdesk_storage:/var/lib/proofdesk/storage
       - ./prompts:/app/prompts:ro
+      - ./eval/results:/app/eval/results:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,6 +98,7 @@ services:
       CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
       CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
       PROOFDESK_STORAGE_DIR: /var/lib/proofdesk/storage
+      FASTEMBED_CACHE_PATH: /var/lib/proofdesk/storage/.fastembed_cache
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
     volumes:
@@ -125,6 +128,7 @@ services:
     environment:
       BACKEND_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      PROOFDESK_API_KEY: ${PROOFDESK_API_KEY:-proofdesk-dev-key-change-me}
     ports:
       - "3000:3000"
     depends_on:

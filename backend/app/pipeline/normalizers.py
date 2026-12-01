@@ -76,13 +76,13 @@ _CLEAN_AMOUNT_RE = re.compile(r"[^\d.,()\-+]")
 _ISO_DATE_RE = re.compile(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b")
 _DMY_OR_MDY_RE = re.compile(r"\b(\d{1,2})([-/.])(\d{1,2})\2(\d{2,4})\b")
 _NORM_TEXT_RE = re.compile(r"[^a-z0-9]+")
-_RM_PREFIX_RE = re.compile(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", re.IGNORECASE)
+_RM_PREFIX_RE = re.compile(r"\(\s*RM\.?\s*\)|(?<![A-Za-z])RM\.?(?=\s|\d|\)|:|$)", re.IGNORECASE)
 
 # Non-US locale cues where slash/dot numeric dates are predominantly DD/MM/YYYY
 _DAYFIRST_CONTEXT_RE = re.compile(
     r"\b(?:MYR|EUR|GBP|BDT|AUD|INR|SGD|NZD|AED|SAR|CHF|SDN\.?\s*BHD|BHD|GMBH|PTE\.?\s*LTD|"
     r"PTY\.?\s*LTD|VAT|GST|MALAYSIA|JOHOR|SELANGOR|KUALA\s+LUMPUR|PENANG|DHAKA|LONDON|"
-    r"PERNIAGAAN|SYARIKAT)\b|[€£৳₹]|(?<![A-Za-z])RM\.?(?=\s|\d)",
+    r"PERNIAGAAN|SYARIKAT)\b|[€£৳₹]|\(\s*RM\.?\s*\)|(?<![A-Za-z])RM\.?(?=\s|\d|\)|:)",
     re.IGNORECASE,
 )
 _US_CONTEXT_RE = re.compile(

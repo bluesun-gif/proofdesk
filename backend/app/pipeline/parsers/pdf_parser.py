@@ -64,43 +64,43 @@ def _pil_to_png_bytes(img: Image.Image, max_width: int = 1240) -> bytes:
     return buf.getvalue()
 
 
-def parse_pdf_bytes(
-    data: bytes,
-    ocr_engine: OCREngine | None = None,
-    render_preview_images: bool = True,
-    ocr_dpi: int = 300,
-) -> ParsedFileResult:
-    """Parse digital and scanned PDFs with per-page OCR fallback and page-level failure isolation."""
+def inspect_pdf_preflight(data: bytes) -> tuple[int, str | None]:
+    """Fast PDF preflight check returning (page_count, failure_reason_or_None)."""
     if not data:
-        return ParsedFileResult(
-            detected_mime="application/pdf",
-            status="failed",
-            failure_reason="Empty PDF file (0 bytes)",
-        )
-
-    # 1. Integrity & encryption preflight with pypdf (BSD-3)
+        return 0, "Empty PDF file (0 bytes)"
     try:
         reader = pypdf.PdfReader(io.BytesIO(data), strict=False)
         if reader.is_encrypted:
-            return ParsedFileResult(
-                detected_mime="application/pdf",
-                status="failed",
-                failure_reason="PDF is password-protected / encrypted and cannot be read",
-            )
+            return 0, "PDF is password-protected / encrypted and cannot be read"
         num_pages = len(reader.pages)
         if num_pages == 0:
-            return ParsedFileResult(
-                detected_mime="application/pdf",
-                status="failed",
-                failure_reason="PDF contains 0 pages",
-            )
+            return 0, "PDF contains 0 pages"
+        return num_pages, None
     except Exception as exc:
-        return ParsedFileResult(
-            detected_mime="application/pdf",
-            status="failed",
-            failure_reason=f"Corrupted or unreadable PDF structure: {exc}",
-        )
+        return 0, f"Corrupted or unreadable PDF structure: {exc}"
 
+
+def render_single_pdf_page_png(data: bytes, page_number: int, dpi: int = 150) -> bytes:
+    """Lazily render a single 1-indexed PDF page to PNG bytes for the Review Workspace."""
+    pdfium_doc = pdfium.PdfDocument(data)
+    try:
+        idx = max(0, min(len(pdfium_doc) - 1, page_number - 1))
+        img = _render_pdf_page_image(pdfium_doc, idx, dpi=dpi)
+        return _pil_to_png_bytes(img)
+    finally:
+        pdfium_doc.close()
+
+
+def parse_pdf_page_range(
+    data: bytes,
+    start_page: int,
+    end_page: int,
+    *,
+    ocr_engine: OCREngine | None = None,
+    render_preview_images: bool = False,
+    ocr_dpi: int = 300,
+) -> tuple[list[ParsedPage], list[str], int]:
+    """Parse an inclusive 1-indexed slice of PDF pages with low memory footprint & failure isolation."""
     pages: list[ParsedPage] = []
     warnings: list[str] = []
     failed_count = 0
@@ -110,16 +110,22 @@ def parse_pdf_bytes(
 
     try:
         try:
-            pdfium_doc = pdfium.PdfDocument(data)
-        except Exception as exc:
-            warnings.append(f"pypdfium2 open warning: {exc}")
-
-        try:
             plumber_doc = pdfplumber.open(io.BytesIO(data))
         except Exception as exc:
             warnings.append(f"pdfplumber open warning: {exc}")
 
-        for idx in range(num_pages):
+        total_pages = len(plumber_doc.pages) if plumber_doc is not None else 0
+        if total_pages == 0:
+            try:
+                pdfium_doc = pdfium.PdfDocument(data)
+                total_pages = len(pdfium_doc)
+            except Exception as exc:
+                warnings.append(f"pypdfium2 open warning: {exc}")
+
+        s_idx = max(0, start_page - 1)
+        e_idx = min(total_pages, end_page)
+
+        for idx in range(s_idx, e_idx):
             page_num = idx + 1
             try:
                 page_width = 0.0
@@ -130,7 +136,6 @@ def parse_pdf_bytes(
                 ocr_conf: float | None = None
                 preview_bytes: bytes | None = None
 
-                # Attempt fast digital text + word bounding boxes first
                 if plumber_doc is not None and idx < len(plumber_doc.pages):
                     p_page = plumber_doc.pages[idx]
                     page_width = float(p_page.width or 0.0)
@@ -161,11 +166,13 @@ def parse_pdf_bytes(
                                     confidence=1.0,
                                 )
                             )
+                    # Free pdfplumber per-page object caches to keep 1,000-page RAM flat
+                    if hasattr(p_page, "flush_cache"):
+                        p_page.flush_cache()
 
-                # Fallback to 300 DPI render + OpenCV + RapidOCR when text layer is empty/garbage
                 if _is_garbage_or_empty_text(text):
                     if pdfium_doc is None:
-                        raise RuntimeError("Cannot render scanned page because pdfium failed to open")
+                        pdfium_doc = pdfium.PdfDocument(data)
                     hi_img = _render_pdf_page_image(pdfium_doc, idx, dpi=ocr_dpi)
                     page_width = float(hi_img.width)
                     page_height = float(hi_img.height)
@@ -174,8 +181,9 @@ def parse_pdf_bytes(
                     ocr_used = True
                     if render_preview_images:
                         preview_bytes = _pil_to_png_bytes(hi_img)
-                elif render_preview_images and pdfium_doc is not None:
-                    # Render crisp 150 DPI preview for digital pages (fast)
+                elif render_preview_images:
+                    if pdfium_doc is None:
+                        pdfium_doc = pdfium.PdfDocument(data)
                     prev_img = _render_pdf_page_image(pdfium_doc, idx, dpi=150)
                     preview_bytes = _pil_to_png_bytes(prev_img)
 
@@ -209,6 +217,33 @@ def parse_pdf_bytes(
             plumber_doc.close()
         if pdfium_doc is not None:
             pdfium_doc.close()
+
+    return pages, warnings, failed_count
+
+
+def parse_pdf_bytes(
+    data: bytes,
+    ocr_engine: OCREngine | None = None,
+    render_preview_images: bool = True,
+    ocr_dpi: int = 300,
+) -> ParsedFileResult:
+    """Parse digital and scanned PDFs with per-page OCR fallback and page-level failure isolation."""
+    num_pages, preflight_err = inspect_pdf_preflight(data)
+    if preflight_err:
+        return ParsedFileResult(
+            detected_mime="application/pdf",
+            status="failed",
+            failure_reason=preflight_err,
+        )
+
+    pages, warnings, failed_count = parse_pdf_page_range(
+        data,
+        start_page=1,
+        end_page=num_pages,
+        ocr_engine=ocr_engine,
+        render_preview_images=render_preview_images,
+        ocr_dpi=ocr_dpi,
+    )
 
     if failed_count == num_pages:
         return ParsedFileResult(

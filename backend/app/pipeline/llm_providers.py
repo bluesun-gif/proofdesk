@@ -92,7 +92,7 @@ class RulesOnlyProvider(BaseLLMProvider):
 
 
 class GeminiProvider(BaseLLMProvider):
-    """Google Gemini API free-tier multimodal/text provider via httpx (zero extra SDK bloat)."""
+    """Google Gemini API free-tier multimodal/text provider via httpx (with 429 Retry-After backoff)."""
 
     mode = "gemini"
 
@@ -101,21 +101,37 @@ class GeminiProvider(BaseLLMProvider):
         api_key: str,
         model: str = "gemini-3.1-flash-lite",
         timeout_secs: float = 35.0,
-        max_retries: int = 2,
+        max_retries: int = 3,
+        base_backoff_secs: float = 2.0,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._api_key = api_key
         self.model_name = model
         self._timeout = timeout_secs
         self._max_retries = max_retries
+        self._base_backoff = base_backoff_secs
         self._transport = transport
         self._system_prompt = load_extraction_prompt()
+        # Telemetry counters for cascade / rate-limit reporting
+        self.calls_made: int = 0
+        self.rate_limit_retries: int = 0
+
+    def _compute_backoff(self, attempt: int, retry_after_header: str | None) -> float:
+        if retry_after_header:
+            try:
+                parsed = float(retry_after_header.strip())
+                if parsed > 0:
+                    return min(30.0, parsed)
+            except ValueError:
+                pass
+        return min(24.0, self._base_backoff * (2**attempt))
 
     def extract_invoice(
         self,
         document_text: str,
         page_image_png: bytes | None = None,
     ) -> dict[str, Any] | None:
+        self.calls_made += 1
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent"
         parts: list[dict[str, Any]] = [
             {"text": (f"{self._system_prompt}\n\n--- DOCUMENT TEXT ---\n{document_text[:18000]}\n--- END DOCUMENT ---")}
@@ -148,7 +164,18 @@ class GeminiProvider(BaseLLMProvider):
                     )
                 if resp.status_code == 429 or resp.status_code >= 500:
                     if attempt < self._max_retries:
-                        time.sleep(min(8.0, 1.5 * (2**attempt)))
+                        if resp.status_code == 429:
+                            self.rate_limit_retries += 1
+                        wait_s = self._compute_backoff(attempt, resp.headers.get("Retry-After"))
+                        logger.warning(
+                            "Gemini API HTTP %s (attempt %d/%d); backing off %.2fs",
+                            resp.status_code,
+                            attempt + 1,
+                            self._max_retries + 1,
+                            wait_s,
+                        )
+                        if wait_s > 0:
+                            time.sleep(wait_s)
                         continue
                     logger.warning("Gemini API returned HTTP %s after retries", resp.status_code)
                     return None
@@ -162,7 +189,9 @@ class GeminiProvider(BaseLLMProvider):
                 return _safe_parse_json(joined)
             except (httpx.HTTPError, ValueError, KeyError) as exc:
                 if attempt < self._max_retries:
-                    time.sleep(min(4.0, 1.0 * (2**attempt)))
+                    wait_s = self._compute_backoff(attempt, None)
+                    if wait_s > 0:
+                        time.sleep(wait_s)
                     continue
                 logger.warning("Gemini extraction failed (%s); falling back to rules", type(exc).__name__)
                 return None

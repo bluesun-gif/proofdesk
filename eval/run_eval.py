@@ -32,7 +32,11 @@ from app.pipeline.extractor import (  # noqa: E402
     extract_invoice_from_pages,
     extract_invoice_from_spreadsheet,
 )
-from app.pipeline.llm_providers import BaseLLMProvider, GeminiProvider, RulesOnlyProvider  # noqa: E402
+from app.pipeline.llm_providers import (  # noqa: E402
+    BaseLLMProvider,
+    GeminiProvider,
+    RulesOnlyProvider,
+)
 from app.pipeline.normalizers import normalize_text, parse_decimal  # noqa: E402
 from app.pipeline.parsers.pdf_parser import split_pages_into_invoices  # noqa: E402
 from app.pipeline.parsers.router import parse_file_bytes  # noqa: E402
@@ -484,7 +488,10 @@ def _evaluate_docs(
         )
 
         if (idx + 1) % 25 == 0:
-            print(f"[eval:{mode_label}] Processed {idx + 1}/{len(docs)} documents...", flush=True)
+            print(
+                f"[eval:{mode_label}] Processed {idx + 1}/{len(docs)} documents...",
+                flush=True,
+            )
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     predictions_path.write_text("\n".join(prediction_lines) + "\n", encoding="utf-8")
@@ -735,7 +742,10 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
         g_sroie = g_slice["by_split_group"].get("real_world_sroie", {}).get("field_norm_pct", "—")
         r_ho = r_slice["by_split_group"].get("heldout_unseen_layouts", {}).get("field_norm_pct", "—")
         g_ho = g_slice["by_split_group"].get("heldout_unseen_layouts", {}).get("field_norm_pct", "—")
-        delta_norm = round(g_slice["overall_field_normalized_pct"] - r_slice["overall_field_normalized_pct"], 2)
+        delta_norm = round(
+            g_slice["overall_field_normalized_pct"] - r_slice["overall_field_normalized_pct"],
+            2,
+        )
         g_gr = g_slice["grounding"]
         r_gr = r_slice["grounding"]
         lines.extend(
@@ -859,7 +869,10 @@ def main() -> None:
         "python": platform.python_version(),
     }
 
-    print(f"[eval] Running FULL rules_only evaluation across {len(docs)} documents...", flush=True)
+    print(
+        f"[eval] Running FULL rules_only evaluation across {len(docs)} documents...",
+        flush=True,
+    )
     rules_full, samples = _evaluate_docs(
         docs,
         provider=RulesOnlyProvider(),

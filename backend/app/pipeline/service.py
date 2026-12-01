@@ -33,6 +33,7 @@ from app.pipeline.normalizers import normalize_currency, parse_date_iso, parse_d
 from app.pipeline.ocr import OCREngine
 from app.pipeline.parsers.pdf_parser import split_pages_into_invoices
 from app.pipeline.parsers.router import parse_file_bytes
+from app.pipeline.search_index import index_document_for_search
 from app.pipeline.types import (
     ExtractedField,
     ExtractedLineItem,
@@ -80,6 +81,7 @@ def _load_existing_fingerprints(db: Session, exclude_doc_id: str | None = None) 
     stmt = (
         select(
             Document.id,
+            Document.file_id,
             FileRecord.sha256,
             Extraction.invoice_number,
             Extraction.supplier_name,
@@ -96,6 +98,7 @@ def _load_existing_fingerprints(db: Session, exclude_doc_id: str | None = None) 
     return [
         ExistingInvoiceFingerprint(
             document_id=str(r.id),
+            file_id=str(r.file_id),
             file_sha256=str(r.sha256),
             invoice_number=r.invoice_number,
             supplier_name=r.supplier_name,
@@ -135,6 +138,8 @@ def _persist_extraction_and_validation(
     *,
     version: int = 1,
     created_by: str = "system",
+    compute_embedding: bool = True,
+    existing_fingerprints: list[ExistingInvoiceFingerprint] | None = None,
 ) -> tuple[Extraction, list[ValidationIssue], bool]:
     ext = Extraction(
         document_id=doc.id,
@@ -174,11 +179,16 @@ def _persist_extraction_and_validation(
             )
         )
 
-    existing = _load_existing_fingerprints(db, exclude_doc_id=doc.id)
+    existing = (
+        existing_fingerprints
+        if existing_fingerprints is not None
+        else _load_existing_fingerprints(db, exclude_doc_id=doc.id)
+    )
     issues, needs_review = validate_extraction(
         result,
         file_sha256=file_sha256,
         current_document_id=doc.id,
+        current_file_id=doc.file_id,
         existing_invoices=existing,
     )
 
@@ -199,6 +209,8 @@ def _persist_extraction_and_validation(
 
     doc.status = "needs_review" if needs_review else "extracted"
     doc.extraction_mode = result.extraction_mode
+    db.flush()
+    index_document_for_search(db, doc, ext, result, compute_embedding=compute_embedding)
     db.flush()
     return ext, orm_issues, needs_review
 

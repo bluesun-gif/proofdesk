@@ -472,7 +472,18 @@ def _write_xlsx(specs: list[dict[str, Any]], out_path: Path, grouped_lines: bool
                     ]
                 )
     else:
-        ws1.append(["Invoice #", "Date", "Supplier", "Customer", "Subtotal", "Tax", "Total", "Currency"])
+        ws1.append(
+            [
+                "Invoice #",
+                "Date",
+                "Supplier",
+                "Customer",
+                "Subtotal",
+                "Tax",
+                "Total",
+                "Currency",
+            ]
+        )
         for sp in specs[: max(1, len(specs) // 2)]:
             gt = sp["ground_truth"]
             ws1.append(
@@ -490,7 +501,18 @@ def _write_xlsx(specs: list[dict[str, Any]], out_path: Path, grouped_lines: bool
 
     if len(specs) > 1:
         ws2 = wb.create_sheet("Invoices_B")
-        ws2.append(["Bill #", "Issue Date", "Vendor", "Buyer", "Net Amount", "VAT", "Total Due", "Curr"])
+        ws2.append(
+            [
+                "Bill #",
+                "Issue Date",
+                "Vendor",
+                "Buyer",
+                "Net Amount",
+                "VAT",
+                "Total Due",
+                "Curr",
+            ]
+        )
         for sp in specs[max(1, len(specs) // 2) :]:
             gt = sp["ground_truth"]
             ws2.append(
@@ -511,7 +533,16 @@ def _write_xlsx(specs: list[dict[str, Any]], out_path: Path, grouped_lines: bool
 def _write_xls(spec: dict[str, Any], out_path: Path) -> None:
     wb = xlwt.Workbook()
     ws = wb.add_sheet("Invoices")
-    headers = ["Invoice No", "Invoice Date", "Supplier", "Customer", "Subtotal", "Tax", "Total", "Currency"]
+    headers = [
+        "Invoice No",
+        "Invoice Date",
+        "Supplier",
+        "Customer",
+        "Subtotal",
+        "Tax",
+        "Total",
+        "Currency",
+    ]
     gt = spec["ground_truth"]
     vals = [
         gt["invoice_number"],
@@ -649,7 +680,12 @@ def generate_all(seed: int = 20261201, include_sroie: bool = True, sroie_count: 
     docs: list[dict[str, Any]] = []
     seq = 1
 
-    layouts = ["clean_corporate", "modern_minimal", "compact_receipt", "european_decimal"]
+    layouts = [
+        "clean_corporate",
+        "modern_minimal",
+        "compact_receipt",
+        "european_decimal",
+    ]
 
     # === BUCKET 1: In-Distribution Synthetic (140 docs across all 7 formats + traps + corrupt) ===
     # 1. Digital PDFs (30 docs)
@@ -833,7 +869,12 @@ def generate_all(seed: int = 20261201, include_sroie: bool = True, sroie_count: 
     for i in range(13):
         sp = _make_invoice_spec(rng, seq)
         fname = f"feed_{i + 1:02d}.csv"
-        _write_csv(sp, FILES_DIR / fname, delimiter=";" if i % 2 == 1 else ",", bom=(i % 3 == 0))
+        _write_csv(
+            sp,
+            FILES_DIR / fname,
+            delimiter=";" if i % 2 == 1 else ",",
+            bom=(i % 3 == 0),
+        )
         docs.append(
             {
                 "id": f"doc_{seq:03d}",
@@ -958,7 +999,11 @@ def generate_all(seed: int = 20261201, include_sroie: bool = True, sroie_count: 
         ("corrupt_02.pdf", b"%PDF-1.4\n1 0 obj << /Broken >> endobj", "corrupt_pdf"),
         ("empty_01.pdf", b"", "empty_file"),
         ("empty_02.csv", b"", "empty_file"),
-        ("wrong_ext_01.pdf", b"\x00\x01\x02\x03not_a_pdf_binary_blob", "wrong_extension"),
+        (
+            "wrong_ext_01.pdf",
+            b"\x00\x01\x02\x03not_a_pdf_binary_blob",
+            "wrong_extension",
+        ),
         ("wrong_ext_02.xlsx", b"\x00\xff\xfe\xfdnot_an_xlsx_file", "wrong_extension"),
         ("corrupt_03.jpg", b"\xff\xd8\xff\xe0\x00\x10JFIFtruncated", "corrupt_jpg"),
         ("corrupt_04.xlsx", b"PK\x03\x04not_a_valid_zip_archive", "corrupt_xlsx"),

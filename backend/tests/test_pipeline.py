@@ -410,7 +410,7 @@ def test_llm_agreement_boosts_confidence() -> None:
             WordBox(text="110.00", page=1, bbox=[0.1, 0.2, 0.2, 0.22], confidence=0.99),
         ],
     )
-    res = extract_invoice_from_pages([page], llm_provider=StubLLM())
+    res = extract_invoice_from_pages([page], llm_provider=StubLLM(), use_cascade=False)
     assert res.invoice_number.method == "both"
     assert res.invoice_number.confidence >= 0.95
     assert res.total.method == "both"

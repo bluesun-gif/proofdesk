@@ -153,21 +153,49 @@ def test_rule_line_item_math_tolerance_boundary() -> None:
 
 
 def test_rule_line_items_sum_mismatch_against_subtotal_and_total_fallback() -> None:
-    # Against subtotal
+    # Against subtotal when subtotal+tax != total -> hard error
     ext_sub = _clean_extraction(subtotal=ExtractedField(value=Decimal("250.00"), confidence=0.95))
     issues_sub, nr_sub = validate_extraction(ext_sub, today=date(2026, 12, 1))
     assert nr_sub is True
-    assert any(i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.field_name == "subtotal" for i in issues_sub)
+    assert any(
+        i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.field_name == "subtotal" and i.severity == "error"
+        for i in issues_sub
+    )
 
-    # Fallback against total when subtotal is None and tax is None
-    ext_tot = _clean_extraction(
+    # Incomplete line items (lines_sum < subtotal) while subtotal+tax == total reconciles -> warning (not hard error)
+    ext_incomplete = _clean_extraction(
+        subtotal=ExtractedField(value=Decimal("300.00"), confidence=0.95),
+        tax=ExtractedField(value=Decimal("30.00"), confidence=0.95),
+        total=ExtractedField(value=Decimal("330.00"), confidence=0.95),
+    )
+    issues_inc, nr_inc = validate_extraction(ext_incomplete, today=date(2026, 12, 1))
+    assert nr_inc is False
+    assert any(i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.severity == "warning" for i in issues_inc)
+
+    # Fallback against total when subtotal & tax missing: lines_sum < total -> warning; lines_sum > total -> error
+    ext_tot_low = _clean_extraction(
         subtotal=ExtractedField(value=None, confidence=0.0),
         tax=ExtractedField(value=None, confidence=0.0),
         total=ExtractedField(value=Decimal("250.00"), confidence=0.95),
     )
-    issues_tot, nr_tot = validate_extraction(ext_tot, today=date(2026, 12, 1))
-    assert nr_tot is True
-    assert any(i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.field_name == "total" for i in issues_tot)
+    issues_tot_low, nr_tot_low = validate_extraction(ext_tot_low, today=date(2026, 12, 1))
+    assert nr_tot_low is False
+    assert any(
+        i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.field_name == "total" and i.severity == "warning"
+        for i in issues_tot_low
+    )
+
+    ext_tot_over = _clean_extraction(
+        subtotal=ExtractedField(value=None, confidence=0.0),
+        tax=ExtractedField(value=None, confidence=0.0),
+        total=ExtractedField(value=Decimal("150.00"), confidence=0.95),
+    )
+    issues_tot_over, nr_tot_over = validate_extraction(ext_tot_over, today=date(2026, 12, 1))
+    assert nr_tot_over is True
+    assert any(
+        i.rule_code == "LINE_ITEMS_SUM_MISMATCH" and i.field_name == "total" and i.severity == "error"
+        for i in issues_tot_over
+    )
 
 
 def test_rule_total_math_mismatch_tolerance_boundary() -> None:

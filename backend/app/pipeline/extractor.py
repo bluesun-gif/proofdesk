@@ -25,6 +25,7 @@ from app.pipeline.types import (
     ParsedPage,
     StructuredSpreadsheetInvoice,
 )
+from app.pipeline.validator import REQUIRED_FIELDS, validate_extraction
 
 
 def _values_agree(a: Any, b: Any) -> bool:
@@ -129,29 +130,73 @@ def _merge_rules_and_llm(
     )
 
 
+def should_escalate_to_llm(
+    grounded_rules: InvoiceExtractionResult,
+    pages: list[ParsedPage],
+    confidence_threshold: float = 0.85,
+) -> tuple[bool, str]:
+    """Cascade gate: invoke LLM only when deterministic rules are missing, ungrounded, low-conf, or invalid."""
+    scalars = grounded_rules.scalar_fields()
+    missing_req = [f for f in REQUIRED_FIELDS if scalars[f].value is None]
+    if missing_req:
+        return True, f"missing_required:{','.join(missing_req)}"
+
+    ungrounded = [name for name, f in scalars.items() if f.ungrounded_reason]
+    if ungrounded:
+        return True, f"ungrounded:{','.join(ungrounded)}"
+
+    issues, needs_review = validate_extraction(grounded_rules)
+    if needs_review:
+        err_codes = sorted({i.rule_code for i in issues if i.severity == "error"})
+        return True, f"validation_errors:{','.join(err_codes)}"
+
+    low_req = [f for f in REQUIRED_FIELDS if scalars[f].confidence < confidence_threshold]
+    if low_req or grounded_rules.overall_confidence < confidence_threshold:
+        return True, f"low_confidence:{grounded_rules.overall_confidence:.2f}"
+
+    if any(p.ocr_used and (p.ocr_confidence or 1.0) < 0.86 for p in pages if p.status == "ok"):
+        return True, "low_ocr_quality"
+
+    return False, "high_confidence_rules_verified"
+
+
 def extract_invoice_from_pages(
     pages: list[ParsedPage],
     llm_provider: BaseLLMProvider | None = None,
     force_rules_only: bool = False,
+    use_cascade: bool = True,
 ) -> InvoiceExtractionResult:
-    """Run full L1 (rules) -> L2 (optional LLM) -> L3 (mandatory grounding gate) pipeline."""
-    # Layer 1: Deterministic rules + layout extraction
+    """Run full L1 (rules) -> Cascade Gate -> L2 (optional LLM) -> L3 (mandatory grounding gate) pipeline."""
+    # Layer 1: Deterministic rules + layout extraction, immediately verified by Layer 3 grounding
     rules_result = extract_from_pages_rules(pages)
+    grounded_rules = ground_extraction(rules_result, pages)
 
     provider = llm_provider or get_llm_provider(force_rules_only=force_rules_only)
     agreement: dict[str, bool] = {}
 
-    # Layer 2: Optional pluggable LLM (multimodal image attached on scanned/OCR pages per arXiv 2509.04469)
     if provider.mode != "rules_only":
+        escalate, cascade_reason = (
+            should_escalate_to_llm(grounded_rules, pages) if use_cascade else (True, "cascade_disabled")
+        )
+        if not escalate:
+            return grounded_rules.model_copy(
+                update={
+                    "extraction_mode": provider.mode,
+                    "llm_model": provider.model_name,
+                    "cascade_used_llm": False,
+                    "cascade_reason": cascade_reason,
+                }
+            )
+
+        # Layer 2: Optional pluggable LLM (multimodal image attached on scanned/OCR or incomplete pages)
         full_text = "\n\n".join(f"[Page {p.page_number}]\n{p.text}" for p in pages if p.status == "ok" and p.text)
-        # Attach first page image when OCR was used or when key rules fields were missed
         ocr_pages = [p for p in pages if p.status == "ok" and p.ocr_used and p.image_bytes]
         key_missing = any(
             f.value is None
             for f in (
-                rules_result.invoice_number,
-                rules_result.supplier_name,
-                rules_result.total,
+                grounded_rules.invoice_number,
+                grounded_rules.supplier_name,
+                grounded_rules.total,
             )
         )
         page_img: bytes | None = None
@@ -171,11 +216,12 @@ def extract_invoice_from_pages(
                 mode=provider.mode,
                 model_name=provider.model_name,
             )
-            # Layer 3: Ground merged result (if LLM proposed an ungrounded value, check if rules had a grounded one!)
+            # Layer 3: Ground merged result; recover any field where LLM hallucinated if rules had a grounded value
             grounded = ground_extraction(merged, pages, method_agreement=agreement)
-            # Recover any field where LLM hallucinated (grounded->None) if Layer 1 rules had a grounded value
-            grounded_rules = ground_extraction(rules_result, pages)
-            recovered = {}
+            recovered: dict[str, Any] = {
+                "cascade_used_llm": True,
+                "cascade_reason": cascade_reason,
+            }
             for fname, gf in grounded.scalar_fields().items():
                 rf = getattr(grounded_rules, fname)
                 if gf.value is None and gf.ungrounded_reason and rf.value is not None:
@@ -184,8 +230,12 @@ def extract_invoice_from_pages(
                     recovered[fname] = gf
             return grounded.model_copy(update=recovered)
 
-    # Layer 3: Mandatory deterministic grounding gate (even in rules-only mode!)
-    return ground_extraction(rules_result, pages, method_agreement=agreement)
+    return grounded_rules.model_copy(
+        update={
+            "cascade_used_llm": False,
+            "cascade_reason": "rules_only_mode" if provider.mode == "rules_only" else "llm_fallback_to_rules",
+        }
+    )
 
 
 def extract_invoice_from_spreadsheet(

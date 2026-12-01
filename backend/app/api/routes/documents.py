@@ -23,8 +23,10 @@ from app.db.models import (
     ValidationIssue,
 )
 from app.db.session import get_db
+from app.pipeline.parsers.pdf_parser import inspect_pdf_preflight, render_single_pdf_page_png
 from app.pipeline.service import apply_manual_correction, get_storage, ingest_and_process_file
-from app.security import require_write_auth
+from app.security import detect_mime_from_bytes, require_write_auth
+from app.tasks.pipeline import AUTO_FANOUT_PAGE_THRESHOLD, DEFAULT_CHUNK_SIZE, enqueue_pdf_fanout_job
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
@@ -129,6 +131,8 @@ async def upload_documents(
     files: list[UploadFile] = File(...),
     force_rules_only: bool = Query(default=False, description="Force offline rules-only mode"),
     allow_duplicate: bool = Query(default=False, description="Allow duplicate SHA-256 ingestion"),
+    async_mode: bool = Query(default=False, description="Force Celery page-level fan-out for PDFs"),
+    chunk_size: int = Query(default=DEFAULT_CHUNK_SIZE, ge=5, le=100),
     _actor: str = Depends(require_write_auth),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -137,19 +141,45 @@ async def upload_documents(
         raise HTTPException(status_code=400, detail="At least one file is required")
 
     storage = get_storage(settings)
+    is_postgres = (db.bind.dialect.name if db.bind is not None else "sqlite") == "postgresql"
     results: list[dict[str, Any]] = []
     for upload in files:
         content = await upload.read()
-        res = ingest_and_process_file(
-            db,
-            file_bytes=content,
-            filename=upload.filename or "document",
-            storage=storage,
-            settings=settings,
-            force_rules_only=force_rules_only,
-            allow_duplicate_file=allow_duplicate,
-        )
-        res["filename"] = upload.filename or "document"
+        fname = upload.filename or "document"
+        mime = detect_mime_from_bytes(content[:4096], filename=fname)
+
+        use_fanout = False
+        if mime == "application/pdf":
+            if async_mode:
+                use_fanout = True
+            elif is_postgres:
+                p_count, p_err = inspect_pdf_preflight(content)
+                if not p_err and p_count >= AUTO_FANOUT_PAGE_THRESHOLD:
+                    use_fanout = True
+
+        if use_fanout:
+            res = enqueue_pdf_fanout_job(
+                db,
+                file_bytes=content,
+                filename=fname,
+                storage=storage,
+                settings=settings,
+                force_rules_only=force_rules_only,
+                allow_duplicate_file=allow_duplicate,
+                chunk_size=chunk_size,
+                inline=not is_postgres,
+            )
+        else:
+            res = ingest_and_process_file(
+                db,
+                file_bytes=content,
+                filename=fname,
+                storage=storage,
+                settings=settings,
+                force_rules_only=force_rules_only,
+                allow_duplicate_file=allow_duplicate,
+            )
+        res["filename"] = fname
         results.append(res)
 
     return {"count": len(results), "results": results}
@@ -161,6 +191,7 @@ def list_documents(
     supplier: str | None = Query(default=None),
     customer: str | None = Query(default=None),
     currency: str | None = Query(default=None),
+    file_type: str | None = Query(default=None),
     date_from: date | None = Query(default=None),
     date_to: date | None = Query(default=None),
     amount_min: Decimal | None = Query(default=None),
@@ -187,6 +218,20 @@ def list_documents(
         stmt = stmt.where(Extraction.customer_name.ilike(f"%{customer}%"))
     if currency:
         stmt = stmt.where(Extraction.currency == currency.upper())
+    if file_type:
+        ft = file_type.lower().strip()
+        mime_map = {
+            "pdf": "application/pdf",
+            "png": "image/png",
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "tiff": "image/tiff",
+            "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "xls": "application/vnd.ms-excel",
+            "csv": "text/csv",
+        }
+        target_mime = mime_map.get(ft, ft)
+        stmt = stmt.where(FileRecord.detected_mime.ilike(f"%{target_mime}%"))
     if date_from:
         stmt = stmt.where(Extraction.invoice_date >= date_from)
     if date_to:
@@ -309,7 +354,8 @@ def get_document_detail(
                 "ocr_confidence": p.ocr_confidence,
                 "status": p.status,
                 "error_message": p.error_message,
-                "has_image": bool(p.image_storage_key),
+                "has_image": bool(p.image_storage_key)
+                or (file_rec is not None and file_rec.detected_mime == "application/pdf"),
             }
             for p in pages
         ],
@@ -414,7 +460,9 @@ def approve_document(
     return {"document_id": doc.id, "status": doc.status, "approved_by": actor}
 
 
-@router.get("/{document_id}/pages/{page_number}/image", summary="Serve rendered page preview PNG")
+@router.get(
+    "/{document_id}/pages/{page_number}/image", summary="Serve rendered page preview PNG (lazy render supported)"
+)
 def get_page_image(
     document_id: str,
     page_number: int,
@@ -428,11 +476,23 @@ def get_page_image(
     page = db.execute(
         select(Page).where(Page.file_id == doc.file_id, Page.page_number == page_number)
     ).scalar_one_or_none()
-    if page is None or not page.image_storage_key:
+    if page is None:
         raise HTTPException(status_code=404, detail="Page preview image not found")
 
     storage = get_storage(settings)
-    if not storage.exists(page.image_storage_key):
-        raise HTTPException(status_code=404, detail="Stored page image missing")
+    if page.image_storage_key and storage.exists(page.image_storage_key):
+        return Response(content=storage.read_bytes(page.image_storage_key), media_type="image/png")
 
-    return Response(content=storage.read_bytes(page.image_storage_key), media_type="image/png")
+    # Lazy render & cache on demand (keeps 1,000-page PDF ingestion fast and RAM-lean)
+    file_rec = db.get(FileRecord, doc.file_id)
+    if file_rec and file_rec.detected_mime == "application/pdf" and storage.exists(file_rec.storage_key):
+        try:
+            png_bytes = render_single_pdf_page_png(storage.read_bytes(file_rec.storage_key), page_number)
+            key = storage.save_bytes(png_bytes, suffix=".png")
+            page.image_storage_key = key
+            db.commit()
+            return Response(content=png_bytes, media_type="image/png")
+        except Exception as exc:
+            raise HTTPException(status_code=404, detail=f"Could not render page image: {exc}") from exc
+
+    raise HTTPException(status_code=404, detail="Page preview image not found")
