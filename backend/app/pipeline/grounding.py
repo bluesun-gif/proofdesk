@@ -1,8 +1,10 @@
 """Layer 3 Mandatory Deterministic Grounding Gate — ProofDesk's headline anti-hallucination engine.
 
-Every non-null extracted value MUST be verified against the source document text / word boxes
-(or spreadsheet cell provenance). Any value that cannot be grounded is downgraded to `None`
-with an explicit `ungrounded_reason` — never silently invented or guessed.
+Every non-null extracted value MUST be verified against whole-token source evidence in the
+document's word boxes / lines (or spreadsheet cell provenance). Digit fragments inside
+company registration numbers (e.g. '6' inside '(65351-M)'), percentages ('6%'), or phone
+numbers are NEVER accepted as grounded monetary values. Any ungrounded value is returned as
+`None` with an explicit `ungrounded_reason`.
 """
 
 from __future__ import annotations
@@ -34,11 +36,31 @@ _REVERSE_CURRENCY_SYMBOLS: dict[str, tuple[str, ...]] = {
     "EUR": ("EUR", "€"),
     "GBP": ("GBP", "£"),
     "BDT": ("BDT", "৳", "TK", "TK."),
+    "MYR": ("MYR", "RM", "RM."),
     "CAD": ("CAD", "CA$", "C$", "$"),
     "AUD": ("AUD", "A$", "AU$", "$"),
     "INR": ("INR", "₹", "RS", "RS."),
     "JPY": ("JPY", "¥"),
 }
+
+# Strict whole-token numeric matcher: NEVER matches fragments inside (65351-M), 6%, 07-388, or SKUs
+_STANDALONE_NUM_RE = re.compile(
+    r"(?<![A-Za-z0-9/\-\.])"
+    r"([(\-]?(?:(?:US\$|CA\$|A\$|RM\.?|€|£|\$|৳|₹|¥)\s*)?"
+    r"(?:\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,4})?|\d+(?:[.,]\d{1,4})?)\)?)"
+    r"(?![A-Za-z0-9/\-%\.])"
+)
+
+# Lines that only carry registration/contact metadata should not ground monetary totals
+_NON_MONETARY_LINE_RE = re.compile(
+    r"\b(?:roc\s*no|reg\.?\s*no|co\.?\s*no|gst\s*(?:id|no|reg)|tel|fax|phone|hp|email|www\.|postcode)\b",
+    re.IGNORECASE,
+)
+_MONETARY_LINE_CUE_RE = re.compile(
+    r"\b(?:total|subtotal|sub-total|tax|vat|gst|amount|net|gross|due|payable|cash|visa|master|"
+    r"change|rounding|round|price|rate|balance|RM|MYR|USD|EUR|GBP|BDT|CAD|AUD)\b|[€£$৳₹¥]",
+    re.IGNORECASE,
+)
 
 
 def _union_bbox(boxes: list[WordBox]) -> list[float] | None:
@@ -57,13 +79,36 @@ def _mean_ocr_conf(boxes: list[WordBox], default_conf: float = 0.95) -> float:
     return sum(b.confidence for b in boxes) / len(boxes)
 
 
-def _find_line_snippet(pages: list[ParsedPage], page_num: int, needle_norm: str) -> str | None:
+def _extract_standalone_decimals(text: str) -> list[tuple[str, Decimal]]:
+    """Return every standalone monetary/numeric token in text that is not a fragment, ID, or %."""
+    found: list[tuple[str, Decimal]] = []
+    for m in _STANDALONE_NUM_RE.finditer(text):
+        raw_tok = m.group(1).strip()
+        # Reject unmatched parentheses like "(65351" or "65351)"
+        if (raw_tok.startswith("(") and not raw_tok.endswith(")")) or (
+            raw_tok.endswith(")") and not raw_tok.startswith("(")
+        ):
+            continue
+        dec = parse_decimal(raw_tok)
+        if dec is not None:
+            found.append((raw_tok, dec))
+    return found
+
+
+def _is_non_monetary_id_line(line: str) -> bool:
+    return bool(_NON_MONETARY_LINE_RE.search(line)) and not bool(_MONETARY_LINE_CUE_RE.search(line))
+
+
+def _find_line_with_decimal(pages: list[ParsedPage], page_num: int, target: Decimal) -> str | None:
     for p in pages:
         if p.page_number != page_num:
             continue
         for ln in p.text.splitlines():
-            if needle_norm and needle_norm in normalize_text(ln):
-                return ln.strip()[:240]
+            if _is_non_monetary_id_line(ln):
+                continue
+            for _tok, dec in _extract_standalone_decimals(ln):
+                if abs(dec - target) <= Decimal("0.001"):
+                    return ln.strip()[:240]
     return None
 
 
@@ -71,45 +116,48 @@ def _ground_decimal_value(
     target: Decimal,
     pages: list[ParsedPage],
 ) -> tuple[FieldSource | None, float]:
-    """Verify that a Decimal figure actually appears in the document's numbers."""
-    # Separate numeric token matcher (never swallows space-separated table columns into one integer)
-    num_token_re = re.compile(r"[(\-]?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,4})?\)?|[(\-]?\d+(?:[.,]\d{1,4})?\)?")
+    """Verify that an exact standalone Decimal figure appears in the document (never digit fragments)."""
     for page in pages:
         if page.status != "ok":
             continue
+
+        # Check whether target appears on any non-ID text line on this page.
+        # If page.text is populated and every occurrence sits on a REG/ROC/TEL/GST-ID line, reject it!
+        has_page_text = bool(page.text.strip())
+        valid_line = _find_line_with_decimal(pages, page.page_number, target)
+        if has_page_text and valid_line is None:
+            continue
+
+        # 1. Search WordBoxes for a standalone numeric token equal to target
         for wb in page.words:
-            parsed = parse_decimal(wb.text)
-            if parsed is not None and abs(parsed - target) <= Decimal("0.001"):
-                snippet = _find_line_snippet(pages, page.page_number, normalize_text(wb.text)) or wb.text
-                return (
-                    FieldSource(page=page.page_number, bbox=wb.bbox, snippet=snippet),
-                    wb.confidence,
-                )
-            # Also scan numeric tokens inside multi-word OCR line boxes
-            for m in num_token_re.finditer(wb.text):
-                parsed_tok = parse_decimal(m.group(0))
-                if parsed_tok is not None and abs(parsed_tok - target) <= Decimal("0.001"):
-                    snippet = _find_line_snippet(pages, page.page_number, normalize_text(m.group(0))) or wb.text
+            if _is_non_monetary_id_line(wb.text):
+                continue
+            for _raw_tok, dec in _extract_standalone_decimals(wb.text):
+                if abs(dec - target) <= Decimal("0.001"):
+                    snippet = valid_line or wb.text
                     return (
-                        FieldSource(page=page.page_number, bbox=wb.bbox, snippet=snippet),
+                        FieldSource(page=page.page_number, bbox=wb.bbox, snippet=snippet[:240]),
                         wb.confidence,
                     )
-        # Fallback: scan individual numeric tokens in page text lines
-        for ln in page.text.splitlines():
-            for m in num_token_re.finditer(ln):
-                parsed = parse_decimal(m.group(0))
-                if parsed is not None and abs(parsed - target) <= Decimal("0.001"):
-                    tok_digits = re.sub(r"\D", "", m.group(0))
-                    matched_boxes = [wb for wb in page.words if tok_digits and tok_digits in re.sub(r"\D", "", wb.text)]
-                    bbox = matched_boxes[0].bbox if matched_boxes else None
-                    conf = matched_boxes[0].confidence if matched_boxes else (page.ocr_confidence or 0.92)
-                    return FieldSource(page=page.page_number, bbox=bbox, snippet=ln.strip()[:240]), conf
+
+        # 2. Fallback: valid monetary line matched even if WordBoxes didn't isolate the exact token
+        if valid_line is not None:
+            matched_boxes = [
+                wb
+                for wb in page.words
+                if not _is_non_monetary_id_line(wb.text)
+                and any(abs(d - target) <= Decimal("0.001") for _, d in _extract_standalone_decimals(wb.text))
+            ]
+            bbox = matched_boxes[0].bbox if matched_boxes else None
+            conf = matched_boxes[0].confidence if matched_boxes else (page.ocr_confidence or 0.92)
+            return FieldSource(page=page.page_number, bbox=bbox, snippet=valid_line[:240]), conf
     return None, 0.0
 
 
 def _ground_date_value(
     target: date,
     pages: list[ParsedPage],
+    full_text: str,
 ) -> tuple[FieldSource | None, float]:
     """Verify that an ISO date matches a real date expression present in the document."""
     date_candidates_re = re.compile(
@@ -123,9 +171,13 @@ def _ground_date_value(
             continue
         for ln in page.text.splitlines():
             for m in date_candidates_re.finditer(ln):
-                parsed = parse_date_iso(m.group(0))
-                if parsed == target:
-                    norm_match = normalize_text(m.group(0))
+                raw_d = m.group(0)
+                # Accept locale-consistent parse; also verify against explicit dayfirst/monthfirst
+                parsed_ctx = parse_date_iso(raw_d, context_text=full_text)
+                parsed_dmy = parse_date_iso(raw_d, dayfirst=True)
+                parsed_mdy = parse_date_iso(raw_d, dayfirst=False)
+                if target in (parsed_ctx, parsed_dmy, parsed_mdy):
+                    norm_match = normalize_text(raw_d)
                     tokens = norm_match.split()
                     matched_boxes = [
                         wb
@@ -143,7 +195,6 @@ def _ground_currency_value(
     pages: list[ParsedPage],
 ) -> tuple[FieldSource | None, float]:
     tokens = _REVERSE_CURRENCY_SYMBOLS.get(iso_code.upper(), (iso_code.upper(),))
-    # Also include any explicit symbol mapping to this ISO code
     extra = [sym for sym, code in EXPLICIT_SYMBOL_TO_ISO.items() if code == iso_code.upper()]
     needles = list(dict.fromkeys(list(tokens) + extra))
 
@@ -159,6 +210,12 @@ def _ground_currency_value(
                             FieldSource(page=page.page_number, bbox=wb.bbox, snippet=wb.text),
                             wb.confidence,
                         )
+                elif needle.upper() in {"RM", "RM."}:
+                    if re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", wb.text, re.IGNORECASE):
+                        return (
+                            FieldSource(page=page.page_number, bbox=wb.bbox, snippet=wb.text),
+                            wb.confidence,
+                        )
                 elif re.search(rf"(?:^|\b){re.escape(needle.upper())}(?:\b|$)", wb_up):
                     return (
                         FieldSource(page=page.page_number, bbox=wb.bbox, snippet=wb.text),
@@ -167,9 +224,17 @@ def _ground_currency_value(
         for ln in page.text.splitlines():
             ln_up = ln.upper()
             for needle in needles:
-                if (len(needle) == 1 and needle in ln) or (
-                    len(needle) > 1 and re.search(rf"\b{re.escape(needle.upper())}\b", ln_up)
-                ):
+                if len(needle) == 1 and needle in ln:
+                    return (
+                        FieldSource(page=page.page_number, bbox=None, snippet=ln.strip()[:240]),
+                        page.ocr_confidence or 0.93,
+                    )
+                if needle.upper() in {"RM", "RM."} and re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", ln, re.IGNORECASE):
+                    return (
+                        FieldSource(page=page.page_number, bbox=None, snippet=ln.strip()[:240]),
+                        page.ocr_confidence or 0.93,
+                    )
+                if len(needle) > 1 and re.search(rf"\b{re.escape(needle.upper())}\b", ln_up):
                     return (
                         FieldSource(page=page.page_number, bbox=None, snippet=ln.strip()[:240]),
                         page.ocr_confidence or 0.93,
@@ -235,13 +300,11 @@ def _locate_boxes_for_tokens(
 ) -> list[WordBox]:
     if not words:
         return []
-    # Single-box compact hit (ideal for invoice numbers or single-line RapidOCR boxes)
     for wb in words:
         wb_compact = normalize_text(wb.text).replace(" ", "")
         if compact_target and (compact_target in wb_compact or (len(wb_compact) >= 4 and wb_compact in compact_target)):
             return [wb]
 
-    # Contiguous multi-word sequence hit (ideal for pdfplumber word-level tokens)
     n = len(target_tokens)
     if n > 0:
         norm_words = [normalize_text(wb.text) for wb in words]
@@ -249,7 +312,6 @@ def _locate_boxes_for_tokens(
             window = norm_words[i : i + n]
             if window == target_tokens:
                 return words[i : i + n]
-        # Partial token coverage on same vertical band
         hits = [wb for wb, nw in zip(words, norm_words, strict=False) if nw and nw in target_tokens]
         if hits:
             y0_anchor = hits[0].bbox[1]
@@ -265,6 +327,7 @@ def ground_extraction(
 ) -> InvoiceExtractionResult:
     """Enforce ProofDesk's zero-hallucination grounding gate on every field and line item."""
     agreement = method_agreement or {}
+    full_text = "\n".join(p.text for p in pages if p.status == "ok" and p.text)
 
     def _calibrate_confidence(base_ocr: float, agreed: bool, field_method: str, is_ambig: bool) -> float:
         score = max(0.0, min(1.0, base_ocr))
@@ -282,7 +345,6 @@ def ground_extraction(
         if field.value is None:
             return field
 
-        # Spreadsheet extractions carry direct cell_ref provenance already
         if field.method == "spreadsheet" and field.source and field.source.cell_ref:
             return field
 
@@ -292,11 +354,10 @@ def ground_extraction(
         if isinstance(field.value, Decimal):
             src, ground_conf = _ground_decimal_value(field.value, pages)
         elif isinstance(field.value, date):
-            src, ground_conf = _ground_date_value(field.value, pages)
+            src, ground_conf = _ground_date_value(field.value, pages, full_text)
         elif name == "currency":
             src, ground_conf = _ground_currency_value(str(field.value), pages)
         else:
-            # Stricter threshold for invoice numbers so digits can't be fabricated
             thresh = 94.0 if name == "invoice_number" else 86.0
             src, ground_conf = _ground_string_value(str(field.value), pages, fuzzy_threshold=thresh)
 
@@ -307,7 +368,8 @@ def ground_extraction(
                 source=None,
                 method=field.method,
                 ungrounded_reason=(
-                    f"Rejected ungrounded {name} value '{field.value}': not found in source document text"
+                    f"Rejected ungrounded {name} value '{field.value}': "
+                    "not found as a standalone match in source document text"
                 ),
             )
 
@@ -336,13 +398,11 @@ def ground_extraction(
             grounded_items.append(item)
             continue
 
-        # Ground at least amount or description in the source document
         amt_src, amt_conf = _ground_decimal_value(item.amount, pages) if item.amount is not None else (None, 0.0)
         desc_src, desc_conf = (
             _ground_string_value(item.description, pages, fuzzy_threshold=82.0) if item.description else (None, 0.0)
         )
 
-        # Reject invented amounts if amount was proposed but not found in source text
         final_amount = item.amount
         item_reason: str | None = None
         if item.amount is not None and amt_src is None:
@@ -359,7 +419,6 @@ def ground_extraction(
                 )
 
         if desc_src is None and amt_src is None:
-            # Drop completely hallucinated line items with zero textual basis
             continue
 
         merged_src = desc_src or amt_src

@@ -43,7 +43,7 @@ def _parse_llm_scalar(field_name: str, raw_val: Any, full_text: str) -> tuple[An
     if field_name in {"subtotal", "tax", "total"}:
         return parse_decimal(raw_val), False
     if field_name == "invoice_date":
-        return parse_date_iso(raw_val), False
+        return parse_date_iso(raw_val, context_text=full_text), False
     if field_name == "currency":
         code, ambig, _ = normalize_currency(str(raw_val), context_text=full_text)
         return code, ambig

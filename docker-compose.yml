@@ -3,6 +3,7 @@ services:
     image: pgvector/pgvector:pg16
     container_name: proofdesk-postgres
     restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-proofdesk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofdesk}
@@ -21,6 +22,7 @@ services:
     image: redis:7-alpine
     container_name: proofdesk-redis
     restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
       - "6379:6379"
     volumes:
@@ -32,6 +34,7 @@ services:
       retries: 10
 
   api:
+    image: proofdesk-backend:local
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -47,10 +50,13 @@ services:
       CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
       PROOFDESK_STORAGE_DIR: /var/lib/proofdesk/storage
       PROOFDESK_CORS_ORIGINS: ${PROOFDESK_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
     ports:
       - "8000:8000"
     volumes:
       - proofdesk_storage:/var/lib/proofdesk/storage
+      - ./prompts:/app/prompts:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -63,6 +69,7 @@ services:
       retries: 6
 
   worker:
+    image: proofdesk-backend:local
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -75,7 +82,8 @@ services:
         "app.celery_app:celery_app",
         "worker",
         "--loglevel=info",
-        "--concurrency=4",
+        "--concurrency=2",
+        "--max-tasks-per-child=50",
         "-Q",
         "default,ingest,ocr,extract,validate,embed,reconcile"
       ]
@@ -88,15 +96,25 @@ services:
       CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
       CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
       PROOFDESK_STORAGE_DIR: /var/lib/proofdesk/storage
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
     volumes:
       - proofdesk_storage:/var/lib/proofdesk/storage
+      - ./prompts:/app/prompts:ro
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout=5 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
 
   web:
+    image: proofdesk-web:local
     build:
       context: ./frontend
       dockerfile: Dockerfile

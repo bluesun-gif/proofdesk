@@ -13,6 +13,7 @@ ISO_CURRENCIES: set[str] = {
     "EUR",
     "GBP",
     "BDT",
+    "MYR",
     "CAD",
     "AUD",
     "INR",
@@ -31,6 +32,14 @@ ISO_CURRENCIES: set[str] = {
     "MXN",
     "BRL",
     "ZAR",
+    "THB",
+    "IDR",
+    "PHP",
+    "PKR",
+    "KRW",
+    "TRY",
+    "QAR",
+    "KWD",
 }
 
 EXPLICIT_SYMBOL_TO_ISO: dict[str, str] = {
@@ -50,6 +59,9 @@ EXPLICIT_SYMBOL_TO_ISO: dict[str, str] = {
     "NZ$": "NZD",
     "S$": "SGD",
     "HK$": "HKD",
+    "RM": "MYR",
+    "RM.": "MYR",
+    "MYR": "MYR",
     "TK": "BDT",
     "TK.": "BDT",
     "BDT": "BDT",
@@ -62,8 +74,21 @@ EXPLICIT_SYMBOL_TO_ISO: dict[str, str] = {
 
 _CLEAN_AMOUNT_RE = re.compile(r"[^\d.,()\-+]")
 _ISO_DATE_RE = re.compile(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b")
-_DMY_OR_MDY_RE = re.compile(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b")
+_DMY_OR_MDY_RE = re.compile(r"\b(\d{1,2})([-/.])(\d{1,2})\2(\d{2,4})\b")
 _NORM_TEXT_RE = re.compile(r"[^a-z0-9]+")
+_RM_PREFIX_RE = re.compile(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", re.IGNORECASE)
+
+# Non-US locale cues where slash/dot numeric dates are predominantly DD/MM/YYYY
+_DAYFIRST_CONTEXT_RE = re.compile(
+    r"\b(?:MYR|EUR|GBP|BDT|AUD|INR|SGD|NZD|AED|SAR|CHF|SDN\.?\s*BHD|BHD|GMBH|PTE\.?\s*LTD|"
+    r"PTY\.?\s*LTD|VAT|GST|MALAYSIA|JOHOR|SELANGOR|KUALA\s+LUMPUR|PENANG|DHAKA|LONDON|"
+    r"PERNIAGAAN|SYARIKAT)\b|[€£৳₹]|(?<![A-Za-z])RM\.?(?=\s|\d)",
+    re.IGNORECASE,
+)
+_US_CONTEXT_RE = re.compile(
+    r"\b(?:USD|US\$|SALES\s+TAX|UNITED\s+STATES|USA|LLC)\b",
+    re.IGNORECASE,
+)
 
 
 def normalize_text(value: str | None) -> str:
@@ -71,6 +96,21 @@ def normalize_text(value: str | None) -> str:
     if not value:
         return ""
     return _NORM_TEXT_RE.sub(" ", value.lower()).strip()
+
+
+def infer_dayfirst_from_context(context_text: str) -> bool:
+    """Infer whether numeric dates like 09/02/2018 use DD/MM/YYYY based on document locale cues."""
+    if not context_text:
+        return False
+    has_dayfirst = bool(_DAYFIRST_CONTEXT_RE.search(context_text))
+    if has_dayfirst:
+        return True
+    # European decimal formatting (e.g. 1.250,00 or 387,50) strongly indicates DD/MM/YYYY
+    if re.search(r"\b\d{1,3}\.\d{3},\d{2}\b", context_text):
+        return True
+    if _US_CONTEXT_RE.search(context_text):
+        return False
+    return False
 
 
 def parse_decimal(raw: object) -> Decimal | None:
@@ -88,11 +128,29 @@ def parse_decimal(raw: object) -> Decimal | None:
     if not text:
         return None
 
-    # Accounting negative notation: (1,234.50)
+    # Reject percentage tokens ("6%", "10.5%") and code-like hyphenated IDs ("65351-M", "07-388")
+    if "%" in text:
+        return None
+    if re.search(r"\d-\s*[A-Za-z]|[A-Za-z]-\d|\d{2,}-\d{2,}", text):
+        return None
+
+    # Accounting negative notation: (1,234.50) — reject non-monetary parenthesized IDs like (65351-M)
     is_negative = False
     if text.startswith("(") and text.endswith(")"):
+        inner = text[1:-1].strip()
+        if not re.match(r"^(?:[A-Z]{2,3}\.?\s*|[€£$৳₹¥]\s*)?\d[\d,.]*$", inner):
+            return None
         is_negative = True
-        text = text[1:-1].strip()
+        text = inner
+
+    # Reject multi-number strings separated by whitespace (e.g. "1 350.00 350.00")
+    num_chunks = re.findall(r"\d[\d,.]*", text)
+    if len(num_chunks) > 1:
+        # Allow French space-thousands ONLY like "1 250,00" (first chunk 1-3 digits, rest 3 digits)
+        if not (
+            len(num_chunks) == 2 and len(num_chunks[0]) <= 3 and re.match(r"^\d{3}(?:[.,]\d{1,2})?$", num_chunks[1])
+        ):
+            return None
 
     cleaned = _CLEAN_AMOUNT_RE.sub("", text).replace("(", "").replace(")", "")
     if not cleaned or cleaned in {"-", "+", ".", ","}:
@@ -107,18 +165,14 @@ def parse_decimal(raw: object) -> Decimal | None:
     # Handle European vs US thousands/decimal separators cleanly
     if "," in cleaned and "." in cleaned:
         if cleaned.rfind(",") > cleaned.rfind("."):
-            # 1.234,56 -> 1234.56
             cleaned = cleaned.replace(".", "").replace(",", ".")
         else:
-            # 1,234.56 -> 1234.56
             cleaned = cleaned.replace(",", "")
     elif "," in cleaned:
         parts = cleaned.split(",")
         if len(parts) == 2 and len(parts[1]) in {1, 2}:
-            # 1234,56 -> 1234.56
             cleaned = parts[0] + "." + parts[1]
         elif all(len(p) == 3 for p in parts[1:]):
-            # 1,234,567 -> 1234567
             cleaned = "".join(parts)
         else:
             cleaned = cleaned.replace(",", "")
@@ -139,8 +193,13 @@ def parse_decimal(raw: object) -> Decimal | None:
     return dec
 
 
-def parse_date_iso(raw: object) -> date | None:
-    """Parse common international invoice date strings into a Python date (ISO 8601)."""
+def parse_date_iso(
+    raw: object,
+    *,
+    context_text: str = "",
+    dayfirst: bool | None = None,
+) -> date | None:
+    """Parse international invoice date strings into a Python date (ISO 8601) with locale awareness."""
     if raw is None:
         return None
     if isinstance(raw, datetime):
@@ -152,21 +211,26 @@ def parse_date_iso(raw: object) -> date | None:
     if not text or len(text) < 6:
         return None
 
-    # Strict YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD first
+    # 1. Unambiguous ISO YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD
     m_iso = _ISO_DATE_RE.search(text)
     if m_iso:
         y, mo, d = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
-        try:
-            return date(y, mo, d)
-        except ValueError:
-            return None
+        if 1990 <= y <= 2100:
+            try:
+                return date(y, mo, d)
+            except ValueError:
+                return None
 
-    # Disambiguate DD/MM/YYYY vs MM/DD/YYYY when one side > 12
+    use_dayfirst = dayfirst if dayfirst is not None else infer_dayfirst_from_context(context_text)
+
+    # 2. Numeric DD/MM/YYYY, MM/DD/YYYY, DD.MM.YYYY, DD-MM-YY
     m_num = _DMY_OR_MDY_RE.search(text)
     if m_num:
-        a, b, y_raw = int(m_num.group(1)), int(m_num.group(2)), int(m_num.group(3))
+        a, sep, b, y_raw = int(m_num.group(1)), m_num.group(2), int(m_num.group(3)), int(m_num.group(4))
         year = y_raw + 2000 if y_raw < 100 else y_raw
-        if 1900 <= year <= 2100:
+        if 1990 <= year <= 2100:
+            # Dot-separated numeric dates (e.g. 09.02.2018) are DD.MM.YYYY internationally
+            eff_dayfirst = True if sep == "." else use_dayfirst
             if a > 12 and 1 <= b <= 12:
                 try:
                     return date(year, b, a)
@@ -177,18 +241,33 @@ def parse_date_iso(raw: object) -> date | None:
                     return date(year, a, b)
                 except ValueError:
                     return None
+            # Both a and b <= 12: respect locale dayfirst hint
+            if 1 <= a <= 12 and 1 <= b <= 12:
+                try:
+                    return date(year, b, a) if eff_dayfirst else date(year, a, b)
+                except ValueError:
+                    return None
 
-    # Month name or general dateutil fallback (reject pure integers/nonsense)
+    # 3. Compact YYYYMMDD
     if text.isdigit() and len(text) == 8:
         try:
-            return date(int(text[:4]), int(text[4:6]), int(text[6:8]))
+            y = int(text[:4])
+            if 1990 <= y <= 2100:
+                return date(y, int(text[4:6]), int(text[6:8]))
         except ValueError:
             return None
+
     if not re.search(r"[a-zA-Z/\-.]", text):
         return None
 
+    # 4. Month-name dates (e.g. "15 Nov 2026", "Nov 15, 2026")
     try:
-        parsed = dateutil_parser.parse(text, fuzzy=True, default=datetime(2000, 1, 1))
+        parsed = dateutil_parser.parse(
+            text,
+            fuzzy=True,
+            dayfirst=use_dayfirst,
+            default=datetime(2000, 1, 1),
+        )
         if 1990 <= parsed.year <= 2100:
             return parsed.date()
     except (ValueError, OverflowError):
@@ -212,15 +291,19 @@ def normalize_currency(
     if upper in EXPLICIT_SYMBOL_TO_ISO:
         return EXPLICIT_SYMBOL_TO_ISO[upper], False, None
 
-    # Check if an explicit ISO code appears inside candidate (e.g. "USD $")
+    # Check Malaysian Ringgit prefix (RM 38.90, RM193.00) strictly on word/prefix boundary
+    if _RM_PREFIX_RE.search(candidate):
+        return "MYR", False, None
+
+    # Check explicit ISO code inside candidate (e.g. "USD $", "Total (MYR)")
     for code in ISO_CURRENCIES:
         if re.search(rf"\b{code}\b", upper):
             return code, False, None
 
-    # Check explicit symbols inside candidate
-    for sym, code in EXPLICIT_SYMBOL_TO_ISO.items():
-        if sym in candidate and len(sym) <= 3:
-            return code, False, None
+    # Check non-letter currency symbols inside candidate
+    for sym in ("US$", "CA$", "A$", "C$", "NZ$", "S$", "HK$", "€", "£", "৳", "₹", "¥"):
+        if sym in candidate:
+            return EXPLICIT_SYMBOL_TO_ISO[sym], False, None
 
     # Bare "$" — disambiguate using document context, otherwise flag ambiguity
     if "$" in candidate:

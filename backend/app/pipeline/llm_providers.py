@@ -16,7 +16,10 @@ from app.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
-_PROMPT_PATH = Path(__file__).resolve().parents[3] / "prompts" / "invoice_extract_v1.md"
+_PROMPT_CANDIDATES = (
+    Path(__file__).resolve().parents[2] / "prompts" / "invoice_extract_v1.md",
+    Path(__file__).resolve().parents[3] / "prompts" / "invoice_extract_v1.md",
+)
 
 _FALLBACK_SYSTEM_PROMPT = (
     "You are ProofDesk's financial document extraction engine. "
@@ -29,8 +32,9 @@ _FALLBACK_SYSTEM_PROMPT = (
 
 
 def load_extraction_prompt() -> str:
-    if _PROMPT_PATH.is_file():
-        return _PROMPT_PATH.read_text(encoding="utf-8")
+    for path in _PROMPT_CANDIDATES:
+        if path.is_file():
+            return path.read_text(encoding="utf-8")
     return _FALLBACK_SYSTEM_PROMPT
 
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T19:10:25Z",
+  "generated_at": "2026-12-01T20:17:30Z",
   "hardware": {
     "cpu": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
     "cpu_cores": 8,
@@ -8,94 +8,123 @@
     "python": "3.13.5"
   },
   "dataset": {
-    "total_documents": 190,
-    "synthetic_documents": 175,
-    "real_world_sroie_documents": 15
+    "total_documents": 205,
+    "in_distribution_synthetic": 140,
+    "heldout_unseen_layouts": 30,
+    "real_world_sroie_documents": 35,
+    "sroie_licence_verified": "CC-BY-4.0 (https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)"
   },
   "rules_only_full": {
     "mode": "rules_only",
     "llm_model": null,
-    "documents_evaluated": 190,
-    "valid_documents_expected": 180,
-    "valid_documents_succeeded": 180,
+    "predictions_file": "eval/results/predictions_rules.jsonl",
+    "documents_evaluated": 205,
+    "valid_documents_expected": 195,
+    "valid_documents_succeeded": 195,
     "document_success_rate_pct": 100.0,
     "unexpected_failure_rate_pct": 0.0,
     "corrupt_files_tested": 10,
     "corrupt_files_cleanly_rejected": 10,
-    "overall_field_exact_pct": 98.35,
-    "overall_field_normalized_pct": 98.42,
+    "overall_field_exact_pct": 87.97,
+    "overall_field_normalized_pct": 88.09,
+    "by_split_group": {
+      "heldout_unseen_layouts": {
+        "docs": 30,
+        "valid_ok": 30,
+        "field_total": 240,
+        "field_exact_pct": 40.83,
+        "field_norm_pct": 40.83,
+        "line_items_f1_pct": 61.13
+      },
+      "in_distribution_synthetic": {
+        "docs": 140,
+        "valid_ok": 130,
+        "field_total": 1276,
+        "field_exact_pct": 99.61,
+        "field_norm_pct": 99.61,
+        "line_items_f1_pct": 85.23
+      },
+      "real_world_sroie": {
+        "docs": 35,
+        "valid_ok": 35,
+        "field_total": 105,
+        "field_exact_pct": 54.29,
+        "field_norm_pct": 56.19,
+        "line_items_f1_pct": null
+      }
+    },
     "field_accuracy": {
       "invoice_number": {
-        "total": 198,
-        "exact_pct": 100.0,
-        "normalized_pct": 100.0
+        "total": 188,
+        "exact_pct": 84.04,
+        "normalized_pct": 84.04
       },
       "invoice_date": {
-        "total": 215,
-        "exact_pct": 97.21,
-        "normalized_pct": 97.21
+        "total": 225,
+        "exact_pct": 97.78,
+        "normalized_pct": 97.78
       },
       "supplier_name": {
-        "total": 215,
-        "exact_pct": 95.35,
-        "normalized_pct": 95.81
+        "total": 225,
+        "exact_pct": 76.89,
+        "normalized_pct": 77.78
       },
       "customer_name": {
-        "total": 200,
-        "exact_pct": 100.0,
-        "normalized_pct": 100.0
+        "total": 190,
+        "exact_pct": 89.47,
+        "normalized_pct": 89.47
       },
       "subtotal": {
-        "total": 200,
-        "exact_pct": 100.0,
-        "normalized_pct": 100.0
+        "total": 190,
+        "exact_pct": 89.47,
+        "normalized_pct": 89.47
       },
       "tax": {
-        "total": 200,
-        "exact_pct": 100.0,
-        "normalized_pct": 100.0
+        "total": 190,
+        "exact_pct": 84.21,
+        "normalized_pct": 84.21
       },
       "total": {
-        "total": 213,
-        "exact_pct": 94.84,
-        "normalized_pct": 94.84
+        "total": 223,
+        "exact_pct": 82.96,
+        "normalized_pct": 82.96
       },
       "currency": {
-        "total": 200,
+        "total": 190,
         "exact_pct": 100.0,
         "normalized_pct": 100.0
       }
     },
     "line_items": {
-      "tp": 484,
-      "fp": 0,
-      "fn": 118,
-      "precision_pct": 100.0,
-      "recall_pct": 80.4,
-      "f1_pct": 89.13
+      "tp": 462,
+      "fp": 123,
+      "fn": 112,
+      "precision_pct": 78.97,
+      "recall_pct": 80.49,
+      "f1_pct": 79.72
     },
     "validation_flags": {
       "tp": 15,
-      "fp": 13,
+      "fp": 20,
       "fn": 0,
-      "precision_pct": 53.57,
+      "precision_pct": 42.86,
       "recall_pct": 100.0
     },
     "grounding": {
-      "non_null_values": 1649,
-      "grounded_with_source_proof": 1649,
+      "non_null_values": 1580,
+      "grounded_with_source_proof": 1580,
       "grounded_rate_pct": 100.0,
-      "ungrounded_rejections_to_null": 5
+      "ungrounded_rejections_to_null": 0
     },
     "performance": {
-      "total_pages": 215,
-      "wall_time_secs": 323.56,
-      "throughput_pages_per_min": 39.9,
-      "doc_p50_ms": 62.0,
-      "doc_p95_ms": 5591.8,
-      "doc_mean_ms": 1792.3,
-      "page_p50_ms": 42.6,
-      "page_p95_ms": 5345.9
+      "total_pages": 225,
+      "wall_time_secs": 444.35,
+      "throughput_pages_per_min": 30.4,
+      "doc_p50_ms": 2337.1,
+      "doc_p95_ms": 6029.1,
+      "doc_mean_ms": 2259.1,
+      "page_p50_ms": 2329.8,
+      "page_p95_ms": 5998.8
     },
     "by_format": {
       "corrupt_or_invalid": {
@@ -103,241 +132,351 @@
         "success": 0,
         "failed": 10,
         "pages": 0,
+        "field_exact_accuracy_pct": null,
         "field_norm_accuracy_pct": null,
         "p50_ms": 0.1,
-        "p95_ms": 6.4
+        "p95_ms": 2.4
       },
       "csv": {
-        "docs": 15,
-        "success": 15,
+        "docs": 13,
+        "success": 13,
         "failed": 0,
-        "pages": 15,
+        "pages": 13,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 35.0,
-        "p95_ms": 59.2
+        "p50_ms": 14.0,
+        "p95_ms": 22.0
+      },
+      "heldout_erp_pdf": {
+        "docs": 10,
+        "success": 10,
+        "failed": 0,
+        "pages": 10,
+        "field_exact_accuracy_pct": 25.0,
+        "field_norm_accuracy_pct": 25.0,
+        "p50_ms": 58.0,
+        "p95_ms": 70.0
+      },
+      "heldout_pos_png": {
+        "docs": 10,
+        "success": 10,
+        "failed": 0,
+        "pages": 10,
+        "field_exact_accuracy_pct": 62.5,
+        "field_norm_accuracy_pct": 62.5,
+        "p50_ms": 3020.4,
+        "p95_ms": 3821.9
+      },
+      "heldout_skewed_pdf": {
+        "docs": 10,
+        "success": 10,
+        "failed": 0,
+        "pages": 10,
+        "field_exact_accuracy_pct": 35.0,
+        "field_norm_accuracy_pct": 35.0,
+        "p50_ms": 4192.9,
+        "p95_ms": 4975.5
       },
       "jpg": {
-        "docs": 15,
-        "success": 15,
+        "docs": 12,
+        "success": 12,
         "failed": 0,
-        "pages": 15,
+        "pages": 12,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 2772.9,
-        "p95_ms": 3790.3
+        "p50_ms": 2825.3,
+        "p95_ms": 3622.4
       },
       "pdf_digital": {
-        "docs": 45,
-        "success": 45,
+        "docs": 30,
+        "success": 30,
         "failed": 0,
-        "pages": 45,
-        "field_norm_accuracy_pct": 99.72,
-        "p50_ms": 25.1,
-        "p95_ms": 41.9
+        "pages": 30,
+        "field_exact_accuracy_pct": 99.17,
+        "field_norm_accuracy_pct": 99.17,
+        "p50_ms": 21.0,
+        "p95_ms": 28.2
       },
       "pdf_multi_invoice": {
         "docs": 5,
         "success": 5,
         "failed": 0,
         "pages": 15,
-        "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 72.0,
-        "p95_ms": 88.9
+        "field_exact_accuracy_pct": 98.33,
+        "field_norm_accuracy_pct": 98.33,
+        "p50_ms": 52.8,
+        "p95_ms": 79.8
       },
       "pdf_scanned": {
-        "docs": 20,
-        "success": 20,
+        "docs": 15,
+        "success": 15,
         "failed": 0,
-        "pages": 20,
+        "pages": 15,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 5029.3,
-        "p95_ms": 5729.1
+        "p50_ms": 4890.7,
+        "p95_ms": 5547.5
       },
       "png": {
-        "docs": 15,
-        "success": 15,
+        "docs": 12,
+        "success": 12,
         "failed": 0,
-        "pages": 15,
+        "pages": 12,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 3345.1,
-        "p95_ms": 4093.4
+        "p50_ms": 3115.8,
+        "p95_ms": 3770.6
       },
       "sroie_real_jpg": {
-        "docs": 15,
-        "success": 15,
+        "docs": 35,
+        "success": 35,
         "failed": 0,
-        "pages": 15,
-        "field_norm_accuracy_pct": 44.44,
-        "p50_ms": 4521.5,
-        "p95_ms": 5453.5
+        "pages": 35,
+        "field_exact_accuracy_pct": 54.29,
+        "field_norm_accuracy_pct": 56.19,
+        "p50_ms": 4782.9,
+        "p95_ms": 7291.3
       },
       "tiff_multiframe": {
-        "docs": 10,
-        "success": 10,
+        "docs": 8,
+        "success": 8,
         "failed": 0,
-        "pages": 20,
+        "pages": 16,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 5621.0,
-        "p95_ms": 7158.3
+        "p50_ms": 5489.7,
+        "p95_ms": 6012.9
       },
       "validation_trap": {
         "docs": 15,
         "success": 15,
         "failed": 0,
         "pages": 15,
-        "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 41.4,
-        "p95_ms": 46.9
+        "field_exact_accuracy_pct": 99.14,
+        "field_norm_accuracy_pct": 99.14,
+        "p50_ms": 18.7,
+        "p95_ms": 28.3
       },
       "xls": {
-        "docs": 10,
-        "success": 10,
+        "docs": 8,
+        "success": 8,
         "failed": 0,
-        "pages": 10,
+        "pages": 8,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 17.1,
-        "p95_ms": 25.7
+        "p50_ms": 4.6,
+        "p95_ms": 7.4
       },
       "xlsx": {
-        "docs": 15,
-        "success": 15,
+        "docs": 12,
+        "success": 12,
         "failed": 0,
-        "pages": 30,
+        "pages": 24,
+        "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 61.3,
-        "p95_ms": 111.8
+        "p50_ms": 18.8,
+        "p95_ms": 32.7
       }
     },
     "failure_examples": [
       {
-        "id": "doc_036",
+        "id": "doc_007",
+        "split_group": "in_distribution_synthetic",
         "format": "pdf_digital",
-        "field": "invoice_date",
-        "expected": "2026-10-05",
-        "predicted": "2026-05-10"
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
       },
       {
-        "id": "doc_052",
+        "id": "doc_013",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_digital",
+        "field": "supplier_name",
+        "expected": "Crescent Office Supplies",
+        "predicted": "Packaging Tape Case 6 32.50 195.00"
+      },
+      {
+        "id": "doc_021",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_digital",
+        "field": "supplier_name",
+        "expected": "Crescent Office Supplies",
+        "predicted": "Packaging Tape Case 3 32.50 97.50"
+      },
+      {
+        "id": "doc_023",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_digital",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_027",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_digital",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_035",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_multi_invoice",
+        "field": "supplier_name",
+        "expected": "Nordic Precision AB",
+        "predicted": "Enterprise Support SLA 3 350.00 1,050.00"
+      },
+      {
+        "id": "doc_035",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_multi_invoice",
+        "field": "supplier_name",
+        "expected": "Crescent Office Supplies",
+        "predicted": "Enterprise Support SLA 3 350.00 1,050.00"
+      },
+      {
+        "id": "doc_036",
+        "split_group": "in_distribution_synthetic",
         "format": "pdf_scanned",
         "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
       },
       {
-        "id": "doc_056",
+        "id": "doc_037",
+        "split_group": "in_distribution_synthetic",
         "format": "pdf_scanned",
         "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
       },
       {
-        "id": "doc_059",
+        "id": "doc_038",
+        "split_group": "in_distribution_synthetic",
         "format": "pdf_scanned",
         "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
       },
       {
-        "id": "doc_061",
+        "id": "doc_040",
+        "split_group": "in_distribution_synthetic",
         "format": "pdf_scanned",
         "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_041",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_043",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_044",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_047",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_048",
+        "split_group": "in_distribution_synthetic",
+        "format": "pdf_scanned",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_053",
+        "split_group": "in_distribution_synthetic",
+        "format": "jpg",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH', 'LINE_ITEM_MATH_MISMATCH']"
+      },
+      {
+        "id": "doc_057",
+        "split_group": "in_distribution_synthetic",
+        "format": "jpg",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+      },
+      {
+        "id": "doc_065",
+        "split_group": "in_distribution_synthetic",
+        "format": "png",
+        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH', 'LINE_ITEM_MATH_MISMATCH']"
       },
       {
         "id": "doc_068",
-        "format": "pdf_scanned",
+        "split_group": "in_distribution_synthetic",
+        "format": "png",
         "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_070",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_074",
-        "format": "jpg",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_081",
-        "format": "jpg",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_101",
-        "format": "tiff_multiframe",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_104",
-        "format": "tiff_multiframe",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_105",
-        "format": "tiff_multiframe",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_109",
-        "format": "tiff_multiframe",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_110",
-        "format": "tiff_multiframe",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "sroie_001",
-        "format": "sroie_real_jpg",
-        "field": "supplier_name",
-        "expected": "OJC MARKETING SDN BHD",
-        "predicted": "tan chay yee"
       }
     ]
   },
   "gemini_comparison": {
-    "slice_size": 30,
+    "slice_size": 50,
     "rules_only_slice": {
-      "mode": "rules_only_slice",
+      "mode": "rules_only_hard_slice",
       "llm_model": null,
-      "documents_evaluated": 30,
-      "valid_documents_expected": 30,
-      "valid_documents_succeeded": 30,
+      "predictions_file": "eval/results/predictions_rules_hard_slice.jsonl",
+      "documents_evaluated": 50,
+      "valid_documents_expected": 50,
+      "valid_documents_succeeded": 50,
       "document_success_rate_pct": 100.0,
       "unexpected_failure_rate_pct": 0.0,
       "corrupt_files_tested": 0,
       "corrupt_files_cleanly_rejected": 0,
-      "overall_field_exact_pct": 84.24,
-      "overall_field_normalized_pct": 84.85,
+      "overall_field_exact_pct": 47.11,
+      "overall_field_normalized_pct": 48.0,
+      "by_split_group": {
+        "heldout_unseen_layouts": {
+          "docs": 15,
+          "valid_ok": 15,
+          "field_total": 120,
+          "field_exact_pct": 40.83,
+          "field_norm_pct": 40.83,
+          "line_items_f1_pct": 63.57
+        },
+        "real_world_sroie": {
+          "docs": 35,
+          "valid_ok": 35,
+          "field_total": 105,
+          "field_exact_pct": 54.29,
+          "field_norm_pct": 56.19,
+          "line_items_f1_pct": null
+        }
+      },
       "field_accuracy": {
         "invoice_number": {
           "total": 15,
-          "exact_pct": 100.0,
-          "normalized_pct": 100.0
+          "exact_pct": 0.0,
+          "normalized_pct": 0.0
         },
         "invoice_date": {
-          "total": 30,
-          "exact_pct": 83.33,
-          "normalized_pct": 83.33
+          "total": 50,
+          "exact_pct": 90.0,
+          "normalized_pct": 90.0
         },
         "supplier_name": {
-          "total": 30,
-          "exact_pct": 66.67,
-          "normalized_pct": 70.0
+          "total": 50,
+          "exact_pct": 28.0,
+          "normalized_pct": 32.0
         },
         "customer_name": {
           "total": 15,
-          "exact_pct": 100.0,
-          "normalized_pct": 100.0
+          "exact_pct": 33.33,
+          "normalized_pct": 33.33
         },
         "subtotal": {
           "total": 15,
-          "exact_pct": 100.0,
-          "normalized_pct": 100.0
+          "exact_pct": 33.33,
+          "normalized_pct": 33.33
         },
         "tax": {
           "total": 15,
-          "exact_pct": 100.0,
-          "normalized_pct": 100.0
+          "exact_pct": 0.0,
+          "normalized_pct": 0.0
         },
         "total": {
-          "total": 30,
-          "exact_pct": 63.33,
-          "normalized_pct": 63.33
+          "total": 50,
+          "exact_pct": 44.0,
+          "normalized_pct": 44.0
         },
         "currency": {
           "total": 15,
@@ -346,133 +485,114 @@
         }
       },
       "line_items": {
-        "tp": 38,
-        "fp": 0,
-        "fn": 3,
-        "precision_pct": 100.0,
-        "recall_pct": 92.68,
-        "f1_pct": 96.2
+        "tp": 41,
+        "fp": 43,
+        "fn": 4,
+        "precision_pct": 48.81,
+        "recall_pct": 91.11,
+        "f1_pct": 63.57
       },
       "validation_flags": {
         "tp": 0,
-        "fp": 2,
+        "fp": 0,
         "fn": 0,
         "precision_pct": 0.0,
         "recall_pct": 0.0
       },
       "grounding": {
-        "non_null_values": 173,
-        "grounded_with_source_proof": 173,
+        "non_null_values": 234,
+        "grounded_with_source_proof": 234,
         "grounded_rate_pct": 100.0,
-        "ungrounded_rejections_to_null": 5
+        "ungrounded_rejections_to_null": 0
       },
       "performance": {
-        "total_pages": 30,
-        "wall_time_secs": 6.27,
-        "throughput_pages_per_min": 287.0,
-        "doc_p50_ms": 96.7,
-        "doc_p95_ms": 738.5,
-        "doc_mean_ms": 208.5,
-        "page_p50_ms": 96.7,
-        "page_p95_ms": 738.5
+        "total_pages": 50,
+        "wall_time_secs": 17.7,
+        "throughput_pages_per_min": 169.5,
+        "doc_p50_ms": 177.2,
+        "doc_p95_ms": 1286.5,
+        "doc_mean_ms": 352.4,
+        "page_p50_ms": 177.2,
+        "page_p95_ms": 1286.5
       },
       "by_format": {
-        "jpg": {
+        "heldout_erp_pdf": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
-          "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 63.1,
-          "p95_ms": 190.3
+          "field_exact_accuracy_pct": 25.0,
+          "field_norm_accuracy_pct": 25.0,
+          "p50_ms": 111.9,
+          "p95_ms": 121.1
         },
-        "pdf_digital": {
+        "heldout_pos_png": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
-          "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 21.3,
-          "p95_ms": 29.0
+          "field_exact_accuracy_pct": 62.5,
+          "field_norm_accuracy_pct": 62.5,
+          "p50_ms": 472.6,
+          "p95_ms": 622.6
         },
-        "pdf_scanned": {
+        "heldout_skewed_pdf": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
-          "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 728.7,
-          "p95_ms": 750.9
+          "field_exact_accuracy_pct": 35.0,
+          "field_norm_accuracy_pct": 35.0,
+          "p50_ms": 1385.8,
+          "p95_ms": 1607.6
         },
         "sroie_real_jpg": {
-          "docs": 15,
-          "success": 15,
+          "docs": 35,
+          "success": 35,
           "failed": 0,
-          "pages": 15,
-          "field_norm_accuracy_pct": 44.44,
-          "p50_ms": 99.7,
-          "p95_ms": 371.2
+          "pages": 35,
+          "field_exact_accuracy_pct": 54.29,
+          "field_norm_accuracy_pct": 56.19,
+          "p50_ms": 157.5,
+          "p95_ms": 631.6
         }
       },
       "failure_examples": [
         {
-          "id": "sroie_001",
-          "format": "sroie_real_jpg",
-          "field": "supplier_name",
-          "expected": "OJC MARKETING SDN BHD",
-          "predicted": "tan chay yee"
-        },
-        {
           "id": "sroie_002",
-          "format": "sroie_real_jpg",
-          "field": "supplier_name",
-          "expected": "OJC MARKETING SDN BHD",
-          "predicted": "OJC MARKETING SDN BHD ROC NO: 538358-H tan chay yee"
-        },
-        {
-          "id": "sroie_002",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "02/01/2019",
-          "predicted": "None"
-        },
-        {
-          "id": "sroie_002",
-          "format": "sroie_real_jpg",
-          "field": "total",
-          "expected": "170.00",
+          "expected": "2019-01-02",
           "predicted": "None"
         },
         {
           "id": "sroie_003",
-          "format": "sroie_real_jpg",
-          "field": "supplier_name",
-          "expected": "PERNIAGAAN ZHENG HUI",
-          "predicted": "102038"
-        },
-        {
-          "id": "sroie_003",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "436.20",
-          "predicted": "None"
+          "predicted": "411.50"
+        },
+        {
+          "id": "sroie_004",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "PETRON BKT LANJAN SB",
+          "predicted": "ALSERKAM ENTERPRISE"
         },
         {
           "id": "sroie_005",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "18/01/2018",
+          "expected": "2018-01-18",
           "predicted": "None"
-        },
-        {
-          "id": "sroie_005",
-          "format": "sroie_real_jpg",
-          "field": "total",
-          "expected": "38.90",
-          "predicted": "6"
         },
         {
           "id": "sroie_006",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "7.30",
@@ -480,34 +600,31 @@
         },
         {
           "id": "sroie_007",
-          "format": "sroie_real_jpg",
-          "field": "invoice_date",
-          "expected": "29/01/2018",
-          "predicted": "None"
-        },
-        {
-          "id": "sroie_007",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "6.35",
-          "predicted": "None"
+          "predicted": "6.00"
         },
         {
           "id": "sroie_008",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "31/12/2017",
+          "expected": "2017-12-31",
           "predicted": "None"
         },
         {
           "id": "sroie_008",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "7.95",
-          "predicted": "None"
+          "predicted": "7.50"
         },
         {
           "id": "sroie_010",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "supplier_name",
           "expected": "LIGHTROOM GALLERY SDN BHD",
@@ -515,25 +632,125 @@
         },
         {
           "id": "sroie_010",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "278.80",
           "predicted": "None"
+        },
+        {
+          "id": "sroie_011",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "99 SPEED MART S/B",
+          "predicted": "99 SPEED MART S/B (519537-X) LOT P.T. 2811, JALAN ANGSA"
+        },
+        {
+          "id": "sroie_011",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "169.80",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_012",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "SECURE PARKING CORPORATION S/B",
+          "predicted": "CORPORATION S/B"
+        },
+        {
+          "id": "sroie_012",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "1.00",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_013",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "LIGHTROOM GALLERY SDN BHD",
+          "predicted": "LIGHTROOM GALLERY SDN BHD No: 28, JALAN ASTANA 1C"
+        },
+        {
+          "id": "sroie_013",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "278.80",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_014",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "OLD TOWN KOPITAM SND BHD",
+          "predicted": "OLDTOWN WHITE COFFEE Old Town Kopitiam Sdn Bhd(716269-X)"
+        },
+        {
+          "id": "sroie_014",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "2018-03-22",
+          "predicted": "None"
+        },
+        {
+          "id": "sroie_016",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "TED HENG STATIONERY & BOOKS",
+          "predicted": "TEO HENG STATIONERY & BOOKS (001451537-M)"
+        },
+        {
+          "id": "sroie_017",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "TEO HENG STATIONERY & BOOKS",
+          "predicted": "TEO HENG STATIONERY & BOOKS (001451637-M)"
         }
       ]
     },
     "gemini_slice": {
       "mode": "gemini",
       "llm_model": "gemini-3.1-flash-lite",
-      "documents_evaluated": 30,
-      "valid_documents_expected": 30,
-      "valid_documents_succeeded": 30,
+      "predictions_file": "eval/results/predictions_gemini.jsonl",
+      "documents_evaluated": 50,
+      "valid_documents_expected": 50,
+      "valid_documents_succeeded": 50,
       "document_success_rate_pct": 100.0,
       "unexpected_failure_rate_pct": 0.0,
       "corrupt_files_tested": 0,
       "corrupt_files_cleanly_rejected": 0,
-      "overall_field_exact_pct": 96.36,
-      "overall_field_normalized_pct": 97.58,
+      "overall_field_exact_pct": 93.78,
+      "overall_field_normalized_pct": 96.89,
+      "by_split_group": {
+        "heldout_unseen_layouts": {
+          "docs": 15,
+          "valid_ok": 15,
+          "field_total": 120,
+          "field_exact_pct": 100.0,
+          "field_norm_pct": 100.0,
+          "line_items_f1_pct": 97.78
+        },
+        "real_world_sroie": {
+          "docs": 35,
+          "valid_ok": 35,
+          "field_total": 105,
+          "field_exact_pct": 86.67,
+          "field_norm_pct": 93.33,
+          "line_items_f1_pct": null
+        }
+      },
       "field_accuracy": {
         "invoice_number": {
           "total": 15,
@@ -541,14 +758,14 @@
           "normalized_pct": 100.0
         },
         "invoice_date": {
-          "total": 30,
-          "exact_pct": 90.0,
-          "normalized_pct": 90.0
+          "total": 50,
+          "exact_pct": 92.0,
+          "normalized_pct": 92.0
         },
         "supplier_name": {
-          "total": 30,
-          "exact_pct": 90.0,
-          "normalized_pct": 96.67
+          "total": 50,
+          "exact_pct": 80.0,
+          "normalized_pct": 94.0
         },
         "customer_name": {
           "total": 15,
@@ -566,7 +783,7 @@
           "normalized_pct": 100.0
         },
         "total": {
-          "total": 30,
+          "total": 50,
           "exact_pct": 100.0,
           "normalized_pct": 100.0
         },
@@ -577,91 +794,98 @@
         }
       },
       "line_items": {
-        "tp": 39,
+        "tp": 44,
         "fp": 1,
-        "fn": 2,
-        "precision_pct": 97.5,
-        "recall_pct": 95.12,
-        "f1_pct": 96.3
+        "fn": 1,
+        "precision_pct": 97.78,
+        "recall_pct": 97.78,
+        "f1_pct": 97.78
       },
       "validation_flags": {
         "tp": 0,
-        "fp": 2,
+        "fp": 0,
         "fn": 0,
         "precision_pct": 0.0,
         "recall_pct": 0.0
       },
       "grounding": {
-        "non_null_values": 211,
-        "grounded_with_source_proof": 211,
+        "non_null_values": 344,
+        "grounded_with_source_proof": 344,
         "grounded_rate_pct": 100.0,
-        "ungrounded_rejections_to_null": 3
+        "ungrounded_rejections_to_null": 6
       },
       "performance": {
-        "total_pages": 30,
-        "wall_time_secs": 579.49,
-        "throughput_pages_per_min": 3.1,
-        "doc_p50_ms": 16012.7,
-        "doc_p95_ms": 53814.9,
-        "doc_mean_ms": 19315.7,
-        "page_p50_ms": 16012.7,
-        "page_p95_ms": 53814.9
+        "total_pages": 50,
+        "wall_time_secs": 291.63,
+        "throughput_pages_per_min": 10.3,
+        "doc_p50_ms": 4860.3,
+        "doc_p95_ms": 8917.7,
+        "doc_mean_ms": 5831.5,
+        "page_p50_ms": 4860.3,
+        "page_p95_ms": 8917.7
       },
       "by_format": {
-        "jpg": {
+        "heldout_erp_pdf": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
+          "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 5374.8,
-          "p95_ms": 15209.0
+          "p50_ms": 5681.1,
+          "p95_ms": 17981.8
         },
-        "pdf_digital": {
+        "heldout_pos_png": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
+          "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 16319.7,
-          "p95_ms": 32226.8
+          "p50_ms": 6961.1,
+          "p95_ms": 18728.7
         },
-        "pdf_scanned": {
+        "heldout_skewed_pdf": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
+          "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 24742.3,
-          "p95_ms": 49199.2
+          "p50_ms": 6919.9,
+          "p95_ms": 8954.3
         },
         "sroie_real_jpg": {
-          "docs": 15,
-          "success": 15,
+          "docs": 35,
+          "success": 35,
           "failed": 0,
-          "pages": 15,
-          "field_norm_accuracy_pct": 91.11,
-          "p50_ms": 16660.5,
-          "p95_ms": 55135.0
+          "pages": 35,
+          "field_exact_accuracy_pct": 86.67,
+          "field_norm_accuracy_pct": 93.33,
+          "p50_ms": 4600.9,
+          "p95_ms": 6197.1
         }
       },
       "failure_examples": [
         {
           "id": "sroie_002",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "02/01/2019",
+          "expected": "2019-01-02",
           "predicted": "None"
         },
         {
           "id": "sroie_005",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "18/01/2018",
+          "expected": "2018-01-18",
           "predicted": "None"
         },
         {
           "id": "sroie_012",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "supplier_name",
           "expected": "SECURE PARKING CORPORATION S/B",
@@ -669,20 +893,35 @@
         },
         {
           "id": "sroie_014",
+          "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
-          "expected": "22 MAR 18",
+          "expected": "2018-03-22",
           "predicted": "None"
         },
         {
-          "id": "doc_052",
-          "format": "pdf_scanned",
-          "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+          "id": "sroie_022",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+          "predicted": "BAR WANG RICE@PERMAS JAYA"
         },
         {
-          "id": "doc_074",
-          "format": "jpg",
-          "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+          "id": "sroie_025",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "GRAND COMPANIONS SDN BHD",
+          "predicted": "TONY ROMA'S AEON TEBRAU CITY"
+        },
+        {
+          "id": "sroie_025",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "invoice_date",
+          "expected": "2019-03-03",
+          "predicted": "None"
         }
       ]
     }

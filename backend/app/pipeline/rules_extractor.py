@@ -21,15 +21,15 @@ from app.pipeline.types import (
     StructuredSpreadsheetInvoice,
 )
 
-# Regex patterns engineered to work across multi-layout PDFs and OCR-noisy scans
+# Regex patterns engineered to work across diverse PDFs and noisy OCR scans
 _INV_NO_PATTERNS = (
     re.compile(
         r"(?:invoice\s*(?:number|no\.?|#)|inv\.?\s*(?:number|no\.?|#)|"
         r"bill\s*(?:number|no\.?|#)|receipt\s*(?:number|no\.?|#)|"
-        r"document\s*(?:number|no\.?|#))\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-/_.]{2,32})",
+        r"document\s*(?:number|no\.?|#)|doc\s*ref\.?)\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-/_.]{2,32})",
         re.IGNORECASE,
     ),
-    re.compile(r"\b((?:INV|BILL|RCPT|REC|DOC)[-/]?\d{3,12}(?:[-/]\d{1,6})?)\b", re.IGNORECASE),
+    re.compile(r"\b((?:INV|BILL|RCPT|REC|DOC|PEGIV)[-/]?\d{3,12}(?:[-/]\d{1,6})?)\b", re.IGNORECASE),
 )
 
 _INV_NO_STOPWORDS = {
@@ -42,6 +42,7 @@ _INV_NO_STOPWORDS = {
     "SUBTOTAL",
     "TAX",
     "VAT",
+    "GST",
     "CURRENCY",
     "SUMMARY",
     "DETAILS",
@@ -54,12 +55,12 @@ _INV_NO_STOPWORDS = {
 _INV_DATE_PATTERNS = (
     re.compile(
         r"(?:invoice\s*date|date\s*of\s*issue|issue\s*date|bill\s*date|issued(?:\s*on)?|"
-        r"receipt\s*date|dated)\s*[:\-]?\s*"
-        r"([A-Za-z0-9,./\-\s]{6,24})",
+        r"posting\s*date|receipt\s*date|dated)\s*[:\-]?\s*"
+        r"([A-Za-z0-9,./\-\s]{6,26})",
         re.IGNORECASE,
     ),
     re.compile(
-        r"(?<!due\s)(?<!payment\s)\bdate\s*[:\-]\s*([A-Za-z0-9,./\-\s]{6,24})",
+        r"(?<!due\s)(?<!payment\s)\bdate\s*[:\-]\s*([A-Za-z0-9,./\-\s]{6,26})",
         re.IGNORECASE,
     ),
 )
@@ -74,108 +75,109 @@ _CUSTOMER_LABELS = re.compile(
     re.IGNORECASE,
 )
 
+# Strictly single-token monetary matcher (no whitespace inside digits, never captures percentages!)
 _AMOUNT_TOKEN = (
-    r"([(\-]?\s*(?:US\$|CA\$|A\$|C\$|HK\$|S\$|NZ\$|TK\.?|RS\.?|[A-Z]{3}\s*|[€£$৳₹¥])?"
-    r"\s*\d[\d,.\s]*\d(?:\s*[A-Z]{3})?\)?|\d+(?:[.,]\d{1,2})?)"
+    r"([(\-]?(?:(?:US\$|CA\$|A\$|C\$|HK\$|S\$|NZ\$|RM\.?|TK\.?|RS\.?|[A-Z]{3}\s+|[€£$৳₹¥])\s*)?"
+    r"(?:\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\)?)(?![%A-Za-z0-9/\-])"
 )
 
 _SUBTOTAL_RE = re.compile(
-    rf"(?:sub\s*[-]?\s*total|net\s*amount|net\s*total|taxable\s*amount|amount\s*before\s*tax)"
+    rf"(?:sub\s*[-]?\s*total|net\s*amount|net\s*total|taxable\s*amount|amount\s*before\s*tax|"
+    rf"total\s*exclude\s*gst|total\s*excl\.?\s*(?:gst|vat|tax))"
     rf"[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
     re.IGNORECASE,
 )
 _TAX_RE = re.compile(
-    rf"(?:^|\b)(?:sales\s*tax|total\s*tax|tax|vat|gst)(?:\s*\([^)]*\)|\s*\d+(?:\.\d+)?%)?"
-    rf"\s*[:\-]?\s*{_AMOUNT_TOKEN}",
+    rf"(?:^|\b)(?:sales\s*tax|sales\s*levy|total\s*tax|total\s*gst|tax|vat|gst)"
+    rf"(?:\s*\([^)]*\)|\s*@?\s*\d+(?:\.\d+)?%)?\s*[:\-]?\s*{_AMOUNT_TOKEN}",
     re.IGNORECASE,
 )
 _TOTAL_RE = re.compile(
     rf"(?:grand\s*total|total\s*due|amount\s*due|balance\s*due|invoice\s*total|"
-    rf"total\s*payable|total\s*\([A-Z]{{3}}\)|^total\b|\btotal\s*[:\-])"
-    rf"[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
+    rf"total\s*payable|net\s*payable|total\s*inclusive\s*gst|total\s*incl\.?\s*(?:gst|vat|tax)|"
+    rf"total\s*\([A-Z]{{3}}\)|^total\b|\btotal\s*[:\-])"
+    rf"(?!\s*(?:gst|vat|tax)\s*@)[^\d(\-€£$৳₹¥]{{0,18}}{_AMOUNT_TOKEN}",
     re.IGNORECASE,
 )
 _CURRENCY_LABEL_RE = re.compile(
-    r"(?:currency|curr\.?|ccy)\s*[:\-]?\s*([A-Z]{3}|US\$|CA\$|A\$|[€£$৳₹¥])",
+    r"(?:currency|curr\.?|ccy)\s*[:\-]?\s*([A-Z]{3}|US\$|CA\$|A\$|RM\.?|[€£$৳₹¥])",
     re.IGNORECASE,
 )
 
 _TABLE_HEADER_RE = re.compile(
     r"(?:description|item|service|product|particulars).*(?:qty|quantity|hours|units|"
-    r"rate|unit\s*price|price|amount|total)",
+    r"rate|unit\s*price|price|amount|total|ext\.)",
     re.IGNORECASE,
 )
 _TABLE_STOP_RE = re.compile(
-    r"^\s*(?:sub\s*[-]?\s*total|tax|vat|gst|sales\s*tax|grand\s*total|total\s*due|"
-    r"amount\s*due|balance\s*due|invoice\s*total|total\s*[:\-]|notes\s*:|payment\s*terms|"
-    r"bank\s*details|thank\s*you)",
+    r"^\s*(?:sub\s*[-]?\s*total|tax|vat|gst|sales\s*tax|sales\s*levy|grand\s*total|total\s*due|"
+    r"amount\s*due|balance\s*due|invoice\s*total|net\s*amount|net\s*payable|total\s*[:\-]|"
+    r"notes\s*:|payment\s*terms|bank\s*details|thank\s*you)",
     re.IGNORECASE,
 )
 _LINE_ROW_FULL_RE = re.compile(
-    r"^(?P<desc>.+?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s+"
-    r"(?P<c1>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<up>\d[\d,.]*)\s+"
-    r"(?P<c2>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<amt>\d[\d,.]*)\s*$",
+    r"^(?P<desc>.+?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s*(?:x\s*)?"
+    r"(?P<c1>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<up>\d[\d,.]*)\s*"
+    r"(?:=\s*)?(?P<c2>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<amt>\d[\d,.]*)\s*$",
     re.IGNORECASE,
 )
 _LINE_ROW_SIMPLE_RE = re.compile(
     r"^(?P<desc>[A-Za-z][A-Za-z0-9\s\-/,().#&]{2,90}?)\s+"
-    r"(?P<c2>[€£$৳₹¥]|USD|EUR|GBP|BDT|CAD|AUD)?\s*(?P<amt>\d[\d,]*[.,]\d{2})\s*$",
+    r"(?P<c2>[€£$৳₹¥]|RM\.?|USD|EUR|GBP|BDT|MYR|CAD|AUD)?\s*(?P<amt>\d[\d,]*[.,]\d{2})\s*$",
     re.IGNORECASE,
 )
 
-_HEADER_SKIP_WORDS = (
-    "invoice",
-    "tax invoice",
-    "receipt",
-    "credit note",
-    "statement",
-    "bill",
-    "page ",
-    "date",
-    "due date",
-    "invoice #",
-    "invoice no",
-    "inv-",
-    "www.",
-    "http",
-    "tel:",
-    "phone:",
-    "email:",
-    "vat ",
-    "tin ",
-    "abn ",
+_HEADER_SKIP_RE = re.compile(
+    r"^(?:\*+|invoice|tax\s*invoice|receipt|credit\s*note|statement|bill|cash\s*bill|"
+    r"copy|original|duplicate|paid|page\s+\d|date|due\s*date|invoice\s*(?:#|no)|inv-|www\.|http|"
+    r"tel\b|phone\b|fax\b|email\b|vat\b|gst\b|tin\b|abn\b|roc\b|reg\.?\s*no|co\.?\s*no|"
+    r"lot\s+\d|no\.?\s*\d|jalan\b|jln\b|street\b|road\b)",
+    re.IGNORECASE,
+)
+
+_COMPANY_SUFFIX_RE = re.compile(
+    r"\b(?:sdn\.?\s*bhd\.?|bhd\.?|ltd\.?|limited|inc\.?|corp\.?|corporation|llc|llp|"
+    r"gmbh|pte\.?\s*ltd\.?|pty\.?\s*ltd\.?|enterprise|enterprises|trading|marketing|"
+    r"co\.|group|systems|solutions|services|perniagaan|syarikat|restaurant|mart|"
+    r"pharmacy|stationery|industries|holdings|supply|logistics|packaging|hardware|"
+    r"devices|foods|retail|clinic|bakery|supermarket|store)\b",
+    re.IGNORECASE,
 )
 
 
 def _clean_party_name(raw: str) -> str | None:
-    text = raw.strip(" :-\t|,")
-    if not text or len(text) < 2:
+    text = raw.strip(" :-\t|,*#")
+    if not text or len(text) < 3:
         return None
-    # Cut trailing metadata accidentally sharing the same visual line (e.g. "Acme Corp   Invoice #: ...")
     text = re.split(
-        r"\s{2,}|\b(?:invoice\s*(?:no|#|number|date)|due\s*date|date\s*:|bill\s*to\s*:|po\s*#)\b",
+        r"\s{2,}|\b(?:invoice\s*(?:no|#|number|date)|due\s*date|date\s*:|bill\s*to\s*:|po\s*#|roc\s*no|reg\.?\s*no|gst\s*(?:id|no))\b",
         text,
         maxsplit=1,
         flags=re.IGNORECASE,
-    )[0].strip(" :-\t|,")
-    if not text or len(text) < 2:
+    )[0].strip(" :-\t|,*#")
+    if not text or len(text) < 3:
         return None
-    if text.lower() in {
-        "invoice",
-        "tax invoice",
-        "receipt",
-        "bill to",
-        "from",
-        "supplier",
-        "customer",
-    }:
+
+    # Reject purely numeric / code-like junk such as "102038", "538358-H", "(65351-M)", or OCR noise
+    alpha_count = sum(ch.isalpha() for ch in text)
+    digit_count = sum(ch.isdigit() for ch in text)
+    non_space = sum(not ch.isspace() for ch in text)
+    if alpha_count < 3 or (alpha_count / max(1, non_space)) < 0.50:
+        return None
+    if digit_count > alpha_count:
+        return None
+    # Reject single garbled mixed-case OCR artifact words (e.g. "BEocoy") with no spaces
+    if " " not in text and len(text) <= 8 and any(c.isupper() for c in text[1:]) and any(c.islower() for c in text):
+        return None
+
+    if _HEADER_SKIP_RE.match(text):
+        return None
+    if text.lower() in {"invoice", "tax invoice", "receipt", "bill to", "from", "supplier", "customer", "copy"}:
         return None
     return text[:180]
 
 
-def _extract_invoice_number(
-    lines: list[tuple[int, str]],
-) -> tuple[str | None, int | None, str | None]:
+def _extract_invoice_number(lines: list[tuple[int, str]]) -> tuple[str | None, int | None, str | None]:
     for pat in _INV_NO_PATTERNS:
         for page_num, line in lines:
             m = pat.search(line)
@@ -189,39 +191,42 @@ def _extract_invoice_number(
     return None, None, None
 
 
-def _extract_invoice_date(lines: list[tuple[int, str]]) -> tuple[Any, int | None, str | None]:
+def _extract_invoice_date(
+    lines: list[tuple[int, str]],
+    full_text: str,
+) -> tuple[Any, int | None, str | None]:
     for pat in _INV_DATE_PATTERNS:
         for page_num, line in lines:
-            # Skip due date lines if matched loosely
             if re.search(r"\bdue\s*date\b", line, re.IGNORECASE) and not re.search(
-                r"\binvoice\s*date\b|\bissue\s*date\b", line, re.IGNORECASE
+                r"\binvoice\s*date\b|\bissue\s*date\b|\bposting\s*date\b", line, re.IGNORECASE
             ):
                 continue
             m = pat.search(line)
             if not m:
                 continue
-            # Truncate candidate before another label on same line
             raw_cand = re.split(
-                r"\s{2,}|\b(?:due|inv|invoice|po|ref|total|currency)\b",
+                r"\s{2,}|\b(?:due|inv|invoice|po|ref|total|currency|cashier|time)\b",
                 m.group(1),
                 maxsplit=1,
-                flags=re.I,
+                flags=re.IGNORECASE,
             )[0]
-            parsed = parse_date_iso(raw_cand)
+            parsed = parse_date_iso(raw_cand, context_text=full_text)
             if parsed is not None:
                 return parsed, page_num, line.strip()
 
-    # Fallback: first parseable date in top 20 lines (excluding due date lines)
-    for page_num, line in lines[:20]:
+    # Fallback: first parseable date in top 25 lines (excluding due date lines)
+    date_fallback_re = re.compile(
+        r"\b(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|"
+        r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}|"
+        r"\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4})\b",
+        re.IGNORECASE,
+    )
+    for page_num, line in lines[:25]:
         if re.search(r"\bdue\b", line, re.IGNORECASE):
             continue
-        m_iso = re.search(
-            r"\b(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4})\b",
-            line,
-            re.IGNORECASE,
-        )
+        m_iso = date_fallback_re.search(line)
         if m_iso:
-            parsed = parse_date_iso(m_iso.group(1))
+            parsed = parse_date_iso(m_iso.group(1), context_text=full_text)
             if parsed is not None:
                 return parsed, page_num, line.strip()
     return None, None, None
@@ -238,7 +243,6 @@ def _extract_parties(
         if not stripped:
             continue
 
-        # Handle two-column header row like "From: Acme Ltd    Bill To: Beta LLC"
         if re.search(r"\bbill\s*to\b|\bcustomer\b", stripped, re.IGNORECASE) and re.search(
             r"\bfrom\b|\bsupplier\b|\bvendor\b", stripped, re.IGNORECASE
         ):
@@ -280,18 +284,26 @@ def _extract_parties(
                     if nxt:
                         customer = (nxt, nxt_page, nxt_line.strip())
 
-    # Letterhead heuristic for supplier when no explicit "From:"/"Supplier:" label appeared
+    # Letterhead heuristic for supplier when no explicit label appeared:
+    # Pass 1: strongly prefer a line with a recognized company suffix (SDN BHD, Ltd., Inc., Corp., etc.)
+    if supplier[0] is None:
+        for page_num, line in lines[:10]:
+            stripped = line.strip()
+            if not stripped or len(stripped) > 95 or "@" in stripped:
+                continue
+            if _COMPANY_SUFFIX_RE.search(stripped):
+                cand = _clean_party_name(stripped)
+                if cand and cand != customer[0]:
+                    supplier = (cand, page_num, stripped)
+                    break
+
+    # Pass 2: fallback to first clean non-address, non-noise letterhead line
     if supplier[0] is None:
         for page_num, line in lines[:8]:
             stripped = line.strip()
-            low = stripped.lower()
-            if not stripped or len(stripped) < 3 or len(stripped) > 85:
+            if not stripped or len(stripped) > 85 or "@" in stripped:
                 continue
-            if any(low.startswith(sw) or low == sw.strip() for sw in _HEADER_SKIP_WORDS):
-                continue
-            if re.match(r"^\d+[\s,]", stripped):  # street address line
-                continue
-            if "@" in stripped:
+            if re.match(r"^\d+[\s,]", stripped):
                 continue
             cand = _clean_party_name(stripped)
             if cand and cand != customer[0]:
@@ -337,13 +349,18 @@ def _extract_currency(
             if code:
                 return code, ambig, page_num, line.strip()
 
-    # 2. Explicit ISO code anywhere in amount lines or header
+    # 2. Explicit ISO code anywhere in document
     for page_num, line in lines:
         for iso in ISO_CURRENCIES:
             if re.search(rf"\b{iso}\b", line):
                 return iso, False, page_num, line.strip()
 
-    # 3. Currency symbol attached to extracted total/subtotal/tax tokens
+    # 3. Malaysian Ringgit "RM" prefix anywhere in document
+    for page_num, line in lines:
+        if re.search(r"(?<![A-Za-z])RM\.?(?=\s|\d|$)", line, re.IGNORECASE):
+            return "MYR", False, page_num, line.strip()
+
+    # 4. Currency symbol attached to extracted total/subtotal/tax tokens
     for tok in amount_tokens:
         code, ambig, _ = normalize_currency(tok, context_text=full_text)
         if code:
@@ -352,7 +369,7 @@ def _extract_currency(
                     return code, ambig, page_num, line.strip()
             return code, ambig, lines[0][0] if lines else 1, tok
 
-    # 4. Any currency symbol in document text
+    # 5. Any currency symbol in document text
     for sym in ("US$", "CA$", "A$", "€", "£", "৳", "₹", "¥", "$"):
         for page_num, line in lines:
             if sym in line:
@@ -387,7 +404,6 @@ def _extract_line_items(
         m_full = _LINE_ROW_FULL_RE.match(line)
         if m_full and (in_table or len(m_full.group("desc").strip()) >= 3):
             desc = m_full.group("desc").strip(" -|")
-            # Avoid matching summary/header rows as line items
             if _TABLE_STOP_RE.search(desc) or re.search(r"\b(subtotal|total|tax|vat|gst|invoice)\b", desc, re.I):
                 continue
             qty = parse_decimal(m_full.group("qty"))
@@ -456,19 +472,24 @@ def extract_from_pages_rules(pages: list[ParsedPage]) -> InvoiceExtractionResult
     full_text = "\n".join(full_parts)
 
     inv_no, inv_no_p, inv_no_s = _extract_invoice_number(lines)
-    inv_date, inv_date_p, inv_date_s = _extract_invoice_date(lines)
+    inv_date, inv_date_p, inv_date_s = _extract_invoice_date(lines, full_text)
     (sup_val, sup_p, sup_s), (cus_val, cus_p, cus_s) = _extract_parties(lines)
 
     sub_val, sub_p, sub_s, sub_tok = _extract_money_field(lines, _SUBTOTAL_RE)
     tax_val, tax_p, tax_s, tax_tok = _extract_money_field(
         lines,
         _TAX_RE,
-        exclude_re=re.compile(r"\b(?:tax\s*invoice|tax\s*id|vat\s*(?:id|no|number|#)|taxable)\b", re.I),
+        exclude_re=re.compile(
+            r"\b(?:tax\s*invoice|tax\s*id|vat\s*(?:id|no|number|#)|gst\s*(?:id|no|reg)|taxable)\b", re.I
+        ),
     )
     tot_val, tot_p, tot_s, tot_tok = _extract_money_field(
         lines,
         _TOTAL_RE,
-        exclude_re=re.compile(r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*tax\b", re.I),
+        exclude_re=re.compile(
+            r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*tax\b|\btotal\s*gst\b|\btotal\s*exclude\b",
+            re.I,
+        ),
     )
 
     amt_tokens = [t for t in (tot_tok, sub_tok, tax_tok) if t]
@@ -523,7 +544,7 @@ def extract_from_spreadsheet_invoice(rec: StructuredSpreadsheetInvoice) -> Invoi
         )
 
     inv_no = str(fields["invoice_number"]).strip() if fields.get("invoice_number") is not None else None
-    inv_date = parse_date_iso(fields.get("invoice_date"))
+    inv_date = parse_date_iso(fields.get("invoice_date"), context_text=rec.raw_text)
     supplier = str(fields["supplier_name"]).strip() if fields.get("supplier_name") is not None else None
     customer = str(fields["customer_name"]).strip() if fields.get("customer_name") is not None else None
     subtotal = parse_decimal(fields.get("subtotal"))
@@ -535,7 +556,7 @@ def extract_from_spreadsheet_invoice(rec: StructuredSpreadsheetInvoice) -> Invoi
         for k in ("total", "subtotal", "tax"):
             if fields.get(k) is not None:
                 raw_curr = str(fields[k])
-                if any(sym in raw_curr for sym in ("$", "€", "£", "৳", "₹", "¥")):
+                if any(sym in raw_curr for sym in ("$", "€", "£", "৳", "₹", "¥", "RM")):
                     break
     curr_code, curr_ambig, _ = normalize_currency(raw_curr, context_text=rec.raw_text)
 

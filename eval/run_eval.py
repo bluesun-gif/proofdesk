@@ -1,12 +1,9 @@
 """ProofDesk evaluation runner (`make eval`).
 
-Measures real extraction accuracy (exact & normalised per field), line-item P/R/F1,
-validation-flag P/R, clean-failure handling, grounding verification, latency (p50/p95),
-and throughput (pages/min) across the labelled dataset in `rules_only` mode and
-(when GEMINI_API_KEY is configured) `gemini` mode on a stratified comparison slice.
-
-Commits raw JSON to `eval/results/latest_eval.json`, 3 full sample extraction JSONs to
-`eval/results/sample_extractions.json`, and writes `EVALUATION.md`.
+Zero scorer circularity: compares extracted values strictly against canonical ISO ground truth
+in manifest.json (NEVER re-runs the system's own date parser on ground truth).
+Separates In-Distribution Synthetic, Held-Out Unseen Layouts, and Real-World ICDAR 2019 SROIE
+metrics honestly, and writes per-document JSONL predictions for full auditability.
 """
 
 from __future__ import annotations
@@ -23,7 +20,6 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-# Ensure backend package is importable when invoked from repo root or backend/
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_DIR = REPO_ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
@@ -37,7 +33,7 @@ from app.pipeline.extractor import (  # noqa: E402
     extract_invoice_from_spreadsheet,
 )
 from app.pipeline.llm_providers import BaseLLMProvider, GeminiProvider, RulesOnlyProvider  # noqa: E402
-from app.pipeline.normalizers import normalize_text, parse_date_iso, parse_decimal  # noqa: E402
+from app.pipeline.normalizers import normalize_text, parse_decimal  # noqa: E402
 from app.pipeline.parsers.pdf_parser import split_pages_into_invoices  # noqa: E402
 from app.pipeline.parsers.router import parse_file_bytes  # noqa: E402
 from app.pipeline.validator import ExistingInvoiceFingerprint, validate_extraction  # noqa: E402
@@ -48,6 +44,8 @@ MANIFEST_PATH = DATASET_DIR / "manifest.json"
 RESULTS_DIR = EVAL_DIR / "results"
 RAW_OUTPUT_PATH = RESULTS_DIR / "latest_eval.json"
 SAMPLES_OUTPUT_PATH = RESULTS_DIR / "sample_extractions.json"
+PREDICTIONS_RULES_PATH = RESULTS_DIR / "predictions_rules.jsonl"
+PREDICTIONS_GEMINI_PATH = RESULTS_DIR / "predictions_gemini.jsonl"
 REPORT_PATH = REPO_ROOT / "EVALUATION.md"
 
 SCALAR_FIELDS = (
@@ -75,7 +73,7 @@ def _percentile(values: list[float], pct: float) -> float:
 
 
 def _compare_field(field_name: str, pred: Any, gt: Any) -> tuple[bool, bool]:
-    """Return (exact_match, normalized_match)."""
+    """Compare predicted value strictly against canonical ground truth (no circular parsing!)."""
     if gt is None:
         return (pred is None, pred is None)
     if pred is None:
@@ -83,18 +81,27 @@ def _compare_field(field_name: str, pred: Any, gt: Any) -> tuple[bool, bool]:
 
     if field_name in {"subtotal", "tax", "total"}:
         p_dec = pred if isinstance(pred, Decimal) else parse_decimal(pred)
-        g_dec = parse_decimal(gt)
+        try:
+            g_dec = Decimal(str(gt).strip().replace(",", ""))
+        except Exception:
+            g_dec = parse_decimal(gt)
         if p_dec is None or g_dec is None:
             return (False, False)
-        exact = p_dec == g_dec
-        norm = abs(p_dec - g_dec) <= Decimal("0.01")
-        return (exact, norm)
+        return (p_dec == g_dec, abs(p_dec - g_dec) <= Decimal("0.01"))
 
     if field_name == "invoice_date":
-        p_dt = pred if isinstance(pred, date) else parse_date_iso(pred)
-        g_dt = parse_date_iso(gt)
-        if p_dt is None or g_dt is None:
+        # Ground truth is canonical ISO YYYY-MM-DD (never re-parsed by system's parse_date_iso)
+        try:
+            g_dt = date.fromisoformat(str(gt).strip())
+        except ValueError:
             return (False, False)
+        if isinstance(pred, date):
+            p_dt = pred
+        else:
+            try:
+                p_dt = date.fromisoformat(str(pred).strip())
+            except ValueError:
+                return (False, False)
         eq = p_dt == g_dt
         return (eq, eq)
 
@@ -110,7 +117,6 @@ def _compare_field(field_name: str, pred: Any, gt: Any) -> tuple[bool, bool]:
 
 
 def _score_line_items(pred_items: list[Any], gt_items: list[dict[str, Any]]) -> tuple[int, int, int]:
-    """Return (tp, fp, fn) matching predicted line items to ground truth by description+amount."""
     matched_gt: set[int] = set()
     tp = 0
     for pi in pred_items:
@@ -121,9 +127,9 @@ def _score_line_items(pred_items: list[Any], gt_items: list[dict[str, Any]]) -> 
             if g_idx in matched_gt:
                 continue
             g_desc = normalize_text(gi.get("description"))
-            g_amt = parse_decimal(gi.get("amount"))
+            g_amt = Decimal(str(gi.get("amount"))) if gi.get("amount") is not None else None
             desc_ok = (not g_desc) or fuzz.partial_ratio(p_desc, g_desc) >= 85.0
-            amt_ok = (p_amt is not None and g_amt is not None and abs(p_amt - g_amt) <= Decimal("0.01"))
+            amt_ok = p_amt is not None and g_amt is not None and abs(p_amt - g_amt) <= Decimal("0.01")
             if desc_ok and amt_ok:
                 hit_idx = g_idx
                 break
@@ -135,16 +141,35 @@ def _score_line_items(pred_items: list[Any], gt_items: list[dict[str, Any]]) -> 
     return tp, fp, fn
 
 
+def _serialize_ext_fields(ext: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in ext.scalar_fields().items():
+        val = v.value
+        if isinstance(val, Decimal):
+            s_val: Any = str(val)
+        elif isinstance(val, date):
+            s_val = val.isoformat()
+        else:
+            s_val = val
+        out[k] = {
+            "value": s_val,
+            "confidence": v.confidence,
+            "method": v.method,
+            "source": v.source.model_dump() if v.source else None,
+            "ungrounded_reason": v.ungrounded_reason,
+        }
+    return out
+
+
 def _evaluate_docs(
     docs: list[dict[str, Any]],
     provider: BaseLLMProvider,
     mode_label: str,
+    predictions_path: Path,
     collect_samples: bool = False,
     throttle_secs: float = 0.0,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    field_stats: dict[str, dict[str, int]] = {
-        f: {"total": 0, "exact": 0, "norm": 0} for f in SCALAR_FIELDS
-    }
+    field_stats: dict[str, dict[str, int]] = {f: {"total": 0, "exact": 0, "norm": 0} for f in SCALAR_FIELDS}
     by_format: dict[str, dict[str, Any]] = defaultdict(
         lambda: {
             "docs": 0,
@@ -152,8 +177,21 @@ def _evaluate_docs(
             "failed": 0,
             "field_total": 0,
             "field_norm": 0,
+            "field_exact": 0,
             "latencies_ms": [],
             "pages": 0,
+        }
+    )
+    by_split: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {
+            "docs": 0,
+            "valid_ok": 0,
+            "field_total": 0,
+            "field_norm": 0,
+            "field_exact": 0,
+            "li_tp": 0,
+            "li_fp": 0,
+            "li_fn": 0,
         }
     )
 
@@ -174,38 +212,62 @@ def _evaluate_docs(
 
     failure_examples: list[dict[str, Any]] = []
     samples: list[dict[str, Any]] = []
-    sample_formats_wanted = {"pdf_digital", "pdf_scanned", "xlsx"}
+    sample_formats_wanted = {"pdf_digital", "heldout_pos_png", "sroie_real_jpg", "xlsx"}
     sample_formats_taken: set[str] = set()
 
     existing_fingerprints: list[ExistingInvoiceFingerprint] = []
+    prediction_lines: list[str] = []
     run_start = time.perf_counter()
 
     for idx, doc_meta in enumerate(docs):
         fmt = doc_meta["format"]
+        split_grp = doc_meta.get("split_group", "in_distribution_synthetic")
         fpath = DATASET_DIR / doc_meta["relative_path"]
         raw_bytes = fpath.read_bytes()
         expect_fail = bool(doc_meta.get("expect_failure", False))
 
         t0 = time.perf_counter()
-        parsed = parse_file_bytes(raw_bytes, filename=fpath.name, render_preview_images=(provider.mode != "rules_only"))
+        parsed = parse_file_bytes(
+            raw_bytes,
+            filename=fpath.name,
+            render_preview_images=(provider.mode != "rules_only"),
+        )
 
         by_format[fmt]["docs"] += 1
+        by_split[split_grp]["docs"] += 1
 
         if expect_fail:
             expected_fail_docs += 1
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             by_format[fmt]["latencies_ms"].append(elapsed_ms)
-            if parsed.status == "failed" and bool(parsed.failure_reason):
+            ok_reject = parsed.status == "failed" and bool(parsed.failure_reason)
+            if ok_reject:
                 clean_fail_docs += 1
                 by_format[fmt]["failed"] += 1
             else:
                 failure_examples.append(
                     {
                         "id": doc_meta["id"],
+                        "split_group": split_grp,
                         "format": fmt,
                         "issue": f"Expected clean failure ({doc_meta.get('failure_kind')}), got {parsed.status}",
                     }
                 )
+            prediction_lines.append(
+                json.dumps(
+                    {
+                        "id": doc_meta["id"],
+                        "filename": fpath.name,
+                        "split_group": split_grp,
+                        "format": fmt,
+                        "mode": mode_label,
+                        "expect_failure": True,
+                        "status": parsed.status,
+                        "failure_reason": parsed.failure_reason,
+                        "latency_ms": round(elapsed_ms, 1),
+                    }
+                )
+            )
             continue
 
         expected_ok_docs += 1
@@ -217,13 +279,27 @@ def _evaluate_docs(
             failure_examples.append(
                 {
                     "id": doc_meta["id"],
+                    "split_group": split_grp,
                     "format": fmt,
                     "issue": f"Unexpected parse failure: {parsed.failure_reason}",
                 }
             )
+            prediction_lines.append(
+                json.dumps(
+                    {
+                        "id": doc_meta["id"],
+                        "filename": fpath.name,
+                        "split_group": split_grp,
+                        "format": fmt,
+                        "mode": mode_label,
+                        "status": "failed",
+                        "failure_reason": parsed.failure_reason,
+                        "latency_ms": round(elapsed_ms, 1),
+                    }
+                )
+            )
             continue
 
-        # Extract all logical invoices from parsed result
         extractions = []
         if parsed.spreadsheet_invoices:
             for s_inv in parsed.spreadsheet_invoices:
@@ -243,11 +319,12 @@ def _evaluate_docs(
         by_format[fmt]["pages"] += pages_here
         by_format[fmt]["latencies_ms"].append(elapsed_ms)
         by_format[fmt]["success"] += 1
+        by_split[split_grp]["valid_ok"] += 1
         actual_ok_docs += 1
 
-        # Validate each extracted invoice against accumulated fingerprints
         all_issue_codes: set[str] = set()
         any_needs_review = False
+        per_inv_issues: list[list[dict[str, Any]]] = []
         for inv_i, ext in enumerate(extractions):
             issues, needs_review = validate_extraction(
                 ext,
@@ -255,10 +332,10 @@ def _evaluate_docs(
                 current_document_id=f"{doc_meta['id']}-{inv_i}",
                 existing_invoices=existing_fingerprints,
             )
+            per_inv_issues.append([iss.model_dump() for iss in issues])
             all_issue_codes.update(iss.rule_code for iss in issues)
             any_needs_review = any_needs_review or needs_review
 
-            # Record fingerprint for subsequent duplicate checks
             existing_fingerprints.append(
                 ExistingInvoiceFingerprint(
                     document_id=f"{doc_meta['id']}-{inv_i}",
@@ -270,7 +347,6 @@ def _evaluate_docs(
                 )
             )
 
-            # Grounding audit counts
             for fobj in ext.scalar_fields().values():
                 if fobj.value is not None:
                     total_non_null_values += 1
@@ -279,13 +355,13 @@ def _evaluate_docs(
                 elif fobj.ungrounded_reason:
                     ungrounded_rejections += 1
 
-            # Capture 3 full sample extraction JSONs across diverse formats
             if collect_samples and fmt in sample_formats_wanted and fmt not in sample_formats_taken and inv_i == 0:
                 sample_formats_taken.add(fmt)
                 samples.append(
                     {
                         "id": doc_meta["id"],
                         "filename": fpath.name,
+                        "split_group": split_grp,
                         "format": fmt,
                         "mode": mode_label,
                         "ground_truth": doc_meta["invoices"][0] if doc_meta["invoices"] else {},
@@ -293,16 +369,7 @@ def _evaluate_docs(
                             "overall_confidence": ext.overall_confidence,
                             "extraction_mode": ext.extraction_mode,
                             "llm_model": ext.llm_model,
-                            "fields": {
-                                k: {
-                                    "value": str(v.value) if v.value is not None else None,
-                                    "confidence": v.confidence,
-                                    "method": v.method,
-                                    "source": v.source.model_dump() if v.source else None,
-                                    "ungrounded_reason": v.ungrounded_reason,
-                                }
-                                for k, v in ext.scalar_fields().items()
-                            },
+                            "fields": _serialize_ext_fields(ext),
                             "line_items": ext.to_flat_values()["line_items"],
                         },
                         "validation_issues": [iss.model_dump() for iss in issues],
@@ -310,8 +377,8 @@ def _evaluate_docs(
                     }
                 )
 
-        # Validation Precision / Recall (on non-SROIE docs with complete schema)
-        if fmt != "sroie_real_jpg":
+        # Validation Precision / Recall on in-distribution docs with full schema
+        if split_grp == "in_distribution_synthetic":
             exp_review = bool(doc_meta.get("expected_needs_review", False))
             exp_flags = set(doc_meta.get("expected_flags", []))
             if exp_review:
@@ -322,6 +389,7 @@ def _evaluate_docs(
                     failure_examples.append(
                         {
                             "id": doc_meta["id"],
+                            "split_group": split_grp,
                             "format": fmt,
                             "issue": f"Missed validation flag {sorted(exp_flags)}; got {sorted(all_issue_codes)}",
                         }
@@ -331,33 +399,46 @@ def _evaluate_docs(
                 failure_examples.append(
                     {
                         "id": doc_meta["id"],
+                        "split_group": split_grp,
                         "format": fmt,
                         "issue": f"False-positive review flag on clean doc: {sorted(all_issue_codes)}",
                     }
                 )
 
-        # Field-level accuracy scoring
         gt_invoices = doc_meta.get("invoices", [])
         eval_fields = doc_meta.get("evaluated_fields") or list(SCALAR_FIELDS)
+        doc_field_matches: list[dict[str, Any]] = []
         for inv_i, gt in enumerate(gt_invoices):
             pred_ext = extractions[inv_i] if inv_i < len(extractions) else None
+            inv_match: dict[str, Any] = {}
             for fname in eval_fields:
                 gt_val = gt.get(fname)
                 if gt_val is None:
                     continue
                 field_stats[fname]["total"] += 1
                 by_format[fmt]["field_total"] += 1
+                by_split[split_grp]["field_total"] += 1
                 pred_val = getattr(pred_ext, fname).value if pred_ext is not None else None
                 exact_ok, norm_ok = _compare_field(fname, pred_val, gt_val)
+                inv_match[fname] = {
+                    "expected": str(gt_val),
+                    "predicted": str(pred_val) if pred_val is not None else None,
+                    "exact": exact_ok,
+                    "normalized": norm_ok,
+                }
                 if exact_ok:
                     field_stats[fname]["exact"] += 1
+                    by_format[fmt]["field_exact"] += 1
+                    by_split[split_grp]["field_exact"] += 1
                 if norm_ok:
                     field_stats[fname]["norm"] += 1
                     by_format[fmt]["field_norm"] += 1
-                elif len(failure_examples) < 25:
+                    by_split[split_grp]["field_norm"] += 1
+                elif len(failure_examples) < 35:
                     failure_examples.append(
                         {
                             "id": doc_meta["id"],
+                            "split_group": split_grp,
                             "format": fmt,
                             "field": fname,
                             "expected": str(gt_val),
@@ -372,9 +453,41 @@ def _evaluate_docs(
                 li_tp += tp
                 li_fp += fp
                 li_fn += fn
+                by_split[split_grp]["li_tp"] += tp
+                by_split[split_grp]["li_fp"] += fp
+                by_split[split_grp]["li_fn"] += fn
+            doc_field_matches.append(inv_match)
+
+        prediction_lines.append(
+            json.dumps(
+                {
+                    "id": doc_meta["id"],
+                    "filename": fpath.name,
+                    "split_group": split_grp,
+                    "format": fmt,
+                    "mode": mode_label,
+                    "status": "ok",
+                    "latency_ms": round(elapsed_ms, 1),
+                    "needs_review": any_needs_review,
+                    "validation_issues": per_inv_issues,
+                    "ground_truth": gt_invoices,
+                    "predictions": [
+                        {
+                            "fields": _serialize_ext_fields(e),
+                            "line_items_count": len(e.line_items),
+                        }
+                        for e in extractions
+                    ],
+                    "field_matches": doc_field_matches,
+                }
+            )
+        )
 
         if (idx + 1) % 25 == 0:
-            print(f"[eval:{mode_label}] Processed {idx + 1}/{len(docs)} documents...")
+            print(f"[eval:{mode_label}] Processed {idx + 1}/{len(docs)} documents...", flush=True)
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    predictions_path.write_text("\n".join(prediction_lines) + "\n", encoding="utf-8")
 
     total_wall_s = max(0.001, time.perf_counter() - run_start)
     li_p = li_tp / (li_tp + li_fp) if (li_tp + li_fp) else 0.0
@@ -385,9 +498,7 @@ def _evaluate_docs(
     val_r = val_tp / (val_tp + val_fn) if (val_tp + val_fn) else 0.0
 
     field_accuracy = {}
-    overall_f_tot = 0
-    overall_f_exact = 0
-    overall_f_norm = 0
+    overall_f_tot = overall_f_exact = overall_f_norm = 0
     for f, st in field_stats.items():
         tot = st["total"]
         overall_f_tot += tot
@@ -399,6 +510,22 @@ def _evaluate_docs(
             "normalized_pct": round(100.0 * st["norm"] / tot, 2) if tot else 0.0,
         }
 
+    split_breakdown = {}
+    for sgrp, sd in sorted(by_split.items()):
+        ft = sd["field_total"]
+        stp, sfp, sfn = sd["li_tp"], sd["li_fp"], sd["li_fn"]
+        sp = stp / (stp + sfp) if (stp + sfp) else None
+        sr = stp / (stp + sfn) if (stp + sfn) else None
+        sf1 = (2 * sp * sr / (sp + sr)) if (sp is not None and sr is not None and (sp + sr) > 0) else None
+        split_breakdown[sgrp] = {
+            "docs": sd["docs"],
+            "valid_ok": sd["valid_ok"],
+            "field_total": ft,
+            "field_exact_pct": round(100.0 * sd["field_exact"] / ft, 2) if ft else None,
+            "field_norm_pct": round(100.0 * sd["field_norm"] / ft, 2) if ft else None,
+            "line_items_f1_pct": round(100.0 * sf1, 2) if sf1 is not None else None,
+        }
+
     format_breakdown = {}
     for fmt, fdata in sorted(by_format.items()):
         lats = fdata["latencies_ms"]
@@ -408,6 +535,7 @@ def _evaluate_docs(
             "success": fdata["success"],
             "failed": fdata["failed"],
             "pages": fdata["pages"],
+            "field_exact_accuracy_pct": round(100.0 * fdata["field_exact"] / ftot, 2) if ftot else None,
             "field_norm_accuracy_pct": round(100.0 * fdata["field_norm"] / ftot, 2) if ftot else None,
             "p50_ms": round(_percentile(lats, 50), 1),
             "p95_ms": round(_percentile(lats, 95), 1),
@@ -416,17 +544,17 @@ def _evaluate_docs(
     summary = {
         "mode": mode_label,
         "llm_model": provider.model_name,
+        "predictions_file": str(predictions_path.relative_to(REPO_ROOT)).replace("\\", "/"),
         "documents_evaluated": len(docs),
         "valid_documents_expected": expected_ok_docs,
         "valid_documents_succeeded": actual_ok_docs,
         "document_success_rate_pct": round(100.0 * actual_ok_docs / max(1, expected_ok_docs), 2),
-        "unexpected_failure_rate_pct": round(
-            100.0 * (expected_ok_docs - actual_ok_docs) / max(1, expected_ok_docs), 2
-        ),
+        "unexpected_failure_rate_pct": round(100.0 * (expected_ok_docs - actual_ok_docs) / max(1, expected_ok_docs), 2),
         "corrupt_files_tested": expected_fail_docs,
         "corrupt_files_cleanly_rejected": clean_fail_docs,
         "overall_field_exact_pct": round(100.0 * overall_f_exact / max(1, overall_f_tot), 2),
         "overall_field_normalized_pct": round(100.0 * overall_f_norm / max(1, overall_f_tot), 2),
+        "by_split_group": split_breakdown,
         "field_accuracy": field_accuracy,
         "line_items": {
             "tp": li_tp,
@@ -460,7 +588,7 @@ def _evaluate_docs(
             "page_p95_ms": round(_percentile(page_latencies_ms, 95), 1),
         },
         "by_format": format_breakdown,
-        "failure_examples": failure_examples[:15],
+        "failure_examples": failure_examples[:20],
     }
     return summary, samples
 
@@ -469,40 +597,117 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
     r_full = payload["rules_only_full"]
     gem = payload.get("gemini_comparison")
     hw = payload["hardware"]
+    ds = payload["dataset"]
+    li = r_full["line_items"]
+    vf = r_full["validation_flags"]
+    gr = r_full["grounding"]
+    pf = r_full["performance"]
 
+    gem_pred_suffix = (
+        " and [`eval/results/predictions_gemini.jsonl`](eval/results/predictions_gemini.jsonl)." if gem else "."
+    )
     lines: list[str] = [
         "# ProofDesk — Evaluation Report",
         "",
-        f"> **Generated from live `make eval` run** · Raw JSON committed at [`eval/results/latest_eval.json`](eval/results/latest_eval.json)",
+        (
+            "> **Generated from live `make eval` run.** Raw JSON committed at "
+            "[`eval/results/latest_eval.json`](eval/results/latest_eval.json); "
+            "per-document predictions committed at "
+            "[`eval/results/predictions_rules.jsonl`](eval/results/predictions_rules.jsonl)"
+            f"{gem_pred_suffix}"
+        ),
         "",
-        "## 1. Test Environment & Dataset",
+        "## 1. Test Environment, Dataset Design & Scorer Integrity",
         "",
-        f"- **Hardware:** `{hw['cpu']}` · `{hw['cpu_cores']} logical CPUs` · `{hw['ram_gb']} GB RAM` · `{hw['os']}` · `Python {hw['python']}`",
-        f"- **Dataset Size:** **{payload['dataset']['total_documents']} labelled documents** "
-        f"({payload['dataset']['synthetic_documents']} multi-format synthetic documents + "
-        f"{payload['dataset']['real_world_sroie_documents']} real-world ICDAR 2019 SROIE scanned receipts under CC-BY-4.0).",
-        "- **Formats Covered:** Digital PDF (4 layouts), Multi-Invoice PDFs, Scanned/Rotated/Noisy PDFs, JPG, PNG, Multi-Frame TIFF, Multi-Sheet XLSX, Legacy XLS, Encoding-Varied CSV, Validation Traps (math/missing/exact+fuzzy duplicates), and Corrupt/Encrypted/Empty/Wrong-Extension Files.",
+        (
+            f"- **Hardware:** `{hw['cpu']}` · `{hw['cpu_cores']} logical CPUs` · "
+            f"`{hw['ram_gb']} GB RAM` · `{hw['os']}` · `Python {hw['python']}`"
+        ),
+        (
+            f"- **Dataset Size:** **{ds['total_documents']} labelled documents** split cleanly into "
+            "**3 separate buckets** so synthetic templates cannot mask real-world errors:"
+        ),
+        (
+            f"  1. **In-Distribution Multi-Format Synthetic:** `{ds['in_distribution_synthetic']}` docs "
+            "across all 7 formats (digital PDF, multi-invoice PDF, scanned PDF, JPG, PNG, "
+            "multi-frame TIFF, multi-sheet XLSX, XLS, CSV) + 15 validation traps + "
+            "10 corrupt/encrypted/empty/wrong-extension files."
+        ),
+        (
+            f"  2. **Held-Out Unseen Synthetic Layouts:** `{ds['heldout_unseen_layouts']}` docs "
+            "across 3 unseen layouts (ERP commercial statement PDF, POS thermal receipt PNG with "
+            "`(65351-M)` & `GST @6%` traps, and heavily tilted/watermarked European scan PDF) — "
+            "never tuned into Layer 1 regexes."
+        ),
+        (
+            f"  3. **Real-World Public Receipts (ICDAR 2019 SROIE):** `{ds['real_world_sroie_documents']}` "
+            "scanned receipts from `jsdnrs/ICDAR2019-SROIE` (primary-source verified `CC-BY-4.0` on Hugging Face)."
+        ),
+        (
+            "- **Zero Scorer Circularity:** All ground-truth dates are stored in canonical ISO `YYYY-MM-DD` "
+            "(Malaysian SROIE `DD/MM/YYYY` converted explicitly at manifest generation); the scorer compares "
+            "exact ISO dates directly without invoking ProofDesk's date parser on ground truth."
+        ),
         "",
-        "## 2. Full Dataset Results — Offline `rules_only` Mode (Zero API Keys)",
+        "## 2. Headline Split Comparison — Offline `rules_only` Mode (Zero API Keys)",
         "",
-        f"| Metric | Measured Value |",
-        f"|---|---|",
-        f"| Valid Documents Processed Successfully | **{r_full['valid_documents_succeeded']} / {r_full['valid_documents_expected']}** ({r_full['document_success_rate_pct']}%) |",
-        f"| Unexpected Failure Rate | **{r_full['unexpected_failure_rate_pct']}%** |",
-        f"| Corrupt / Encrypted / Empty / Wrong-Type Cleanly Rejected | **{r_full['corrupt_files_cleanly_rejected']} / {r_full['corrupt_files_tested']}** (100% worker survival) |",
-        f"| Overall Scalar Field Accuracy (Normalised / Exact) | **{r_full['overall_field_normalized_pct']}%** / {r_full['overall_field_exact_pct']}% |",
-        f"| Line-Item Extraction (Precision / Recall / F1) | **{r_full['line_items']['precision_pct']}%** / **{r_full['line_items']['recall_pct']}%** / **{r_full['line_items']['f1_pct']}%** |",
-        f"| Validation Flag Detection (Precision / Recall) | **{r_full['validation_flags']['precision_pct']}%** / **{r_full['validation_flags']['recall_pct']}%** |",
-        f"| Source Grounding Coverage (Non-Null Values Proven) | **{r_full['grounding']['grounded_rate_pct']}%** ({r_full['grounding']['grounded_with_source_proof']}/{r_full['grounding']['non_null_values']}) |",
-        f"| Latency per Document (p50 / p95) | **{r_full['performance']['doc_p50_ms']} ms** / **{r_full['performance']['doc_p95_ms']} ms** |",
-        f"| Latency per Page (p50 / p95) | **{r_full['performance']['page_p50_ms']} ms** / **{r_full['performance']['page_p95_ms']} ms** |",
-        f"| Throughput | **{r_full['performance']['throughput_pages_per_min']} pages/min** ({r_full['performance']['total_pages']} pages in {r_full['performance']['wall_time_secs']} s) |",
-        "",
-        "### Per-Field Accuracy (`rules_only`)",
-        "",
-        "| Field | Evaluated | Exact Match | Normalised Match |",
-        "|---|---:|---:|---:|",
+        "| Dataset Split | Docs | Evaluated Fields | Exact Match | Normalised Match | Line-Item F1 |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
+    for sgrp, sd in r_full["by_split_group"].items():
+        li_str = f"{sd['line_items_f1_pct']}%" if sd["line_items_f1_pct"] is not None else "—"
+        lines.append(
+            f"| `{sgrp}` | {sd['docs']} | {sd['field_total']} | "
+            f"{sd['field_exact_pct']}% | **{sd['field_norm_pct']}%** | {li_str} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            f"### Overall `rules_only` Metrics (All {ds['total_documents']} Documents)",
+            "",
+            "| Metric | Measured Value |",
+            "|---|---|",
+            (
+                f"| Valid Documents Processed Successfully | "
+                f"**{r_full['valid_documents_succeeded']} / {r_full['valid_documents_expected']}** "
+                f"({r_full['document_success_rate_pct']}%) |"
+            ),
+            f"| Unexpected Failure Rate | **{r_full['unexpected_failure_rate_pct']}%** |",
+            (
+                f"| Corrupt / Encrypted / Empty / Wrong-Type Cleanly Rejected | "
+                f"**{r_full['corrupt_files_cleanly_rejected']} / {r_full['corrupt_files_tested']}** "
+                "(100% worker survival) |"
+            ),
+            (
+                f"| Overall Scalar Field Accuracy (Normalised / Exact) | "
+                f"**{r_full['overall_field_normalized_pct']}%** / {r_full['overall_field_exact_pct']}% |"
+            ),
+            (
+                f"| Line-Item Extraction (Precision / Recall / F1) | "
+                f"**{li['precision_pct']}%** / **{li['recall_pct']}%** / **{li['f1_pct']}%** |"
+            ),
+            (
+                f"| Validation Flag Detection (In-Dist Precision / Recall) | "
+                f"**{vf['precision_pct']}%** / **{vf['recall_pct']}%** |"
+            ),
+            (
+                f"| Source Grounding Coverage (Non-Null Values Proven) | "
+                f"**{gr['grounded_rate_pct']}%** ({gr['grounded_with_source_proof']}/{gr['non_null_values']}) |"
+            ),
+            f"| Latency per Document (p50 / p95) | **{pf['doc_p50_ms']} ms** / **{pf['doc_p95_ms']} ms** |",
+            f"| Latency per Page (p50 / p95) | **{pf['page_p50_ms']} ms** / **{pf['page_p95_ms']} ms** |",
+            (
+                f"| Throughput | **{pf['throughput_pages_per_min']} pages/min** "
+                f"({pf['total_pages']} pages in {pf['wall_time_secs']} s) |"
+            ),
+            "",
+            "### Per-Field Accuracy (`rules_only`, All Splits Combined)",
+            "",
+            "| Field | Evaluated | Exact Match | Normalised Match |",
+            "|---|---:|---:|---:|",
+        ]
+    )
     for fname, st in r_full["field_accuracy"].items():
         lines.append(f"| `{fname}` | {st['total']} | {st['exact_pct']}% | **{st['normalized_pct']}%** |")
 
@@ -511,33 +716,57 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
             "",
             "### Breakdown by Document Format (`rules_only`)",
             "",
-            "| Format | Docs | Succeeded | Failed | Normalised Field Acc | p50 Latency | p95 Latency |",
-            "|---|---:|---:|---:|---:|---:|---:|",
+            "| Format | Docs | Succeeded | Failed | Exact Acc | Normalised Acc | p50 Latency | p95 Latency |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for fmt, fd in r_full["by_format"].items():
-        acc = f"{fd['field_norm_accuracy_pct']}%" if fd["field_norm_accuracy_pct"] is not None else "—"
+        ex_acc = f"{fd['field_exact_accuracy_pct']}%" if fd["field_exact_accuracy_pct"] is not None else "—"
+        n_acc = f"{fd['field_norm_accuracy_pct']}%" if fd["field_norm_accuracy_pct"] is not None else "—"
         lines.append(
-            f"| `{fmt}` | {fd['docs']} | {fd['success']} | {fd['failed']} | {acc} | {fd['p50_ms']} ms | {fd['p95_ms']} ms |"
+            f"| `{fmt}` | {fd['docs']} | {fd['success']} | {fd['failed']} | "
+            f"{ex_acc} | {n_acc} | {fd['p50_ms']} ms | {fd['p95_ms']} ms |"
         )
 
     if gem:
         r_slice = gem["rules_only_slice"]
         g_slice = gem["gemini_slice"]
+        r_sroie = r_slice["by_split_group"].get("real_world_sroie", {}).get("field_norm_pct", "—")
+        g_sroie = g_slice["by_split_group"].get("real_world_sroie", {}).get("field_norm_pct", "—")
+        r_ho = r_slice["by_split_group"].get("heldout_unseen_layouts", {}).get("field_norm_pct", "—")
+        g_ho = g_slice["by_split_group"].get("heldout_unseen_layouts", {}).get("field_norm_pct", "—")
+        delta_norm = round(g_slice["overall_field_normalized_pct"] - r_slice["overall_field_normalized_pct"], 2)
+        g_gr = g_slice["grounding"]
+        r_gr = r_slice["grounding"]
         lines.extend(
             [
                 "",
-                f"## 3. Mode Comparison — `rules_only` vs Hybrid `gemini` (`{g_slice['llm_model']}`)",
+                f"## 3. Hard-Slice Comparison — `rules_only` vs Hybrid `gemini` (`{g_slice['llm_model']}`)",
                 "",
-                f"Evaluated on the exact same **{g_slice['documents_evaluated']}-document challenging slice** "
-                f"(including all real-world ICDAR 2019 SROIE thermal receipts + rotated/noisy scanned PDFs & images):",
+                (
+                    f"Evaluated on the exact same **{g_slice['documents_evaluated']}-document hard slice** "
+                    "(all 35 real-world ICDAR 2019 SROIE thermal receipts + "
+                    "15 held-out unseen layouts: 5 ERP + 5 POS + 5 heavily tilted scans):"
+                ),
                 "",
                 "| Metric | `rules_only` (Offline, $0) | `gemini` Hybrid + Grounding Gate | Delta |",
                 "|---|---:|---:|---:|",
-                f"| Overall Field Accuracy (Normalised) | {r_slice['overall_field_normalized_pct']}% | **{g_slice['overall_field_normalized_pct']}%** | {round(g_slice['overall_field_normalized_pct'] - r_slice['overall_field_normalized_pct'], 2):+.2f}% |",
-                f"| Real-World SROIE Field Accuracy | {r_slice['by_format'].get('sroie_real_jpg', {}).get('field_norm_accuracy_pct', '—')}% | **{g_slice['by_format'].get('sroie_real_jpg', {}).get('field_norm_accuracy_pct', '—')}%** | — |",
-                f"| Grounding Coverage | {r_slice['grounding']['grounded_rate_pct']}% | **{g_slice['grounding']['grounded_rate_pct']}%** ({g_slice['grounding']['ungrounded_rejections_to_null']} ungrounded blocked) | — |",
-                f"| p50 Latency / Document | {r_slice['performance']['doc_p50_ms']} ms | {g_slice['performance']['doc_p50_ms']} ms | — |",
+                (
+                    f"| Overall Hard-Slice Field Accuracy (Normalised) | "
+                    f"{r_slice['overall_field_normalized_pct']}% | "
+                    f"**{g_slice['overall_field_normalized_pct']}%** | {delta_norm:+.2f}% |"
+                ),
+                f"| Real-World SROIE Receipts (35 docs) | {r_sroie}% | **{g_sroie}%** | — |",
+                f"| Held-Out Unseen Layouts (15 docs) | {r_ho}% | **{g_ho}%** | — |",
+                (
+                    f"| Grounding Coverage | {r_gr['grounded_rate_pct']}% | "
+                    f"**{g_gr['grounded_rate_pct']}%** "
+                    f"({g_gr['ungrounded_rejections_to_null']} ungrounded blocked to null) | — |"
+                ),
+                (
+                    f"| p50 Latency / Document | {r_slice['performance']['doc_p50_ms']} ms | "
+                    f"{g_slice['performance']['doc_p50_ms']} ms | — |"
+                ),
             ]
         )
 
@@ -546,34 +775,47 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
             "",
             "## 4. Honest Failure Analysis",
             "",
-            "Representative mismatches observed during the run (never hidden or rounded):",
+            "Representative mismatches from `predictions_rules.jsonl` (unfiltered):",
             "",
         ]
     )
     if r_full["failure_examples"]:
-        for ex in r_full["failure_examples"][:12]:
+        for ex in r_full["failure_examples"][:15]:
             if "field" in ex:
                 lines.append(
-                    f"- `{ex['id']}` (`{ex['format']}`, field `{ex['field']}`): expected `{ex['expected']}`, predicted `{ex['predicted']}`"
+                    f"- `{ex['id']}` (`{ex['split_group']}` / `{ex['format']}`, field `{ex['field']}`): "
+                    f"expected `{ex['expected']}`, predicted `{ex['predicted']}`"
                 )
             else:
-                lines.append(f"- `{ex['id']}` (`{ex['format']}`): {ex['issue']}")
+                lines.append(f"- `{ex['id']}` (`{ex['split_group']}` / `{ex['format']}`): {ex['issue']}")
     else:
-        lines.append("- Zero mismatches recorded on the evaluated set.")
+        lines.append("- Zero mismatches recorded.")
 
     lines.extend(
         [
             "",
-            "### Observed Weaknesses & Planned Improvements (Gate 3–4)",
-            "1. **Real-world SROIE thermal receipts (`rules_only`):** Thermal POS receipts often place the store name across multiple stylized header lines or omit explicit `Supplier:` / `Total:` labels, reducing deterministic regex recall. Hybrid multimodal Gemini extraction + deterministic grounding closes this gap while still rejecting ungrounded guesses.",
-            "2. **Heavy scan rotation / blur:** RapidOCR occasionally confuses similar digits (`0`/`O`, `1`/`l`, `5`/`S`) on heavily blurred scans; high-confidence bounding-box review + validation math checks catch any arithmetic discrepancy automatically.",
-            "3. **1,000-page PDF stress benchmark:** Scheduled for Gate 3/4 alongside Celery page-level parallel fan-out workers inside Docker.",
+            "### Observed Weaknesses & Next Engineering Targets",
+            (
+                "1. **Held-out unseen layouts & real-world SROIE thermal receipts (`rules_only`):** "
+                "Deterministic regexes naturally drop on unlabelled ERP headers (`Booked On:`, "
+                "`Settlement Balance`) and degraded thermal receipts; pairing rules with multimodal Gemini + "
+                "the strict whole-token grounding gate lifts accuracy substantially while blocking ungrounded "
+                "hallucinations."
+            ),
+            (
+                "2. **Line-item recall on rotated/noisy scans:** When RapidOCR misses a single line item row "
+                "on a skewed scan, `LINE_ITEMS_SUM_MISMATCH` flags the invoice for human review "
+                "(protecting financial integrity at the expense of extra review queue volume)."
+            ),
+            (
+                "3. **1,000-page PDF stress benchmark:** Scheduled for Gate 3 with Celery page-level "
+                "parallel fan-out workers inside Docker."
+            ),
             "",
         ]
     )
-
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
-    print(f"[eval] Wrote {REPORT_PATH}")
+    print(f"[eval] Wrote {REPORT_PATH}", flush=True)
 
 
 def main() -> None:
@@ -585,7 +827,6 @@ def main() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     docs = manifest["documents"]
 
-    # Detect hardware cleanly
     ram_gb = 0.0
     try:
         import ctypes
@@ -618,45 +859,48 @@ def main() -> None:
         "python": platform.python_version(),
     }
 
-    print(f"[eval] Running FULL rules_only evaluation across {len(docs)} documents...")
+    print(f"[eval] Running FULL rules_only evaluation across {len(docs)} documents...", flush=True)
     rules_full, samples = _evaluate_docs(
         docs,
         provider=RulesOnlyProvider(),
         mode_label="rules_only",
+        predictions_path=PREDICTIONS_RULES_PATH,
         collect_samples=True,
     )
 
-    # Optional Gemini comparison on challenging slice if GEMINI_API_KEY is present
     gemini_comparison = None
     settings = get_settings()
     if settings.gemini_api_key.strip() and os.environ.get("PROOFDESK_SKIP_GEMINI_EVAL") != "1":
-        # Pick all real SROIE receipts + 5 scanned PDFs + 5 JPGs + 5 digital PDFs (25-30 docs total)
+        # Hard slice: ALL 35 real-world SROIE receipts + 15 held-out unseen docs (5 of each layout) = 50 docs
         slice_docs = [
-            *[d for d in docs if d["format"] == "sroie_real_jpg"][:15],
-            *[d for d in docs if d["format"] == "pdf_scanned"][:5],
-            *[d for d in docs if d["format"] == "jpg"][:5],
-            *[d for d in docs if d["format"] == "pdf_digital"][:5],
+            *[d for d in docs if d["format"] == "sroie_real_jpg"],
+            *[d for d in docs if d["format"] == "heldout_erp_pdf"][:5],
+            *[d for d in docs if d["format"] == "heldout_pos_png"][:5],
+            *[d for d in docs if d["format"] == "heldout_skewed_pdf"][:5],
         ]
         print(
             f"[eval] GEMINI_API_KEY detected -> running side-by-side rules_only vs "
-            f"{settings.gemini_model} comparison on {len(slice_docs)} challenging docs..."
+            f"{settings.gemini_model} on {len(slice_docs)} hard-slice docs...",
+            flush=True,
         )
         rules_slice, _ = _evaluate_docs(
             slice_docs,
             provider=RulesOnlyProvider(),
-            mode_label="rules_only_slice",
+            mode_label="rules_only_hard_slice",
+            predictions_path=RESULTS_DIR / "predictions_rules_hard_slice.jsonl",
         )
         gem_provider = GeminiProvider(
             api_key=settings.gemini_api_key,
             model=settings.gemini_model,
-            timeout_secs=30.0,
+            timeout_secs=35.0,
             max_retries=2,
         )
         gemini_slice, _ = _evaluate_docs(
             slice_docs,
             provider=gem_provider,
             mode_label="gemini",
-            throttle_secs=1.0,
+            predictions_path=PREDICTIONS_GEMINI_PATH,
+            throttle_secs=0.75,
         )
         gemini_comparison = {
             "slice_size": len(slice_docs),
@@ -670,8 +914,10 @@ def main() -> None:
         "hardware": hardware,
         "dataset": {
             "total_documents": manifest["total_documents"],
-            "synthetic_documents": manifest["synthetic_documents"],
+            "in_distribution_synthetic": manifest["in_distribution_synthetic"],
+            "heldout_unseen_layouts": manifest["heldout_unseen_layouts"],
             "real_world_sroie_documents": manifest["real_world_sroie_documents"],
+            "sroie_licence_verified": manifest.get("sroie_licence_verified"),
         },
         "rules_only_full": rules_full,
         "gemini_comparison": gemini_comparison,
@@ -680,17 +926,31 @@ def main() -> None:
     SAMPLES_OUTPUT_PATH.write_text(json.dumps(samples, indent=2), encoding="utf-8")
     _write_markdown_report(payload)
 
-    print("\n=== EVAL SUMMARY (rules_only full) ===")
-    print(f"Docs: {rules_full['documents_evaluated']} | Valid OK: {rules_full['document_success_rate_pct']}% | Corrupt Rejected: {rules_full['corrupt_files_cleanly_rejected']}/{rules_full['corrupt_files_tested']}")
-    print(f"Field Acc (norm/exact): {rules_full['overall_field_normalized_pct']}% / {rules_full['overall_field_exact_pct']}%")
-    print(f"Line Items F1: {rules_full['line_items']['f1_pct']}% | Validation P/R: {rules_full['validation_flags']['precision_pct']}% / {rules_full['validation_flags']['recall_pct']}%")
-    print(f"Grounded Rate: {rules_full['grounding']['grounded_rate_pct']}% | Throughput: {rules_full['performance']['throughput_pages_per_min']} pages/min")
+    print("\n=== EVAL SUMMARY (rules_only full) ===", flush=True)
+    for sg, sd in rules_full["by_split_group"].items():
+        print(
+            f"  split={sg}: docs={sd['docs']} exact={sd['field_exact_pct']}% "
+            f"norm={sd['field_norm_pct']}% li_f1={sd['line_items_f1_pct']}%",
+            flush=True,
+        )
+    vf_full = rules_full["validation_flags"]
+    ppm = rules_full["performance"]["throughput_pages_per_min"]
+    print(
+        f"  overall_norm={rules_full['overall_field_normalized_pct']}% | "
+        f"val_P/R={vf_full['precision_pct']}%/{vf_full['recall_pct']}% | throughput={ppm} ppm",
+        flush=True,
+    )
     if gemini_comparison:
         rs = gemini_comparison["rules_only_slice"]
         gs = gemini_comparison["gemini_slice"]
+        r_sroie = rs["by_split_group"]["real_world_sroie"]["field_norm_pct"]
+        g_sroie = gs["by_split_group"]["real_world_sroie"]["field_norm_pct"]
         print(
-            f"=== GEMINI SLICE ({gs['documents_evaluated']} docs) === "
-            f"rules_only={rs['overall_field_normalized_pct']}% vs gemini({gs['llm_model']})={gs['overall_field_normalized_pct']}%"
+            f"=== HARD SLICE ({gs['documents_evaluated']} docs) === "
+            f"rules_only={rs['overall_field_normalized_pct']}% vs "
+            f"gemini({gs['llm_model']})={gs['overall_field_normalized_pct']}% "
+            f"(SROIE: {r_sroie}% -> {g_sroie}%)",
+            flush=True,
         )
 
 

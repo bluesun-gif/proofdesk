@@ -2,6 +2,7 @@
   {
     "id": "doc_001",
     "filename": "digital_pdf_001.pdf",
+    "split_group": "in_distribution_synthetic",
     "format": "pdf_digital",
     "mode": "rules_only",
     "ground_truth": {
@@ -219,250 +220,32 @@
     "needs_review": false
   },
   {
-    "id": "doc_051",
-    "filename": "scanned_pdf_001.pdf",
-    "format": "pdf_scanned",
-    "mode": "rules_only",
-    "ground_truth": {
-      "invoice_number": "INV-2026-1051",
-      "invoice_date": "2026-09-05",
-      "supplier_name": "Meridian Cloud Ltd.",
-      "customer_name": "Delta Construction LLC",
-      "subtotal": "625.00",
-      "tax": "125.00",
-      "total": "750.00",
-      "currency": "BDT",
-      "line_items": [
-        {
-          "description": "Enterprise Support SLA",
-          "quantity": "1.00",
-          "unit_price": "350.00",
-          "amount": "350.00"
-        },
-        {
-          "description": "Network Switch 24-Port",
-          "quantity": "1.00",
-          "unit_price": "275.00",
-          "amount": "275.00"
-        }
-      ]
-    },
-    "extraction": {
-      "overall_confidence": 0.9089,
-      "extraction_mode": "rules_only",
-      "llm_model": null,
-      "fields": {
-        "invoice_number": {
-          "value": "INV-2026-1051",
-          "confidence": 0.895,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.17492,
-              0.40928,
-              0.19268
-            ],
-            "snippet": "Invoice Number: INV-2026-1051",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "invoice_date": {
-          "value": "2026-09-05",
-          "confidence": 0.902,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12415,
-              0.20452,
-              0.34925,
-              0.2239
-            ],
-            "snippet": "Invoice Date: 2026-09-05",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "supplier_name": {
-          "value": "Meridian Cloud Ltd.",
-          "confidence": 0.9181,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.11464,
-              0.29877,
-              0.1324
-            ],
-            "snippet": "Meridian Cloud Ltd.",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "customer_name": {
-          "value": "Delta Construction LLC",
-          "confidence": 0.9051,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.26588,
-              0.39905,
-              0.28525
-            ],
-            "snippet": "Bill To: Delta Construction LLC",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "subtotal": {
-          "value": "625.00",
-          "confidence": 0.8973,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.38698,
-              0.31719,
-              0.40635
-            ],
-            "snippet": "Subtotal: BDT 625.00",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "tax": {
-          "value": "125.00",
-          "confidence": 0.9163,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.41765,
-              0.27831,
-              0.43595
-            ],
-            "snippet": "Tax: BDT 125.00",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "total": {
-          "value": "750.00",
-          "confidence": 0.9189,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12483,
-              0.44779,
-              0.33083,
-              0.46717
-            ],
-            "snippet": "Total Due: BDT 750.00",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        "currency": {
-          "value": "BDT",
-          "confidence": 0.9186,
-          "method": "rule",
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12415,
-              0.23466,
-              0.26194,
-              0.25673
-            ],
-            "snippet": "Currency: BDT",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        }
-      },
-      "line_items": [
-        {
-          "line_index": 0,
-          "description": "Enterprise Support SLA",
-          "quantity": "1",
-          "unit_price": "350.00",
-          "amount": "350.00",
-          "currency": "BDT",
-          "confidence": 0.994,
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12415,
-              0.32616,
-              0.4809,
-              0.34661
-            ],
-            "snippet": "Enterprise Support SLA 1 350.00 350.00",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        },
-        {
-          "line_index": 1,
-          "description": "Network Switch 24-Port",
-          "quantity": "1",
-          "unit_price": "275.00",
-          "amount": "275.00",
-          "currency": "BDT",
-          "confidence": 0.9924,
-          "source": {
-            "page": 1,
-            "bbox": [
-              0.12415,
-              0.35684,
-              0.48158,
-              0.37621
-            ],
-            "snippet": "Network Switch 24-Port 1 275.00 275.00",
-            "cell_ref": null
-          },
-          "ungrounded_reason": null
-        }
-      ]
-    },
-    "validation_issues": [],
-    "needs_review": false
-  },
-  {
-    "id": "doc_111",
+    "id": "doc_083",
     "filename": "workbook_01.xlsx",
+    "split_group": "in_distribution_synthetic",
     "format": "xlsx",
     "mode": "rules_only",
     "ground_truth": {
-      "invoice_number": "INV-2026-2111",
-      "invoice_date": "2026-08-27",
-      "supplier_name": "Summit Hardware Group",
-      "customer_name": "Maple Health Services",
-      "subtotal": "2650.00",
-      "tax": "397.50",
-      "total": "3047.50",
-      "currency": "BDT",
+      "invoice_number": "INV-2026-1831",
+      "invoice_date": "2026-01-18",
+      "supplier_name": "Atlas Industrial Corp.",
+      "customer_name": "Starlight Apparel Co.",
+      "subtotal": "2490.00",
+      "tax": "249.00",
+      "total": "2739.00",
+      "currency": "CAD",
       "line_items": [
         {
-          "description": "Packaging Tape Case",
-          "quantity": "4.00",
-          "unit_price": "32.50",
-          "amount": "130.00"
+          "description": "Network Switch 24-Port",
+          "quantity": "6.00",
+          "unit_price": "275.00",
+          "amount": "1650.00"
         },
         {
           "description": "Compliance Audit Review",
-          "quantity": "6.00",
+          "quantity": "2.00",
           "unit_price": "420.00",
-          "amount": "2520.00"
+          "amount": "840.00"
         }
       ]
     },
@@ -472,97 +255,97 @@
       "llm_model": null,
       "fields": {
         "invoice_number": {
-          "value": "INV-2026-2111",
+          "value": "INV-2026-1831",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!A3: INV-2026-2111",
+            "snippet": "Invoices_A!A3: INV-2026-1831",
             "cell_ref": "Invoices_A!A3"
           },
           "ungrounded_reason": null
         },
         "invoice_date": {
-          "value": "2026-08-27",
+          "value": "2026-01-18",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!B3: 2026-08-27",
+            "snippet": "Invoices_A!B3: 2026-01-18",
             "cell_ref": "Invoices_A!B3"
           },
           "ungrounded_reason": null
         },
         "supplier_name": {
-          "value": "Summit Hardware Group",
+          "value": "Atlas Industrial Corp.",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!C3: Summit Hardware Group",
+            "snippet": "Invoices_A!C3: Atlas Industrial Corp.",
             "cell_ref": "Invoices_A!C3"
           },
           "ungrounded_reason": null
         },
         "customer_name": {
-          "value": "Maple Health Services",
+          "value": "Starlight Apparel Co.",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!D3: Maple Health Services",
+            "snippet": "Invoices_A!D3: Starlight Apparel Co.",
             "cell_ref": "Invoices_A!D3"
           },
           "ungrounded_reason": null
         },
         "subtotal": {
-          "value": "2650.00",
+          "value": "2490.00",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!I3: 2650.00",
+            "snippet": "Invoices_A!I3: 2490.00",
             "cell_ref": "Invoices_A!I3"
           },
           "ungrounded_reason": null
         },
         "tax": {
-          "value": "397.50",
+          "value": "249.00",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!J3: 397.50",
+            "snippet": "Invoices_A!J3: 249.00",
             "cell_ref": "Invoices_A!J3"
           },
           "ungrounded_reason": null
         },
         "total": {
-          "value": "3047.50",
+          "value": "2739.00",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!K3: 3047.50",
+            "snippet": "Invoices_A!K3: 2739.00",
             "cell_ref": "Invoices_A!K3"
           },
           "ungrounded_reason": null
         },
         "currency": {
-          "value": "BDT",
+          "value": "CAD",
           "confidence": 0.97,
           "method": "spreadsheet",
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Invoices_A!L3: BDT",
+            "snippet": "Invoices_A!L3: CAD",
             "cell_ref": "Invoices_A!L3"
           },
           "ungrounded_reason": null
@@ -571,16 +354,16 @@
       "line_items": [
         {
           "line_index": 0,
-          "description": "Packaging Tape Case",
-          "quantity": "4.00",
-          "unit_price": "32.50",
-          "amount": "130.00",
-          "currency": "BDT",
+          "description": "Network Switch 24-Port",
+          "quantity": "6.00",
+          "unit_price": "275.00",
+          "amount": "1650.00",
+          "currency": "CAD",
           "confidence": 0.96,
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Packaging Tape Case | 4.00 | 32.50 | 130.00",
+            "snippet": "Network Switch 24-Port | 6.00 | 275.00 | 1650.00",
             "cell_ref": "Invoices_A!E3"
           },
           "ungrounded_reason": null
@@ -588,15 +371,15 @@
         {
           "line_index": 1,
           "description": "Compliance Audit Review",
-          "quantity": "6.00",
+          "quantity": "2.00",
           "unit_price": "420.00",
-          "amount": "2520.00",
-          "currency": "BDT",
+          "amount": "840.00",
+          "currency": "CAD",
           "confidence": 0.96,
           "source": {
             "page": 1,
             "bbox": null,
-            "snippet": "Compliance Audit Review | 6.00 | 420.00 | 2520.00",
+            "snippet": "Compliance Audit Review | 2.00 | 420.00 | 840.00",
             "cell_ref": "Invoices_A!E4"
           },
           "ungrounded_reason": null
@@ -605,5 +388,546 @@
     },
     "validation_issues": [],
     "needs_review": false
+  },
+  {
+    "id": "ho_151",
+    "filename": "heldout_pos_01.png",
+    "split_group": "heldout_unseen_layouts",
+    "format": "heldout_pos_png",
+    "mode": "rules_only",
+    "ground_truth": {
+      "invoice_number": "POS-7000",
+      "invoice_date": "2026-07-07",
+      "supplier_name": "Meridian Cloud Ltd. SDN BHD",
+      "customer_name": "Crescent Traders Ltd.",
+      "subtotal": "332.50",
+      "tax": "16.62",
+      "total": "349.12",
+      "currency": "MYR",
+      "line_items": [
+        {
+          "description": "Packaging Tape Case",
+          "quantity": "5.00",
+          "unit_price": "32.50",
+          "amount": "162.50"
+        },
+        {
+          "description": "Surgical Gloves Box",
+          "quantity": "4.00",
+          "unit_price": "24.00",
+          "amount": "96.00"
+        },
+        {
+          "description": "Thermal Label Rolls",
+          "quantity": "4.00",
+          "unit_price": "18.50",
+          "amount": "74.00"
+        }
+      ]
+    },
+    "extraction": {
+      "overall_confidence": 0.9147,
+      "extraction_mode": "rules_only",
+      "llm_model": null,
+      "fields": {
+        "invoice_number": {
+          "value": null,
+          "confidence": 0.0,
+          "method": "rule",
+          "source": null,
+          "ungrounded_reason": null
+        },
+        "invoice_date": {
+          "value": "2026-07-07",
+          "confidence": 0.8978,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1029,
+              0.28553,
+              0.48052,
+              0.30469
+            ],
+            "snippet": "TXN DATE: 07/07/2026 14:22:09",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "supplier_name": {
+          "value": "Meridian Cloud Ltd. SDN BHD SDN BHD",
+          "confidence": 0.9197,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1009,
+              0.09451,
+              0.57542,
+              0.115
+            ],
+            "snippet": "Meridian Cloud Ltd. SDN BHD SDN BHD",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "customer_name": {
+          "value": "Crescent Traders Ltd.",
+          "confidence": 0.9183,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1019,
+              0.31725,
+              0.48152,
+              0.33642
+            ],
+            "snippet": "SOLD TO: Crescent Traders Ltd.",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "subtotal": {
+          "value": "332.50",
+          "confidence": 0.9183,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1029,
+              0.47588,
+              0.47153,
+              0.49504
+            ],
+            "snippet": "TOTAL EXCL. GST: RM 332.50",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "tax": {
+          "value": "349.12",
+          "confidence": 0.9153,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1019,
+              0.53933,
+              0.46454,
+              0.55915
+            ],
+            "snippet": "TOTAL INCL. GST: RM 349.12",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "total": {
+          "value": "349.12",
+          "confidence": 0.9153,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1019,
+              0.53933,
+              0.46454,
+              0.55915
+            ],
+            "snippet": "TOTAL INCL. GST: RM 349.12",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "currency": {
+          "value": "MYR",
+          "confidence": 0.9183,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1029,
+              0.47588,
+              0.47153,
+              0.49504
+            ],
+            "snippet": "TOTAL EXCL. GST: RM 332.50",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      },
+      "line_items": [
+        {
+          "line_index": 0,
+          "description": "TEL: 07-388 2218FAX: 07-388",
+          "quantity": "82",
+          "unit_price": null,
+          "amount": null,
+          "currency": "MYR",
+          "confidence": 0.9944,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1029,
+              0.19035,
+              0.53846,
+              0.21018
+            ],
+            "snippet": "TEL: 07-388 2218FAX: 07-388 8218",
+            "cell_ref": null
+          },
+          "ungrounded_reason": "Rejected ungrounded line item amount '8'; Rejected ungrounded unit_price '1'"
+        },
+        {
+          "line_index": 1,
+          "description": "Packaging Tape Case",
+          "quantity": "5",
+          "unit_price": "32.50",
+          "amount": "162.50",
+          "currency": "MYR",
+          "confidence": 0.9826,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1009,
+              0.37872,
+              0.53447,
+              0.40251
+            ],
+            "snippet": "Packaging Tape Case 5 32.50 162.50",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 2,
+          "description": "Surgical Gloves Box",
+          "quantity": "4",
+          "unit_price": "24.00",
+          "amount": "96.00",
+          "currency": "MYR",
+          "confidence": 0.9996,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1009,
+              0.4111,
+              0.5015,
+              0.43358
+            ],
+            "snippet": "Surgical Gloves Box 4 24.00 96.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 3,
+          "description": "Thermal Label Rolls",
+          "quantity": "4",
+          "unit_price": "18.50",
+          "amount": "74.00",
+          "currency": "MYR",
+          "confidence": 0.9818,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1029,
+              0.44415,
+              0.4975,
+              0.46332
+            ],
+            "snippet": "Thermal Label Rolls 4 18.50 74.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        {
+          "line_index": 4,
+          "description": "VISA CARD APPROVED",
+          "quantity": "41",
+          "unit_price": null,
+          "amount": null,
+          "currency": "MYR",
+          "confidence": 0.9804,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.1019,
+              0.57105,
+              0.48851,
+              0.59022
+            ],
+            "snippet": "VISA CARD APPROVED 004128",
+            "cell_ref": null
+          },
+          "ungrounded_reason": "Rejected ungrounded line item amount '8'; Rejected ungrounded unit_price '2'"
+        }
+      ]
+    },
+    "validation_issues": [
+      {
+        "rule_code": "MISSING_REQUIRED_FIELD",
+        "severity": "error",
+        "field_name": "invoice_number",
+        "message": "Required field 'invoice_number' is missing",
+        "details": {}
+      },
+      {
+        "rule_code": "TOTAL_MATH_MISMATCH",
+        "severity": "error",
+        "field_name": "total",
+        "message": "Subtotal (332.50) + tax (349.12) = 681.62, but total is 349.12 (delta 332.50)",
+        "details": {
+          "subtotal": "332.50",
+          "tax": "349.12",
+          "expected_total": "681.62",
+          "actual_total": "349.12",
+          "delta": "332.50"
+        }
+      },
+      {
+        "rule_code": "IMPLAUSIBLE_TAX_RATE",
+        "severity": "error",
+        "field_name": "tax",
+        "message": "Computed tax rate (105.0%) exceeds 35% plausibility ceiling",
+        "details": {
+          "tax_rate_pct": "105.0"
+        }
+      }
+    ],
+    "needs_review": true
+  },
+  {
+    "id": "sroie_001",
+    "filename": "X00016469670.jpg",
+    "split_group": "real_world_sroie",
+    "format": "sroie_real_jpg",
+    "mode": "rules_only",
+    "ground_truth": {
+      "invoice_number": null,
+      "invoice_date": "2019-01-15",
+      "invoice_date_raw": "15/01/2019",
+      "supplier_name": "OJC MARKETING SDN BHD",
+      "customer_name": null,
+      "subtotal": null,
+      "tax": null,
+      "total": "193.00",
+      "currency": null,
+      "line_items": []
+    },
+    "extraction": {
+      "overall_confidence": 0.8934,
+      "extraction_mode": "rules_only",
+      "llm_model": null,
+      "fields": {
+        "invoice_number": {
+          "value": "PEGIV-1030765",
+          "confidence": 0.9025,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.08103,
+              0.35742,
+              0.55897,
+              0.38776
+            ],
+            "snippet": "Invoice No : PEGIV-1030765",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "invoice_date": {
+          "value": "2019-01-15",
+          "confidence": 0.9171,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.27179,
+              0.38334,
+              0.70462,
+              0.41533
+            ],
+            "snippet": "Date :15/01/2019 11:05:16 AM",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "supplier_name": {
+          "value": "OJC MARKETING SDN BHD",
+          "confidence": 0.9001,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.22154,
+              0.13127,
+              0.7159,
+              0.16602
+            ],
+            "snippet": "OJC MARKETING SDN BHD",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "customer_name": {
+          "value": null,
+          "confidence": 0.0,
+          "method": "rule",
+          "source": null,
+          "ungrounded_reason": null
+        },
+        "subtotal": {
+          "value": "193.00",
+          "confidence": 0.8798,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.42051,
+              0.60838,
+              0.58256,
+              0.63431
+            ],
+            "snippet": "1 193.00 193.00 SR",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "tax": {
+          "value": "193.00",
+          "confidence": 0.8798,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.42051,
+              0.60838,
+              0.58256,
+              0.63431
+            ],
+            "snippet": "1 193.00 193.00 SR",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "total": {
+          "value": "193.00",
+          "confidence": 0.8798,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.42051,
+              0.60838,
+              0.58256,
+              0.63431
+            ],
+            "snippet": "1 193.00 193.00 SR",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        },
+        "currency": {
+          "value": "KWD",
+          "confidence": 0.8944,
+          "method": "rule",
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.06359,
+              0.63265,
+              0.54872,
+              0.66189
+            ],
+            "snippet": "KINGS SAFETY SHOES KWD B05",
+            "cell_ref": null
+          },
+          "ungrounded_reason": null
+        }
+      },
+      "line_items": [
+        {
+          "line_index": 0,
+          "description": "Tel:07-388 2218 Fax:07-388",
+          "quantity": "82",
+          "unit_price": "1",
+          "amount": null,
+          "currency": "KWD",
+          "confidence": 0.9813,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.18769,
+              0.25152,
+              0.73128,
+              0.28461
+            ],
+            "snippet": "Tel:07-388 2218 Fax:07-388 8218",
+            "cell_ref": null
+          },
+          "ungrounded_reason": "Rejected ungrounded line item amount '8'"
+        },
+        {
+          "line_index": 1,
+          "description": "VISA CARD",
+          "quantity": "19",
+          "unit_price": null,
+          "amount": "0",
+          "currency": "KWD",
+          "confidence": 0.9964,
+          "source": {
+            "page": 1,
+            "bbox": [
+              0.30154,
+              0.70601,
+              0.75179,
+              0.83177
+            ],
+            "snippet": "VISA CARD 193.00",
+            "cell_ref": null
+          },
+          "ungrounded_reason": "Rejected ungrounded unit_price '3.0'"
+        }
+      ]
+    },
+    "validation_issues": [
+      {
+        "rule_code": "LINE_ITEMS_SUM_MISMATCH",
+        "severity": "error",
+        "field_name": "subtotal",
+        "message": "Sum of line items (0.00) does not equal subtotal (193.00) (delta 193.00)",
+        "details": {
+          "line_items_sum": "0.00",
+          "subtotal": "193.00",
+          "delta": "193.00"
+        }
+      },
+      {
+        "rule_code": "TOTAL_MATH_MISMATCH",
+        "severity": "error",
+        "field_name": "total",
+        "message": "Subtotal (193.00) + tax (193.00) = 386.00, but total is 193.00 (delta 193.00)",
+        "details": {
+          "subtotal": "193.00",
+          "tax": "193.00",
+          "expected_total": "386.00",
+          "actual_total": "193.00",
+          "delta": "193.00"
+        }
+      },
+      {
+        "rule_code": "IMPLAUSIBLE_TAX_RATE",
+        "severity": "error",
+        "field_name": "tax",
+        "message": "Computed tax rate (100.0%) exceeds 35% plausibility ceiling",
+        "details": {
+          "tax_rate_pct": "100.0"
+        }
+      }
+    ],
+    "needs_review": true
   }
 ]
