@@ -1,0 +1,29 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN groupadd --system proofdesk && useradd --system --gid proofdesk proofdesk \
+    && mkdir -p /var/lib/proofdesk/storage \
+    && chown -R proofdesk:proofdesk /var/lib/proofdesk
+
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+COPY alembic.ini ./
+COPY alembic ./alembic
+COPY app ./app
+COPY tests ./tests
+COPY entrypoint.sh ./entrypoint.sh
+
+RUN chmod +x /app/entrypoint.sh && chown -R proofdesk:proofdesk /app
+
+USER proofdesk
+
+EXPOSE 8000
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

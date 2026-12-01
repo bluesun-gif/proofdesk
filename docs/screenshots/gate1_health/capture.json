@@ -1,0 +1,754 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "main": 1
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "images": []
+  },
+  "design": {
+    "backgrounds": [
+      {
+        "count": 7,
+        "value": "#efece6"
+      },
+      {
+        "count": 5,
+        "value": "#ffffff"
+      },
+      {
+        "count": 2,
+        "value": "#f7f6f2"
+      },
+      {
+        "count": 2,
+        "value": "#2b50ec"
+      },
+      {
+        "count": 2,
+        "value": "#d1fae5"
+      },
+      {
+        "count": 2,
+        "value": "#ffe4e6"
+      },
+      {
+        "count": 1,
+        "value": "#fef3c7"
+      },
+      {
+        "count": 1,
+        "value": "#92400e"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 20,
+        "value": "12px"
+      },
+      {
+        "count": 11,
+        "value": "14px"
+      },
+      {
+        "count": 1,
+        "value": "20px"
+      },
+      {
+        "count": 1,
+        "value": "24px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 14,
+        "value": "500"
+      },
+      {
+        "count": 9,
+        "value": "400"
+      },
+      {
+        "count": 9,
+        "value": "600"
+      },
+      {
+        "count": 1,
+        "value": "700"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 19,
+        "value": "\"JetBrains Mono\", \"JetBrains Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      },
+      {
+        "count": 14,
+        "value": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 9,
+        "value": "8px"
+      },
+      {
+        "count": 7,
+        "value": "6px"
+      },
+      {
+        "count": 6,
+        "value": "9999px"
+      },
+      {
+        "count": 2,
+        "value": "12px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 3,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 28,
+        "value": "16px"
+      },
+      {
+        "count": 24,
+        "value": "12px"
+      },
+      {
+        "count": 21,
+        "value": "4px"
+      },
+      {
+        "count": 16,
+        "value": "8px"
+      },
+      {
+        "count": 11,
+        "value": "24px"
+      },
+      {
+        "count": 10,
+        "value": "10px"
+      },
+      {
+        "count": 9,
+        "value": "2px"
+      },
+      {
+        "count": 6,
+        "value": "14px"
+      },
+      {
+        "count": 5,
+        "value": "32px"
+      },
+      {
+        "count": 1,
+        "value": "20px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 15,
+        "value": "#111318"
+      },
+      {
+        "count": 11,
+        "value": "#5a6070"
+      },
+      {
+        "count": 2,
+        "value": "#ffffff"
+      },
+      {
+        "count": 2,
+        "value": "#065f46"
+      },
+      {
+        "count": 2,
+        "value": "#9f1239"
+      },
+      {
+        "count": 1,
+        "value": "#92400e"
+      }
+    ]
+  },
+  "forms": [],
+  "headings": [
+    {
+      "level": 1,
+      "text": "ProofDesk"
+    },
+    {
+      "level": 2,
+      "text": "System Health Status"
+    },
+    {
+      "level": 3,
+      "text": "CONFIGURED CELERY PIPELINE QUEUES"
+    }
+  ],
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "gap": 16,
+          "h": 73,
+          "heading": "ProofDesk",
+          "pad": [
+            0,
+            0,
+            24,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 960,
+          "y": 32
+        },
+        {
+          "h": 731,
+          "heading": "System Health Status",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 960,
+          "y": 137
+        },
+        {
+          "background": "#ffffff",
+          "h": 382,
+          "heading": "System Health Status",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 960,
+          "y": 137
+        },
+        {
+          "background": "#ffffff",
+          "h": 144,
+          "heading": "CONFIGURED CELERY PIPELINE QUEUES",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 960,
+          "y": 543
+        }
+      ],
+      "page_h": 900,
+      "page_w": 1440,
+      "type": {
+        "body": 14,
+        "h1": 20,
+        "h2": 24,
+        "h3": 14
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "gap": 16,
+          "h": 73,
+          "heading": "ProofDesk",
+          "pad": [
+            0,
+            0,
+            24,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 720,
+          "y": 32
+        },
+        {
+          "h": 731,
+          "heading": "System Health Status",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 720,
+          "y": 137
+        },
+        {
+          "background": "#ffffff",
+          "h": 382,
+          "heading": "System Health Status",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 720,
+          "y": 137
+        },
+        {
+          "background": "#ffffff",
+          "h": 160,
+          "heading": "CONFIGURED CELERY PIPELINE QUEUES",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 720,
+          "y": 543
+        }
+      ],
+      "page_h": 900,
+      "page_w": 768,
+      "type": {
+        "body": 14,
+        "h1": 20,
+        "h2": 24,
+        "h3": 14
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "gap": 16,
+          "h": 127,
+          "heading": "ProofDesk",
+          "pad": [
+            0,
+            0,
+            24,
+            0
+          ],
+          "per_row": 3,
+          "tag": "header",
+          "w": 358,
+          "y": 32
+        },
+        {
+          "h": 912,
+          "heading": "System Health Status",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "main",
+          "w": 358,
+          "y": 191
+        },
+        {
+          "background": "#ffffff",
+          "h": 654,
+          "heading": "System Health Status",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 191
+        },
+        {
+          "background": "#ffffff",
+          "h": 234,
+          "heading": "CONFIGURED CELERY PIPELINE QUEUES",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 869
+        }
+      ],
+      "page_h": 1135,
+      "page_w": 390,
+      "type": {
+        "body": 14,
+        "h1": 20,
+        "h2": 24,
+        "h3": 14
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://localhost:8000/docs",
+      "text": "OpenAPI /docs"
+    }
+  ],
+  "outline": [
+    {
+      "box": {
+        "h": 73,
+        "w": 960,
+        "x": 240,
+        "y": 32
+      },
+      "color": "#111318",
+      "depth": 3,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 400",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 282,
+        "x": 292,
+        "y": 32
+      },
+      "color": "#111318",
+      "depth": 6,
+      "font": "20px 600",
+      "tag": "h1",
+      "text": "ProofDesk"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 282,
+        "x": 292,
+        "y": 60
+      },
+      "color": "#5a6070",
+      "depth": 6,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Document intelligence that shows its proof"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 38,
+        "w": 130,
+        "x": 867,
+        "y": 37
+      },
+      "color": "#111318",
+      "depth": 5,
+      "font": "14px 500",
+      "href": "http://localhost:8000/docs",
+      "tag": "a",
+      "text": "OpenAPI /docs"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 38,
+        "w": 107,
+        "x": 1005,
+        "y": 37
+      },
+      "color": "#111318",
+      "depth": 5,
+      "font": "14px 500",
+      "tag": "button",
+      "text": "Dark theme"
+    },
+    {
+      "background": "#2b50ec",
+      "box": {
+        "h": 36,
+        "w": 80,
+        "x": 1120,
+        "y": 38
+      },
+      "color": "#ffffff",
+      "depth": 5,
+      "font": "14px 500",
+      "tag": "button",
+      "text": "Refresh"
+    },
+    {
+      "box": {
+        "h": 731,
+        "w": 960,
+        "x": 240,
+        "y": 137
+      },
+      "color": "#111318",
+      "depth": 3,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "main"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 382,
+        "w": 960,
+        "x": 240,
+        "y": 137
+      },
+      "color": "#111318",
+      "depth": 4,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 296,
+        "x": 265,
+        "y": 162
+      },
+      "color": "#5a6070",
+      "depth": 7,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "GATE 1 SCAFFOLD · LIVE READINESS PROBE"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 296,
+        "x": 265,
+        "y": 182
+      },
+      "color": "#111318",
+      "depth": 7,
+      "font": "24px 600",
+      "tag": "h2",
+      "text": "System Health Status"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 270,
+        "x": 282,
+        "y": 251
+      },
+      "color": "#5a6070",
+      "depth": 8,
+      "font": "12px 500",
+      "tag": "p",
+      "text": "ACTIVE EXTRACTION MODE"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 270,
+        "x": 282,
+        "y": 269
+      },
+      "color": "#111318",
+      "depth": 8,
+      "font": "14px 600",
+      "tag": "p",
+      "text": "Rules-Only Mode (No API Key Required)"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 114,
+        "x": 282,
+        "y": 347
+      },
+      "color": "#111318",
+      "depth": 8,
+      "font": "14px 600",
+      "tag": "p",
+      "text": "FastAPI Backend"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 114,
+        "x": 282,
+        "y": 371
+      },
+      "color": "#5a6070",
+      "depth": 8,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "FastAPI ready"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 209,
+        "x": 745,
+        "y": 347
+      },
+      "color": "#111318",
+      "depth": 8,
+      "font": "14px 600",
+      "tag": "p",
+      "text": "Database & pgvector"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 209,
+        "x": 745,
+        "y": 371
+      },
+      "color": "#5a6070",
+      "depth": 8,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "sqlite (no-docker local mode)"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 86,
+        "x": 282,
+        "y": 437
+      },
+      "color": "#111318",
+      "depth": 8,
+      "font": "14px 600",
+      "tag": "p",
+      "text": "Redis Broker"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 86,
+        "x": 282,
+        "y": 461
+      },
+      "color": "#5a6070",
+      "depth": 8,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "TimeoutError"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 173,
+        "x": 745,
+        "y": 437
+      },
+      "color": "#111318",
+      "depth": 8,
+      "font": "14px 600",
+      "tag": "p",
+      "text": "Celery Workers"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 173,
+        "x": 745,
+        "y": 461
+      },
+      "color": "#5a6070",
+      "depth": 8,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "waiting for redis broker"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 144,
+        "w": 960,
+        "x": 240,
+        "y": 543
+      },
+      "color": "#111318",
+      "depth": 4,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 287,
+        "x": 265,
+        "y": 568
+      },
+      "color": "#5a6070",
+      "depth": 6,
+      "font": "14px 600",
+      "tag": "h3",
+      "text": "CONFIGURED CELERY PIPELINE QUEUES"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 910,
+        "x": 265,
+        "y": 646
+      },
+      "color": "#5a6070",
+      "depth": 5,
+      "font": "12px 400",
+      "tag": "p",
+      "text": "Full ProofDesk screens (Dashboard, Upload, Queue, Review Workspace, Search, Reconcile, Evaluation) are intentionally deferred until Gate 1 Blueprint approval."
+    }
+  ],
+  "page": {
+    "h": 900,
+    "w": 1440
+  },
+  "text": "PD ProofDesk Document intelligence that shows its proof OpenAPI /docs Dark theme Refresh GATE 1 SCAFFOLD · LIVE READINESS PROBE System Health Status DEGRADED ACTIVE EXTRACTION MODE Rules-Only Mode (No API Key Required) mode: rules_only FastAPI Backend FastAPI ready OK Database & pgvector sqlite (no-docker local mode) OK Redis Broker TimeoutError UNAVAILABLE Celery Workers waiting for redis broker UNAVAILABLE CONFIGURED CELERY PIPELINE QUEUES v0.1.0 · checked 12:00:55 AM ingest ocr extract validate embed reconcile Full ProofDesk screens (Dashboard, Upload, Queue, Review Workspace, Search, Reconcile, Evaluation) are intentionally deferred until Gate 1 Blueprint approval.",
+  "title": "ProofDesk — System Health",
+  "url": "http://127.0.0.1:3000/",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

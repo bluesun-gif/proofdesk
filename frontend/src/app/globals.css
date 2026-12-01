@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pd-canvas: #f7f6f2;
+  --pd-surface: #ffffff;
+  --pd-well: #efece6;
+  --pd-ink: #111318;
+  --pd-muted: #5a6070;
+  --pd-border: #e2ded5;
+  --pd-cobalt: #2b50ec;
+}
+
+.dark {
+  --pd-canvas: #0b0e14;
+  --pd-surface: #131824;
+  --pd-well: #1b2233;
+  --pd-ink: #f3f5f9;
+  --pd-muted: #94a3b8;
+  --pd-border: #242d42;
+  --pd-cobalt: #5b7cff;
+}
+
+html,
+body {
+  background-color: var(--pd-canvas);
+  color: var(--pd-ink);
+  overflow-x: hidden;
+}
