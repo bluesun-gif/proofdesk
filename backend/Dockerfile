@@ -19,7 +19,7 @@ COPY app ./app
 COPY tests ./tests
 COPY entrypoint.sh ./entrypoint.sh
 
-RUN chmod +x /app/entrypoint.sh && chown -R proofdesk:proofdesk /app
+RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh && chown -R proofdesk:proofdesk /app
 
 USER proofdesk
 
