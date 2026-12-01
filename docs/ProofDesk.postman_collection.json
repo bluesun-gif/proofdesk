@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "ProofDesk API v1",
+    "_postman_id": "7d1a4b20-9c4f-4a1e-8c1a-proofdesk001",
+    "description": "Complete REST collection for ProofDesk (Ingestion 202 + SSE, Grounded Extraction, Versioned Corrections, Hybrid Search, Reconciliation & Exports, Metrics).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "apiKey", "value": "proofdesk-dev-key-change-me" },
+    { "key": "documentId", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "reconciliationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check (/healthz)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/healthz" }
+    },
+    {
+      "name": "Upload Documents (202 Accepted -> Celery Queue)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "files", "type": "file", "src": "" }]
+        },
+        "url": "{{baseUrl}}/api/v1/documents"
+      }
+    },
+    {
+      "name": "List Documents (Filtered Queue)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/documents?limit=25&offset=0" }
+    },
+    {
+      "name": "Get Document Detail & Grounded Proof",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/documents/{{documentId}}" }
+    },
+    {
+      "name": "Get Extraction Versions & Audit Log",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/documents/{{documentId}}/extraction" }
+    },
+    {
+      "name": "Patch Extraction (Selective Manual Correction -> v2)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"total\": \"436.20\",\n  \"reason\": \"Verified against printed receipt total\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/documents/{{documentId}}/extraction"
+      }
+    },
+    {
+      "name": "Approve Document",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/v1/documents/{{documentId}}/approve"
+      }
+    },
+    {
+      "name": "Get Job Status & Events",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/jobs/{{jobId}}" }
+    },
+    {
+      "name": "Stream Job Progress (SSE)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/jobs/{{jobId}}/events" }
+    },
+    {
+      "name": "Hybrid Search (Keyword + Semantic RRF)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/search?q=cloud+compute&mode=hybrid&limit=20"
+      }
+    },
+    {
+      "name": "List Reconciliations",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/reconciliations" }
+    },
+    {
+      "name": "Get Reconciliation Detail",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/reconciliations/{{reconciliationId}}" }
+    },
+    {
+      "name": "Export Reconciliation (XLSX)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/reconciliations/{{reconciliationId}}/export?format=xlsx"
+      }
+    },
+    {
+      "name": "Operational & Evaluation Metrics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/metrics" }
+    }
+  ]
+}

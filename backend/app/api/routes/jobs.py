@@ -121,7 +121,7 @@ async def stream_job_events(
 
         last_processed = initial_snapshot["processed_pages"]
         last_status = initial_snapshot["status"]
-        max_wait_cycles = 1200  # up to 10 minutes at 0.5s intervals
+        max_wait_cycles = 3600  # up to 30 minutes at 0.5s intervals (supports large scanned-OCR fan-outs)
 
         try:
             for _ in range(max_wait_cycles):

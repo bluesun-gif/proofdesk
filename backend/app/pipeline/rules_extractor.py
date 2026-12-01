@@ -315,6 +315,38 @@ def _extract_parties(
     return supplier, customer
 
 
+_TAX_SUMMARY_HEADER_RE = re.compile(
+    r"^\s*(?:gst|vat|tax|sst)\s*summary\b",
+    re.IGNORECASE,
+)
+_TWO_AMOUNT_TOTAL_ROW_RE = re.compile(
+    r"^\s*total\s*[:\-]?\s*\d[\d,]*\.\d{2}\s+\d[\d,]*\.\d{2}\s*$",
+    re.IGNORECASE,
+)
+
+
+def _lines_outside_tax_summary(lines: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Exclude footer GST/VAT/Tax Summary breakdown tables (e.g. 'Total: 411.50 24.69') from grand-total matching."""
+    filtered: list[tuple[int, str]] = []
+    in_tax_summary = False
+    for page_num, line in lines:
+        stripped = line.strip()
+        if _TAX_SUMMARY_HEADER_RE.search(stripped):
+            in_tax_summary = True
+            continue
+        if in_tax_summary:
+            if re.search(
+                r"\b(?:thank\s*you|goods\s*sold|please\s*come|welcome|powered\s*by|invoice\s*(?:no|#))\b",
+                stripped,
+                re.IGNORECASE,
+            ):
+                in_tax_summary = False
+            else:
+                continue
+        filtered.append((page_num, line))
+    return filtered
+
+
 def _extract_money_field(
     lines: list[tuple[int, str]],
     pattern: re.Pattern[str],
@@ -503,8 +535,11 @@ def extract_from_pages_rules(pages: list[ParsedPage]) -> InvoiceExtractionResult
             re.I,
         ),
     )
+    total_candidate_lines = [
+        (p, ln) for p, ln in _lines_outside_tax_summary(lines) if not _TWO_AMOUNT_TOTAL_ROW_RE.match(ln.strip())
+    ]
     tot_val, tot_p, tot_s, tot_tok = _extract_money_field(
-        lines,
+        total_candidate_lines,
         _TOTAL_RE,
         exclude_re=re.compile(
             r"\bsub\s*[-]?\s*total\b|\bline\s*total\b|\btotal\s*(?:tax|gst|vat|qty|quantity|items?|units?)\b|"

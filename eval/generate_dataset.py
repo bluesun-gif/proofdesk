@@ -1,11 +1,11 @@
-"""Deterministic labelled evaluation dataset generator for ProofDesk (205 documents).
+"""Deterministic labelled evaluation dataset generator for ProofDesk (275 documents).
 
 Splits cleanly into THREE distinct evaluation buckets to avoid inflated metrics:
   1. In-distribution multi-format synthetic (140 docs across all 7 formats, multi-invoice PDFs,
      validation traps, and corrupt/encrypted/empty/wrong-extension files).
   2. Held-out unseen synthetic layouts (30 docs: ERP statement, POS thermal receipt with reg-no
      & GST % traps, and heavily tilted/watermarked scan — never tuned into rules).
-  3. Real-world public receipts (35 docs from ICDAR 2019 SROIE test split; primary-source verified
+  3. Real-world public receipts (105 docs from ICDAR 2019 SROIE test split; primary-source verified
      CC-BY-4.0 on https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE).
 
 All ground-truth dates are canonical ISO 8601 (YYYY-MM-DD) parsed once with explicit dataset
@@ -602,26 +602,36 @@ def _write_csv(spec: dict[str, Any], out_path: Path, delimiter: str = ",", bom: 
     out_path.write_bytes((prefix + buf.getvalue()).encode("utf-8"))
 
 
-def _fetch_sroie_subset(count: int = 35) -> list[dict[str, Any]]:
+def _fetch_sroie_subset(count: int = 105) -> list[dict[str, Any]]:
     """Download real-world ICDAR 2019 SROIE test receipts (primary-source verified CC-BY-4.0)."""
     SROIE_DIR.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
-    try:
-        resp = httpx.get(
-            "https://datasets-server.huggingface.co/rows",
-            params={
-                "dataset": "jsdnrs/ICDAR2019-SROIE",
-                "config": "default",
-                "split": "test",
-                "offset": 0,
-                "length": count,
-            },
-            timeout=25.0,
-        )
-        resp.raise_for_status()
-        rows = resp.json().get("rows", [])
-    except Exception as exc:
-        print(f"[eval] Warning: could not fetch SROIE real subset ({exc}); continuing with synthetic set.")
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    while len(rows) < count:
+        batch_len = min(100, count - len(rows))
+        try:
+            resp = httpx.get(
+                "https://datasets-server.huggingface.co/rows",
+                params={
+                    "dataset": "jsdnrs/ICDAR2019-SROIE",
+                    "config": "default",
+                    "split": "test",
+                    "offset": offset,
+                    "length": batch_len,
+                },
+                timeout=30.0,
+            )
+            resp.raise_for_status()
+            batch = resp.json().get("rows", [])
+            if not batch:
+                break
+            rows.extend(batch)
+            offset += len(batch)
+        except Exception as exc:
+            print(f"[eval] Warning: could not fetch SROIE real subset at offset={offset} ({exc}); continuing.")
+            break
+    if not rows:
         return []
 
     for idx, item in enumerate(rows):
@@ -674,7 +684,7 @@ def _fetch_sroie_subset(count: int = 35) -> list[dict[str, Any]]:
     return records
 
 
-def generate_all(seed: int = 20261201, include_sroie: bool = True, sroie_count: int = 35) -> dict[str, Any]:
+def generate_all(seed: int = 20261201, include_sroie: bool = True, sroie_count: int = 105) -> dict[str, Any]:
     rng = random.Random(seed)
     FILES_DIR.mkdir(parents=True, exist_ok=True)
     docs: list[dict[str, Any]] = []

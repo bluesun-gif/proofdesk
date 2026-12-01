@@ -65,28 +65,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-5 min-w-0">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt rounded-lg">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 xl:gap-3 px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt rounded-lg">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-white font-mono text-xs font-bold tracking-tight shadow-sm">
                 PD
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-sm font-semibold tracking-tight">ProofDesk</span>
-                <span className="hidden sm:inline text-[11px] text-muted">
+                <span className="text-sm font-semibold tracking-tight whitespace-nowrap">ProofDesk</span>
+                <span className="hidden 2xl:inline text-[11px] text-muted whitespace-nowrap">
                   Evidence-grounded document intelligence
                 </span>
               </span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    className={`rounded-lg px-2 xl:px-3 py-1.5 text-[13px] xl:text-sm font-medium whitespace-nowrap transition ${
                       active
                         ? "bg-cobalt/12 text-cobalt"
                         : "text-muted hover:bg-well hover:text-ink"
@@ -99,28 +99,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
             <span
               title={health?.extraction_mode_label || "Checking backend status..."}
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium whitespace-nowrap max-w-[155px] xl:max-w-[230px] ${
                 isRulesOnly
                   ? "border-amber-500/30 bg-amber-500/12 text-amber-800 dark:text-amber-300"
                   : "border-cobalt/30 bg-cobalt/12 text-cobalt"
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                   healthOk ? "bg-emerald-500" : "bg-amber-500"
                 }`}
               />
-              {isRulesOnly ? "Rules-Only Mode" : `Hybrid · ${health?.llm_model || health?.extraction_mode}`}
+              <span className="truncate">
+                {isRulesOnly ? "Rules-Only Mode" : `Hybrid · ${health?.llm_model || health?.extraction_mode}`}
+              </span>
             </span>
 
             <a
               href={apiDocsUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
+              className="hidden sm:inline-flex items-center whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
             >
               API /docs
             </a>
@@ -129,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
+              className="whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
             >
               {dark ? "Light" : "Dark"}
             </button>
@@ -139,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="lg:hidden rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
+              className="lg:hidden whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-well transition"
             >
               {mobileOpen ? "Close" : "Menu"}
             </button>

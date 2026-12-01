@@ -525,13 +525,13 @@ def apply_manual_correction(
             )
             if old_str != new_str:
                 changes[name] = {"old": old_str, "new": new_str}
-            return ExtractedField(
-                value=new_val,
-                confidence=1.0 if new_val is not None else 0.0,
-                source=src,
-                method="manual",
-                ungrounded_reason=None,
-            )
+                return ExtractedField(
+                    value=new_val,
+                    confidence=1.0 if new_val is not None else 0.0,
+                    source=src,
+                    method="manual",
+                    ungrounded_reason=None,
+                )
 
         return ExtractedField(
             value=current_val,
@@ -542,32 +542,79 @@ def apply_manual_correction(
             currency_ambiguous=bool(m.get("currency_ambiguous", False)),
         )
 
-    # Build line items (patched or preserved)
+    # Build line items (only edited or newly added rows switch to method="manual")
     existing_items = (
         db.execute(select(LineItem).where(LineItem.extraction_id == current_ext.id).order_by(LineItem.line_index.asc()))
         .scalars()
         .all()
     )
 
+    def _dec_norm(v: Decimal | None) -> str | None:
+        if v is None:
+            return None
+        return format(Decimal(str(v)).quantize(Decimal("0.01")), "f")
+
     new_line_items: list[ExtractedLineItem] = []
     if "line_items" in patch and isinstance(patch["line_items"], list):
-        changes["line_items"] = {
-            "old_count": len(existing_items),
-            "new_count": len(patch["line_items"]),
-        }
+        any_line_changed = len(patch["line_items"]) != len(existing_items)
         for idx, row in enumerate(patch["line_items"]):
-            new_line_items.append(
-                ExtractedLineItem(
-                    line_index=idx,
-                    description=row.get("description"),
-                    quantity=parse_decimal(row.get("quantity")),
-                    unit_price=parse_decimal(row.get("unit_price")),
-                    amount=parse_decimal(row.get("amount")),
-                    currency=row.get("currency") or patch.get("currency") or current_ext.currency,
-                    confidence=1.0,
-                    method="manual",
-                )
+            p_desc = str(row.get("description")).strip() if row.get("description") is not None else None
+            if p_desc == "":
+                p_desc = None
+            p_qty = parse_decimal(row.get("quantity"))
+            p_up = parse_decimal(row.get("unit_price"))
+            p_amt = parse_decimal(row.get("amount"))
+            p_curr = row.get("currency") or patch.get("currency") or current_ext.currency
+
+            ex = existing_items[idx] if idx < len(existing_items) else None
+            same_as_existing = (
+                ex is not None
+                and (ex.description or None) == p_desc
+                and _dec_norm(ex.quantity) == _dec_norm(p_qty)
+                and _dec_norm(ex.unit_price) == _dec_norm(p_up)
+                and _dec_norm(ex.amount) == _dec_norm(p_amt)
+                and (ex.currency or None) == (p_curr or None)
             )
+            if same_as_existing and ex is not None:
+                sm = ex.source_meta or {}
+                src = FieldSource(
+                    page=sm.get("page"),
+                    bbox=sm.get("bbox"),
+                    snippet=sm.get("snippet"),
+                    cell_ref=sm.get("cell_ref"),
+                )
+                new_line_items.append(
+                    ExtractedLineItem(
+                        line_index=idx,
+                        description=ex.description,
+                        quantity=Decimal(str(ex.quantity)) if ex.quantity is not None else None,
+                        unit_price=Decimal(str(ex.unit_price)) if ex.unit_price is not None else None,
+                        amount=Decimal(str(ex.amount)) if ex.amount is not None else None,
+                        currency=ex.currency,
+                        confidence=float(ex.confidence or 0.9),
+                        source=src,
+                        method=sm.get("method", "rule"),
+                    )
+                )
+            else:
+                any_line_changed = True
+                new_line_items.append(
+                    ExtractedLineItem(
+                        line_index=idx,
+                        description=p_desc,
+                        quantity=p_qty,
+                        unit_price=p_up,
+                        amount=p_amt,
+                        currency=p_curr,
+                        confidence=1.0,
+                        method="manual",
+                    )
+                )
+        if any_line_changed:
+            changes["line_items"] = {
+                "old_count": len(existing_items),
+                "new_count": len(patch["line_items"]),
+            }
     else:
         for li in existing_items:
             sm = li.source_meta or {}
@@ -591,26 +638,39 @@ def apply_manual_correction(
                 )
             )
 
-    new_result = InvoiceExtractionResult(
-        invoice_number=_build_field("invoice_number", current_ext.invoice_number),
-        invoice_date=_build_field("invoice_date", current_ext.invoice_date),
-        supplier_name=_build_field("supplier_name", current_ext.supplier_name),
-        customer_name=_build_field("customer_name", current_ext.customer_name),
-        subtotal=_build_field(
+    built_fields = {
+        "invoice_number": _build_field("invoice_number", current_ext.invoice_number),
+        "invoice_date": _build_field("invoice_date", current_ext.invoice_date),
+        "supplier_name": _build_field("supplier_name", current_ext.supplier_name),
+        "customer_name": _build_field("customer_name", current_ext.customer_name),
+        "subtotal": _build_field(
             "subtotal",
             Decimal(str(current_ext.subtotal)) if current_ext.subtotal is not None else None,
         ),
-        tax=_build_field(
+        "tax": _build_field(
             "tax",
             Decimal(str(current_ext.tax)) if current_ext.tax is not None else None,
         ),
-        total=_build_field(
+        "total": _build_field(
             "total",
             Decimal(str(current_ext.total)) if current_ext.total is not None else None,
         ),
-        currency=_build_field("currency", current_ext.currency),
+        "currency": _build_field("currency", current_ext.currency),
+    }
+    confs = [f.confidence for f in built_fields.values() if f.value is not None]
+    mean_conf = round(sum(confs) / len(confs), 4) if confs else 0.0
+
+    new_result = InvoiceExtractionResult(
+        invoice_number=built_fields["invoice_number"],
+        invoice_date=built_fields["invoice_date"],
+        supplier_name=built_fields["supplier_name"],
+        customer_name=built_fields["customer_name"],
+        subtotal=built_fields["subtotal"],
+        tax=built_fields["tax"],
+        total=built_fields["total"],
+        currency=built_fields["currency"],
         line_items=new_line_items,
-        overall_confidence=1.0,
+        overall_confidence=mean_conf,
         extraction_mode=doc.extraction_mode,
     )
 

@@ -111,7 +111,7 @@ def test_full_vertical_slice_upload_extract_validate_correct_audit(api_client) -
         headers=headers,
         files=[("files", ("meridian_101.pdf", clean_pdf, "application/pdf"))],
     )
-    assert up.status_code == 201
+    assert up.status_code == 202
     res0 = up.json()["results"][0]
     assert res0["status"] == "extracted"
     assert res0["idempotent_reuse"] is False
@@ -124,7 +124,7 @@ def test_full_vertical_slice_upload_extract_validate_correct_audit(api_client) -
         headers=headers,
         files=[("files", ("meridian_101_copy.pdf", clean_pdf, "application/pdf"))],
     )
-    assert up_again.status_code == 201
+    assert up_again.status_code == 202
     assert up_again.json()["results"][0]["idempotent_reuse"] is True
     assert up_again.json()["results"][0]["document_ids"] == [doc_id]
 
@@ -169,7 +169,7 @@ def test_full_vertical_slice_upload_extract_validate_correct_audit(api_client) -
         headers=headers,
         files=[("files", ("bad_math.pdf", bad_math_pdf, "application/pdf"))],
     )
-    assert up_bad.status_code == 201
+    assert up_bad.status_code == 202
     bad_doc_id = up_bad.json()["results"][0]["document_ids"][0]
     assert up_bad.json()["results"][0]["status"] == "needs_review"
 
@@ -200,7 +200,7 @@ def test_full_vertical_slice_upload_extract_validate_correct_audit(api_client) -
         headers=headers,
         files=[("files", ("corrupt.pdf", b"%PDF-1.7\nbroken", "application/pdf"))],
     )
-    assert up_corrupt.status_code == 201
+    assert up_corrupt.status_code == 202
     c_res = up_corrupt.json()["results"][0]
     assert c_res["status"] == "failed"
     assert c_res["failure_reason"]
@@ -256,7 +256,7 @@ def test_write_auth_api_key_and_bearer_jwt(api_client) -> None:
         headers={"Authorization": f"Bearer {valid_token}"},
         files=[("files", ("auth.pdf", pdf, "application/pdf"))],
     )
-    assert r_ok.status_code == 201
+    assert r_ok.status_code == 202
     doc_id = r_ok.json()["results"][0]["document_ids"][0]
 
     # Approve using JWT records JWT sub as actor
@@ -322,7 +322,7 @@ def test_batch_upload_filters_pagination_patch_line_items_and_errors(api_client)
             ("files", ("thames.csv", csv_bytes, "text/csv")),
         ],
     )
-    assert batch.status_code == 201
+    assert batch.status_code == 202
     assert batch.json()["count"] == 3
     doc_ids = [r["document_ids"][0] for r in batch.json()["results"]]
     assert all(r["status"] == "extracted" for r in batch.json()["results"])
@@ -434,7 +434,7 @@ def test_oversized_upload_rejected_cleanly(tmp_path: Path) -> None:
             headers={"X-API-Key": "test-key"},
             files=[("files", ("huge.pdf", big_payload, "application/pdf"))],
         )
-        assert resp.status_code == 201
+        assert resp.status_code == 202
         r0 = resp.json()["results"][0]
         assert r0["status"] == "failed"
         assert "maximum upload limit" in (r0["failure_reason"] or "").lower()

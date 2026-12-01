@@ -45,6 +45,7 @@ class Settings(BaseSettings):
         default="redis://localhost:6379/1",
         alias="CELERY_RESULT_BACKEND",
     )
+    force_async_dispatch: bool = Field(default=False, alias="PROOFDESK_FORCE_ASYNC_DISPATCH")
 
     # Optional pluggable LLM providers (zero keys => rules_only mode)
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")

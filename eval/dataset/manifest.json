@@ -1,9 +1,9 @@
 {
   "seed": 20261201,
-  "total_documents": 205,
+  "total_documents": 275,
   "in_distribution_synthetic": 140,
   "heldout_unseen_layouts": 30,
-  "real_world_sroie_documents": 35,
+  "real_world_sroie_documents": 105,
   "sroie_licence_verified": "CC-BY-4.0 (https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
   "documents": [
     {
@@ -9005,6 +9005,2106 @@
           "subtotal": null,
           "tax": null,
           "total": "66.15",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_036",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005447841.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-09",
+          "invoice_date_raw": "09/03/2018",
+          "supplier_name": "PASARAYA BORONG PINTAR SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "10.40",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_037",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005447842.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-14",
+          "invoice_date_raw": "14/03/2018",
+          "supplier_name": "PASARAYA BORONG PINTAR SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "0.90",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_038",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005447844.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-23",
+          "invoice_date_raw": "23/2/2018",
+          "supplier_name": "RESTAURANT JIAWEI JIAWEI HOUSE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "110.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_039",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005447851.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-30",
+          "invoice_date_raw": "30/01/2018",
+          "supplier_name": "PASARAYA BORONG PINTAR SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "1.70",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_040",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005447859.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-14",
+          "invoice_date_raw": "14/02/2018",
+          "supplier_name": "PASARAYA BORONG PINTAR SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "1.45",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_041",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568855.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-23",
+          "invoice_date_raw": "23/12/17",
+          "supplier_name": "POPULAR BOOK CO. (M) SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "140.65",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_042",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568866.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-08-20",
+          "invoice_date_raw": "20/08/17",
+          "supplier_name": "POPULAR BOOK CO. (M) SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "5.05",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_043",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568885.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-07-10",
+          "invoice_date_raw": "10/07/2017",
+          "supplier_name": "EVERGREEN LIGHT SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "56.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_044",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568887.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-04-26",
+          "invoice_date_raw": "26/04/2017",
+          "supplier_name": "HON HWA HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.20",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_045",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568889.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-02-11",
+          "invoice_date_raw": "11/02/2017",
+          "supplier_name": "HON HWA HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "19.60",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_046",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568890.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-01-05",
+          "invoice_date_raw": "05/01/2017",
+          "supplier_name": "HON HWA HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "5.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_047",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568892.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-09-18",
+          "invoice_date_raw": "18/09/2017",
+          "supplier_name": "EVERGREEN LIGHT SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "26.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_048",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568894.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-01-17",
+          "invoice_date_raw": "17/01/2017",
+          "supplier_name": "VIVOPAC MARKETING SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "46.65",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_049",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005568895.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-09-13",
+          "invoice_date_raw": "13/09/2017",
+          "supplier_name": "VIVOPAC MARKETING SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "52.45",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_050",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005577191.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-07",
+          "invoice_date_raw": "07/12/2017",
+          "supplier_name": "FY EAGLE ENTERPRISE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "10.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_051",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005582745.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2016-12-04",
+          "invoice_date_raw": "04/12/2016",
+          "supplier_name": "MODERN DEPOT SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "150.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_052",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005587261.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-03-23",
+          "invoice_date_raw": "23/03/17",
+          "supplier_name": "CHOP YEW LIAN",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "30.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_053",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005605287.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-14",
+          "invoice_date_raw": "14/03/2018",
+          "supplier_name": "AEON CO. (M) BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "12.25",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_054",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005605295.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-22",
+          "invoice_date_raw": "22/03/18",
+          "supplier_name": "ECONSAVE CASH & CARRY (FC) S/B",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "5.15",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_055",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005605332.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-14",
+          "invoice_date_raw": "14/03/18",
+          "supplier_name": "POPULAR BOOK CO. (M) SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.95",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_056",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005621482.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-20",
+          "invoice_date_raw": "20/03/2018",
+          "supplier_name": "PREMIO STATIONERY SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "13.40",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_057",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663274.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-08",
+          "invoice_date_raw": "08/02/2018",
+          "supplier_name": "LIM SENG THO HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "10.50",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_058",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663300.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-02",
+          "invoice_date_raw": "02/02/2018",
+          "supplier_name": "LIM SENG THO HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_059",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663307.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-09",
+          "invoice_date_raw": "09/02/2018",
+          "supplier_name": "LA STATIONERY SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "56.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_060",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663309.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-01",
+          "invoice_date_raw": "01/02/2018",
+          "supplier_name": "KOH SENG HARDWARE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "5.30",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_061",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663310.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-09",
+          "invoice_date_raw": "09/02/2018",
+          "supplier_name": "LIM SENG THO HARDWARE TRADING",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "8.40",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_062",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005663323.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-04",
+          "invoice_date_raw": "04/12/2017",
+          "supplier_name": "KOH SENG HARDWARE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "848.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_063",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005675099.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-20",
+          "invoice_date_raw": "20/01/2018",
+          "supplier_name": "SUPER TERMINAL SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "132.50",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_064",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005675103.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-04",
+          "invoice_date_raw": "04/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "100.17",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_065",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005675104.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-25",
+          "invoice_date_raw": "25/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "190.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_066",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005675914.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-11-10",
+          "invoice_date_raw": "10/11/2017",
+          "supplier_name": "BEYOND BROTHERS HARDWARE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "67.85",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_067",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005676534.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-03",
+          "invoice_date_raw": "03/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "72.08",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_068",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005676535.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-30",
+          "invoice_date_raw": "30/12/2017",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "89.04",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_069",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005676537.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-03",
+          "invoice_date_raw": "03/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "94.34",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_070",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005676542.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-29",
+          "invoice_date_raw": "29/12/2017",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "10.60",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_071",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005676548.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-15",
+          "invoice_date_raw": "15/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "11.13",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_072",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005677327.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-01",
+          "invoice_date_raw": "01/02/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "36.04",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_073",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005677333.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-31",
+          "invoice_date_raw": "31/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "101.76",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_074",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005677336.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-27",
+          "invoice_date_raw": "27/01/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "22.26",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_075",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005677337.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-02",
+          "invoice_date_raw": "02/02/2018",
+          "supplier_name": "SYARIKAT PERNIAGAAN GIN KEE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "94.13",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_076",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X510056849111.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-26",
+          "invoice_date_raw": "26-02-2018",
+          "supplier_name": "WESTERN EASTERN STATIONERY SDN. BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "RM7.42",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_077",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005684949.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-26",
+          "invoice_date_raw": "26-02-2018",
+          "supplier_name": "WESTERN EASTERN STATIONERY SDN. BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.42",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_078",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005705727.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-12-28",
+          "invoice_date_raw": "28/12/2017",
+          "supplier_name": "KEDAI BUKU NEW ACHEIVERS",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "38.15",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_079",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005705729.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-10-13",
+          "invoice_date_raw": "13/10/2017",
+          "supplier_name": "ASO ELECTRICAL TRADING SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "94.60",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_080",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005705759.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-08-01",
+          "invoice_date_raw": "1/08/2017",
+          "supplier_name": "MYDIN MART SRI MUDA",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "109.90",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_081",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005705784.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2017-09-15",
+          "invoice_date_raw": "15/09/2017",
+          "supplier_name": "KEDAI BUKU NEW ACHEIVERS",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "48.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_082",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005710963.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-21",
+          "invoice_date_raw": "21/03/2018",
+          "supplier_name": "TS TOOLS HARDWARE & MACHINERY SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.40",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_083",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005711402.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-17",
+          "invoice_date_raw": "17-03-2018",
+          "supplier_name": "RESTORAN WAN SHENG",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "9.60",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_084",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005711443.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-23",
+          "invoice_date_raw": "23-03-2018",
+          "supplier_name": "RESTORAN WAN SHENG",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "6.70",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_085",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005711444.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-21",
+          "invoice_date_raw": "21-03-2018",
+          "supplier_name": "RESTORAN WAN SHENG",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "4.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_086",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005711446.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-10",
+          "invoice_date_raw": "10-03-2018",
+          "supplier_name": "RESTORAN WAN SHENG",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "7.20",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_087",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005711449.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-07",
+          "invoice_date_raw": "07-03-2018",
+          "supplier_name": "RESTORAN WAN SHENG",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "4.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_088",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005715006.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-20",
+          "invoice_date_raw": "20/03/2018",
+          "supplier_name": "GM RACK ENTERPRISE",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "160.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_089",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005715007.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-25",
+          "invoice_date_raw": "25-03-18",
+          "supplier_name": "KAISON FURNISHING SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "18.70",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_090",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005715455.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-26",
+          "invoice_date_raw": "26-03-18",
+          "supplier_name": "99 SPEED MART S/B",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "RM 10.60",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_091",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719823.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-29",
+          "invoice_date_raw": "29/01/2018",
+          "supplier_name": "AA PHARMACY",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "46.20",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_092",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719855.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-19",
+          "invoice_date_raw": "19/02/2018",
+          "supplier_name": "CPI ROCKU SDN. BHD.",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "181.55",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_093",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719857.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-02-19",
+          "invoice_date_raw": "19-02-2018",
+          "supplier_name": "ALI BABA INTERNATIONAL SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "23.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_094",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719863.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-12",
+          "invoice_date_raw": "12-01-2018",
+          "supplier_name": "SEN LEE HEONG RESTAURANT",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "77.40",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_095",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719888.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-04",
+          "invoice_date_raw": "04/01/2018",
+          "supplier_name": "POTTERS GARDEN SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "39.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_096",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719889.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-01-04",
+          "invoice_date_raw": "04/01/2018",
+          "supplier_name": "HENG KEE DELIGHTS BAK KUT TEH.",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "42.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_097",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719895.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-08-01",
+          "invoice_date_raw": "1/8/2018",
+          "supplier_name": "GREEN LANE PHARMACY SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "34.80",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_098",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719898.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-19",
+          "invoice_date_raw": "19-03-18",
+          "supplier_name": "MR. D. I. Y. (KUCHAI) SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "11.90",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_099",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719903.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-11",
+          "invoice_date_raw": "11/03/2018",
+          "supplier_name": "GERBANG ALAF RESTAURANTS SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "8.50",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_100",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005719905.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-25",
+          "invoice_date_raw": "25/03/2018",
+          "supplier_name": "SAINT HEART PASTRY",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "8.20",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_101",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005724552.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-21",
+          "invoice_date_raw": "21/03/2018",
+          "supplier_name": "KEDAI PAPAN YEW CHUAN",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "68.90",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_102",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005724609.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-14",
+          "invoice_date_raw": "14/03/18",
+          "supplier_name": "BAKALIMA SDN BHD",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "100.00",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_103",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005724611.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-21",
+          "invoice_date_raw": "21/03/2018",
+          "supplier_name": "KEDAI PAPAN YEW CHUAN",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "144.16",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_104",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005724622.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-07",
+          "invoice_date_raw": "07/03/2018",
+          "supplier_name": "KEDAI PAPAN YEW CHUAN",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "91.16",
+          "currency": null,
+          "line_items": []
+        }
+      ]
+    },
+    {
+      "id": "sroie_105",
+      "split_group": "real_world_sroie",
+      "relative_path": "sroie_real/X51005724623.jpg",
+      "format": "sroie_real_jpg",
+      "source_dataset": "ICDAR2019-SROIE (CC-BY-4.0, https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)",
+      "expect_failure": false,
+      "expected_invoice_count": 1,
+      "expected_flags": [],
+      "expected_needs_review": false,
+      "evaluated_fields": [
+        "supplier_name",
+        "invoice_date",
+        "total"
+      ],
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2018-03-08",
+          "invoice_date_raw": "08/03/2018",
+          "supplier_name": "KEDA PAPAN YEW CHJAN",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "312.70",
           "currency": null,
           "line_items": []
         }

@@ -1,5 +1,7 @@
 {
   "generated_at": "2026-12-01T21:06:56Z",
+  "document_type": "digital_text_layer_no_ocr",
+  "label": "1,000 Digital Pages (Multi-Invoice PDF, Text Layer — No OCR)",
   "target_url": "http://localhost:8000",
   "pdf": {
     "path": "eval/dataset/files/stress_1000_pages.pdf",

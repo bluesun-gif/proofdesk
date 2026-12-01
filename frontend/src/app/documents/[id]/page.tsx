@@ -213,20 +213,66 @@ export default function ReviewWorkspacePage() {
 
   async function handleSaveCorrection() {
     if (!doc) return;
+    const origVals = doc.extraction?.values;
+    const origLines = doc.extraction?.line_items || [];
+    const payload: Record<string, unknown> = {};
+
+    const scalarKeys = [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "subtotal",
+      "tax",
+      "total",
+      "currency",
+    ] as const;
+
+    let changedCount = 0;
+    for (const k of scalarKeys) {
+      const origStr = (origVals?.[k] ?? "").trim();
+      const nextStr = (draftValues[k] ?? "").trim();
+      if (origStr !== nextStr) {
+        payload[k] = nextStr === "" ? null : nextStr;
+        changedCount += 1;
+      }
+    }
+
+    const linesChanged =
+      draftLines.length !== origLines.length ||
+      draftLines.some((li, idx) => {
+        const ex = origLines[idx];
+        if (!ex) return true;
+        return (
+          (li.description || "").trim() !== (ex.description || "").trim() ||
+          (li.quantity || "").trim() !== (ex.quantity || "").trim() ||
+          (li.unit_price || "").trim() !== (ex.unit_price || "").trim() ||
+          (li.amount || "").trim() !== (ex.amount || "").trim() ||
+          (li.currency || "").trim() !== (ex.currency || "").trim()
+        );
+      });
+
+    if (linesChanged) {
+      payload.line_items = draftLines.map((li) => ({
+        description: li.description || null,
+        quantity: li.quantity || null,
+        unit_price: li.unit_price || null,
+        amount: li.amount || null,
+        currency: li.currency || draftValues.currency || null,
+      }));
+      changedCount += 1;
+    }
+
+    if (changedCount === 0) {
+      setToast("No fields were modified — nothing to save.");
+      return;
+    }
+
+    payload.reason = reason.trim() || "Manual review correction";
+
     setSaving(true);
     setToast(null);
     try {
-      const payload: Record<string, unknown> = {
-        ...draftValues,
-        line_items: draftLines.map((li) => ({
-          description: li.description || null,
-          quantity: li.quantity || null,
-          unit_price: li.unit_price || null,
-          amount: li.amount || null,
-          currency: li.currency || draftValues.currency || null,
-        })),
-        reason: reason.trim() || "Manual review correction",
-      };
       const res = await apiFetch<{ extraction: { version: number }; status: string }>(
         `/api/v1/documents/${encodeURIComponent(doc.id)}/extraction`,
         {
@@ -421,7 +467,11 @@ export default function ReviewWorkspacePage() {
         <section className="lg:col-span-6 xl:col-span-6 rounded-xl border border-border bg-surface shadow-sm overflow-hidden flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-well/40 px-3.5 py-2.5 text-xs">
             <span className="font-mono font-semibold text-ink">
-              {hasPageViewer ? `Source Page ${activePage} of ${doc.pages.length}` : "Spreadsheet Cell Provenance"}
+              {hasPageViewer
+                ? doc.pages.length > 1
+                  ? `Source Page ${activePage} (${currentPageIdx + 1} of ${doc.pages.length})`
+                  : `Source Page ${activePage}`
+                : "Spreadsheet Cell Provenance"}
             </span>
             {hasPageViewer && (
               <div className="flex flex-wrap items-center gap-1.5">

@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -23,10 +24,10 @@ from app.db.models import (
     ValidationIssue,
 )
 from app.db.session import get_db
-from app.pipeline.parsers.pdf_parser import inspect_pdf_preflight, render_single_pdf_page_png
-from app.pipeline.service import apply_manual_correction, get_storage, ingest_and_process_file
-from app.security import detect_mime_from_bytes, require_write_auth
-from app.tasks.pipeline import AUTO_FANOUT_PAGE_THRESHOLD, DEFAULT_CHUNK_SIZE, enqueue_pdf_fanout_job
+from app.pipeline.parsers.pdf_parser import render_single_pdf_page_png
+from app.pipeline.service import apply_manual_correction, get_storage
+from app.security import require_write_auth
+from app.tasks.pipeline import DEFAULT_CHUNK_SIZE, dispatch_pending_document_tasks, enqueue_document_job
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
@@ -126,12 +127,13 @@ def _format_extraction(db: Session, ext: Extraction) -> dict[str, Any]:
     }
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="Upload and process one or more documents")
+@router.post("", status_code=status.HTTP_202_ACCEPTED, summary="Upload and queue one or more documents for processing")
 async def upload_documents(
     files: list[UploadFile] = File(...),
     force_rules_only: bool = Query(default=False, description="Force offline rules-only mode"),
     allow_duplicate: bool = Query(default=False, description="Allow duplicate SHA-256 ingestion"),
     async_mode: bool = Query(default=False, description="Force Celery page-level fan-out for PDFs"),
+    wait: bool = Query(default=False, description="Optional: wait for inline completion (for small CLI scripts)"),
     chunk_size: int = Query(default=DEFAULT_CHUNK_SIZE, ge=5, le=100),
     _actor: str = Depends(require_write_auth),
     db: Session = Depends(get_db),
@@ -142,23 +144,22 @@ async def upload_documents(
 
     storage = get_storage(settings)
     is_postgres = (db.bind.dialect.name if db.bind is not None else "sqlite") == "postgresql"
-    results: list[dict[str, Any]] = []
+    # In production (PostgreSQL + Celery worker), EVERY upload queues to Celery and returns 202 immediately
+    # unless the caller explicitly sets wait=true. When async_mode=true, always dispatch asynchronously.
+    dispatch_async = (is_postgres and not wait) or (async_mode and is_postgres)
+    if getattr(settings, "force_async_dispatch", False) and not wait:
+        dispatch_async = True
+
+    staged: list[tuple[str, bytes]] = []
     for upload in files:
         content = await upload.read()
-        fname = upload.filename or "document"
-        mime = detect_mime_from_bytes(content[:4096], filename=fname)
+        staged.append((upload.filename or "document", content))
 
-        use_fanout = False
-        if mime == "application/pdf":
-            if async_mode:
-                use_fanout = True
-            elif is_postgres:
-                p_count, p_err = inspect_pdf_preflight(content)
-                if not p_err and p_count >= AUTO_FANOUT_PAGE_THRESHOLD:
-                    use_fanout = True
-
-        if use_fanout:
-            res = enqueue_pdf_fanout_job(
+    def _enqueue_all() -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        pending_tasks: list[tuple[str, str, str, bool, str]] = []
+        for fname, content in staged:
+            res = enqueue_document_job(
                 db,
                 file_bytes=content,
                 filename=fname,
@@ -166,23 +167,25 @@ async def upload_documents(
                 settings=settings,
                 force_rules_only=force_rules_only,
                 allow_duplicate_file=allow_duplicate,
+                async_fanout=async_mode,
                 chunk_size=chunk_size,
-                inline=not is_postgres,
+                dispatch_async=dispatch_async,
+                pending_tasks=pending_tasks if dispatch_async else None,
             )
-        else:
-            res = ingest_and_process_file(
+            res["filename"] = fname
+            out.append(res)
+        if pending_tasks:
+            dispatch_pending_document_tasks(
                 db,
-                file_bytes=content,
-                filename=fname,
-                storage=storage,
+                pending_tasks=pending_tasks,
+                results=out,
                 settings=settings,
-                force_rules_only=force_rules_only,
-                allow_duplicate_file=allow_duplicate,
             )
-        res["filename"] = fname
-        results.append(res)
+        return out
 
-    return {"count": len(results), "results": results}
+    results = await run_in_threadpool(_enqueue_all)
+    job_ids = [r["job_id"] for r in results if r.get("job_id")]
+    return {"count": len(results), "job_ids": job_ids, "results": results}
 
 
 @router.get("", summary="List documents with filtering and pagination")

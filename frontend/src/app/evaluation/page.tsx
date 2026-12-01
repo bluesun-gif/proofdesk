@@ -52,6 +52,8 @@ export default function EvaluationPage() {
   const ev = data?.evaluation as any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stress = data?.stress_1000_page as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const scannedStress = data?.stress_200_scanned as any;
   const rFull = ev?.rules_only_full;
   const gem = ev?.gemini_comparison;
 
@@ -63,31 +65,34 @@ export default function EvaluationPage() {
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Evaluation &amp; Stress Proof</h1>
         <p className="mt-1 text-sm text-muted">
-          Live render of committed <code className="font-mono">eval/results/latest_eval.json</code> and{" "}
-          <code className="font-mono">eval/results/stress_1000_page.json</code> with separate in-distribution, held-out unseen, and real-world SROIE splits.
+          Live render of committed <code className="font-mono">eval/results/latest_eval.json</code>,{" "}
+          <code className="font-mono">stress_1000_page.json</code> (digital), and{" "}
+          <code className="font-mono">stress_200_scanned.json</code> (full OCR) with separate in-distribution, held-out unseen, and real-world SROIE splits.
         </p>
       </div>
 
-      {/* 1,000-Page PDF Stress Benchmark Card */}
+      {/* 1,000 Digital Pages PDF Stress Benchmark Card */}
       {stress && (
         <section className="rounded-xl border border-cobalt/35 bg-surface p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-wider text-cobalt font-semibold">
-                Celery Page Fan-Out + Redis SSE · Live Docker Proof
+                Celery Page Fan-Out + Redis SSE · Live Docker Proof (Digital Text Layer · No OCR)
               </p>
-              <h2 className="mt-0.5 text-lg font-semibold">1,000-Page Multi-Invoice PDF Stress Test</h2>
+              <h2 className="mt-0.5 text-lg font-semibold">
+                1,000 Digital Pages — Multi-Invoice PDF Stress Test
+              </h2>
             </div>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-              {String(stress.job_status || "succeeded").toUpperCase()} · {stress.processed_pages}/{stress.total_pages} pages
+              {String(stress.job_status || "succeeded").toUpperCase()} · {stress.processed_pages}/{stress.total_pages} digital pages
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: "Pages Processed", val: `${stress.processed_pages} / ${stress.total_pages}`, sub: `${stress.failed_pages} failed` },
+              { label: "Digital Pages", val: `${stress.processed_pages} / ${stress.total_pages}`, sub: `${stress.failed_pages} failed · no OCR` },
               { label: "Split Invoices", val: String(stress.split_invoices_detected), sub: "auto-detected" },
-              { label: "Throughput", val: `${stress.throughput_pages_per_min}`, sub: "pages / min" },
+              { label: "Throughput", val: `${stress.throughput_pages_per_min}`, sub: "digital pages / min" },
               { label: "Wall Time", val: `${stress.wall_time_secs}s`, sub: `${stress.worker_concurrency} workers` },
               { label: "SSE Progress Events", val: String(stress.sse_events_received), sub: "live streamed" },
               { label: "Peak Stack RAM", val: `${stress.docker_peak_total_ram_mib} MiB`, sub: "all 5 containers" },
@@ -99,6 +104,49 @@ export default function EvaluationPage() {
               </div>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* 200 Scanned OCR Pages Stress Benchmark + 1,000-Page Extrapolation Card */}
+      {scannedStress && (
+        <section className="rounded-xl border border-amber-500/35 bg-surface p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400 font-semibold">
+                Full RapidOCR Pipeline + Celery Fan-Out · Live Docker Proof (Image-Only Scans)
+              </p>
+              <h2 className="mt-0.5 text-lg font-semibold">
+                {scannedStress.total_pages} Scanned Pages (Full CPU OCR) + 1,000-Page Extrapolation
+              </h2>
+            </div>
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              {String(scannedStress.job_status || "succeeded").toUpperCase()} · {scannedStress.processed_pages}/{scannedStress.total_pages} scanned pages
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: "Scanned Pages (OCR)", val: `${scannedStress.processed_pages} / ${scannedStress.total_pages}`, sub: `${scannedStress.failed_pages} failed · 100% OCR` },
+              { label: "Split Invoices", val: String(scannedStress.split_invoices_detected), sub: "auto-detected" },
+              { label: "OCR Throughput", val: `${scannedStress.throughput_pages_per_min}`, sub: "scanned pages / min" },
+              { label: "Measured Wall Time", val: `${scannedStress.wall_time_secs}s`, sub: `${scannedStress.worker_concurrency} CPU workers` },
+              { label: "Peak Stack RAM", val: `${scannedStress.docker_peak_total_ram_mib} MiB`, sub: "all 5 containers" },
+              {
+                label: "1,000p Extrapolation",
+                val: `${scannedStress.extrapolation_1000_scanned_pages?.projected_minutes_at_2_workers} min`,
+                sub: "linear est. (2 CPU workers)",
+              },
+            ].map((s) => (
+              <div key={s.label} className="rounded-lg border border-border bg-canvas/60 p-3">
+                <p className="text-[11px] text-muted">{s.label}</p>
+                <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">{s.val}</p>
+                <p className="text-[10px] text-muted">{s.sub}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted">
+            <strong>Extrapolation note:</strong> The 1,000 scanned-page projection is explicitly a linear extrapolation from the measured {scannedStress.total_pages}-page full-OCR run on this 2-worker CPU host; horizontal scaling to 8 Celery workers reduces projected wall time proportionally (~{scannedStress.extrapolation_1000_scanned_pages?.projected_minutes_at_8_workers} min).
+          </p>
         </section>
       )}
 

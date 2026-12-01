@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-12-01T23:15:30Z",
+  "document_type": "scanned_image_only_full_rapidocr",
+  "label": "200 Scanned Pages (Image-Only PDF, 100% RapidOCR CPU)",
+  "target_url": "http://localhost:8000",
+  "pdf": {
+    "path": "eval/dataset/files/stress_200_scanned.pdf",
+    "pages": 200,
+    "expected_invoices": 100,
+    "file_size_mb": 5.17,
+    "generation_secs": 32.13,
+    "text_layer_chars_page_1": 0
+  },
+  "upload_http_status": 202,
+  "upload_response_ms": 755.3,
+  "job_id": "beca4b98-c52f-4280-85e5-2729ebc19581",
+  "job_status": "succeeded",
+  "total_pages": 200,
+  "processed_pages": 200,
+  "failed_pages": 0,
+  "ocr_verified_on_sample_doc_pages": 2,
+  "split_invoices_detected": 100,
+  "wall_time_secs": 1217.7,
+  "throughput_pages_per_min": 9.9,
+  "sse_events_received": 54,
+  "sse_sample_events": [
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 10,
+      "total_pages": 200,
+      "pct": 5.0,
+      "message": "Parsed pages 1-10 (10/200, 5.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 10,
+      "total_pages": 200,
+      "pct": 5.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 20,
+      "total_pages": 200,
+      "pct": 10.0,
+      "message": "Parsed pages 11-20 (20/200, 10.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 20,
+      "total_pages": 200,
+      "pct": 10.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 30,
+      "total_pages": 200,
+      "pct": 15.0,
+      "message": "Parsed pages 21-30 (30/200, 15.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 30,
+      "total_pages": 200,
+      "pct": 15.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 40,
+      "total_pages": 200,
+      "pct": 20.0,
+      "message": "Parsed pages 31-40 (40/200, 20.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 40,
+      "total_pages": 200,
+      "pct": 20.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": null,
+      "processed_pages": 50,
+      "total_pages": 200,
+      "pct": 25.0,
+      "message": null
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 50,
+      "total_pages": 200,
+      "pct": 25.0,
+      "message": "Parsed pages 41-50 (50/200, 25.0%)"
+    },
+    {
+      "event": "progress",
+      "stage": "ocr",
+      "processed_pages": 60,
+      "total_pages": 200,
+      "pct": 30.0,
+      "message": "Parsed pages 51-60 (60/200, 30.0%)"
+    },
+    {
+      "event": "done",
+      "stage": "complete",
+      "processed_pages": 200,
+      "total_pages": 200,
+      "pct": 100.0,
+      "message": "Completed 200 page(s) -> split into 100 invoice document(s) (0 failed page(s))"
+    }
+  ],
+  "docker_peak_ram_mib_by_container": {
+    "proofdesk-api": 376.4,
+    "proofdesk-worker": 1937.4,
+    "proofdesk-postgres": 71.6,
+    "proofdesk-redis": 10.0,
+    "proofdesk-web": 72.6
+  },
+  "docker_peak_total_ram_mib": 2431.2,
+  "worker_concurrency": 2,
+  "chunk_size_pages": 10,
+  "extrapolation_1000_scanned_pages": {
+    "method": "linear_extrapolation_from_measured_200_scanned_pages",
+    "measured_rate_pages_per_min_at_2_workers": 9.9,
+    "projected_minutes_at_2_workers": 101.0,
+    "projected_minutes_at_8_workers": 25.2,
+    "note": "Explicit linear extrapolation from measured 200-page full-OCR CPU run at concurrency=2. Peak RAM stays bounded by chunk_size because chunks flush pages after commit."
+  }
+}

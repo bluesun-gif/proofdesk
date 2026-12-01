@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="760" fill="#FAF9F7"/>
+  <rect x="20" y="20" width="1240" height="720" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Title Bar -->
+  <rect x="44" y="40" width="38" height="38" rx="9" fill="#2563EB"/>
+  <text x="63" y="65" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">PD</text>
+  <text x="96" y="57" fill="#0F172A" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">ProofDesk — System Architecture</text>
+  <text x="96" y="76" fill="#64748B" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">Asynchronous Document Ingestion · Deterministic Grounding Gate · Hybrid Search · Cross-Document Reconciliation</text>
+
+  <!-- Layer 1: Client & Next.js Web Tier -->
+  <rect x="44" y="102" width="248" height="250" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="44" y="102" width="248" height="34" rx="12" fill="#2563EB"/>
+  <text x="168" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Web UI · Next.js 15 (:3000)</text>
+  <text x="60" y="158" fill="#0F172A" font-family="system-ui, sans-serif" font-size="12" font-weight="600">7 Production Screens:</text>
+  <text x="60" y="178" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• / Dashboard &amp; Health</text>
+  <text x="60" y="196" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• /upload + Live SSE</text>
+  <text x="60" y="214" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• /documents Queue</text>
+  <text x="60" y="232" fill="#2563EB" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">• /documents/[id] Review</text>
+  <text x="60" y="250" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• /search Hybrid RRF</text>
+  <text x="60" y="268" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• /reconcile Side-by-Side</text>
+  <text x="60" y="286" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• /evaluation Benchmarks</text>
+  <rect x="58" y="302" width="220" height="36" rx="7" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="168" y="318" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600">/api/proxy/[...path]</text>
+  <text x="168" y="332" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="10">Injects X-API-Key · Streams SSE</text>
+
+  <!-- Layer 2: FastAPI REST & SSE Tier -->
+  <rect x="336" y="102" width="268" height="250" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="336" y="102" width="268" height="34" rx="12" fill="#0F172A"/>
+  <text x="470" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">FastAPI API Server (:8000)</text>
+  <text x="352" y="156" fill="#0F172A" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Non-Blocking Ingestion &amp; REST:</text>
+  <text x="352" y="176" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">POST /api/v1/documents → 202</text>
+  <text x="352" y="194" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">GET  /api/v1/jobs/{id}/events</text>
+  <text x="352" y="212" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">GET/PATCH /documents/{id}</text>
+  <text x="352" y="230" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">GET  /api/v1/search (RRF)</text>
+  <text x="352" y="248" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">POST /api/v1/reconciliations</text>
+  <text x="352" y="266" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">GET  /api/v1/metrics · /healthz</text>
+  <rect x="350" y="284" width="240" height="54" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="470" y="302" text-anchor="middle" fill="#92400E" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Security &amp; Intake Guard</text>
+  <text x="470" y="317" text-anchor="middle" fill="#78350F" font-family="ui-monospace, Consolas, monospace" font-size="10">Magic-byte MIME · SHA-256 dedup</text>
+  <text x="470" y="331" text-anchor="middle" fill="#78350F" font-family="ui-monospace, Consolas, monospace" font-size="10">X-API-Key / HS256 JWT · Threadpool</text>
+
+  <!-- Layer 3: Redis Broker + PubSub -->
+  <rect x="648" y="102" width="224" height="114" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="648" y="102" width="224" height="32" rx="12" fill="#EA580C"/>
+  <text x="760" y="123" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Redis 7 (:6379)</text>
+  <text x="664" y="155" fill="#9A3412" font-family="ui-monospace, Consolas, monospace" font-size="11">• Celery Broker &amp; Chord</text>
+  <text x="664" y="173" fill="#9A3412" font-family="ui-monospace, Consolas, monospace" font-size="11">• Pub/Sub SSE Channel</text>
+  <text x="664" y="191" fill="#9A3412" font-family="ui-monospace, Consolas, monospace" font-size="11">• Queues: ingest, ocr,</text>
+  <text x="664" y="206" fill="#9A3412" font-family="ui-monospace, Consolas, monospace" font-size="11">  extract, embed, reconcile</text>
+
+  <!-- Layer 4: Storage Volume -->
+  <rect x="648" y="236" width="224" height="116" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="648" y="236" width="224" height="32" rx="12" fill="#475569"/>
+  <text x="760" y="257" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Object Storage Volume</text>
+  <text x="664" y="289" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• Content-addressed raw</text>
+  <text x="664" y="305" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">  uploads (PDF/IMG/XLSX)</text>
+  <text x="664" y="323" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• Lazy-rendered page PNGs</text>
+  <text x="664" y="339" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="11">• Cached ONNX weights</text>
+
+  <!-- Layer 5: PostgreSQL 16 + pgvector -->
+  <rect x="916" y="102" width="320" height="250" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="916" y="102" width="320" height="34" rx="12" fill="#059669"/>
+  <text x="1076" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">PostgreSQL 16 + pgvector (:5432)</text>
+  <text x="932" y="158" fill="#065F46" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Single Unified Data Store (12 Tables):</text>
+  <text x="932" y="179" fill="#064E3B" font-family="ui-monospace, Consolas, monospace" font-size="11">• files, pages, documents, jobs</text>
+  <text x="932" y="197" fill="#064E3B" font-family="ui-monospace, Consolas, monospace" font-size="11">• extractions (v1→v2→vN) + line_items</text>
+  <text x="932" y="215" fill="#064E3B" font-family="ui-monospace, Consolas, monospace" font-size="11">• validation_issues + corrections audit</text>
+  <text x="932" y="233" fill="#064E3B" font-family="ui-monospace, Consolas, monospace" font-size="11">• reconciliations + reconciliation_items</text>
+  <rect x="932" y="248" width="288" height="40" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1076" y="265" text-anchor="middle" fill="#065F46" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">Full-Text Search (tsvector + GIN)</text>
+  <text x="1076" y="280" text-anchor="middle" fill="#047857" font-family="system-ui, sans-serif" font-size="10">Exact IDs, vendor names &amp; &lt;mark&gt; highlights</text>
+  <rect x="932" y="298" width="288" height="40" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1076" y="315" text-anchor="middle" fill="#065F46" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">Semantic Search (pgvector HNSW 384d)</text>
+  <text x="1076" y="330" text-anchor="middle" fill="#047857" font-family="system-ui, sans-serif" font-size="10">BAAI/bge-small-en-v1.5 + Reciprocal Rank Fusion</text>
+
+  <!-- Bottom Tier: Celery Worker & 3-Layer Grounded Pipeline -->
+  <rect x="44" y="394" width="1192" height="322" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="44" y="394" width="1192" height="36" rx="14" fill="#1E293B"/>
+  <text x="66" y="417" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Celery Background Workers (--concurrency=2) · Distributed Extraction, Grounding &amp; Validation Pipeline</text>
+
+  <!-- Stage 1 -->
+  <rect x="66" y="452" width="210" height="240" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="66" y="452" width="210" height="28" rx="10" fill="#334155"/>
+  <text x="171" y="471" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">1. Multi-Format Parse</text>
+  <text x="80" y="502" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">PDFs (Digital &amp; Scanned):</text>
+  <text x="80" y="520" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• pdfplumber + pypdfium2</text>
+  <text x="80" y="536" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Page-chunk Celery chord</text>
+  <text x="80" y="552" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Multi-invoice splitter</text>
+  <text x="80" y="576" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Images (JPG/PNG/TIFF):</text>
+  <text x="80" y="594" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• OpenCV deskew/denoise</text>
+  <text x="80" y="610" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• RapidOCR PP-OCRv6 CPU</text>
+  <text x="80" y="634" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Spreadsheets (XLSX/CSV):</text>
+  <text x="80" y="652" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• openpyxl data_only=True</text>
+  <text x="80" y="668" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Sheet!Cell provenance</text>
+
+  <!-- Stage 2 -->
+  <rect x="304" y="452" width="234" height="240" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <rect x="304" y="452" width="234" height="28" rx="10" fill="#2563EB"/>
+  <text x="421" y="471" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">2. Smart Cascade Extract</text>
+  <rect x="318" y="492" width="206" height="72" rx="7" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="421" y="510" text-anchor="middle" fill="#1E40AF" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Layer 1: Deterministic Rules</text>
+  <text x="421" y="527" text-anchor="middle" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10">0 API keys · locale dates</text>
+  <text x="421" y="542" text-anchor="middle" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10">RM/MYR/EUR/USD/GBP/BDT</text>
+  <text x="421" y="556" text-anchor="middle" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10">Skips GST SUMMARY / Sub Total</text>
+
+  <text x="421" y="582" text-anchor="middle" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="10">↓ Escalate ONLY if low conf / errors</text>
+
+  <rect x="318" y="592" width="206" height="86" rx="7" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="421" y="610" text-anchor="middle" fill="#5B21B6" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Layer 2: Optional LLM</text>
+  <text x="421" y="627" text-anchor="middle" fill="#4C1D95" font-family="ui-monospace, Consolas, monospace" font-size="10">Gemini 3.1 Flash-Lite (free)</text>
+  <text x="421" y="642" text-anchor="middle" fill="#4C1D95" font-family="ui-monospace, Consolas, monospace" font-size="10">Ollama / OpenAI-Compatible</text>
+  <text x="421" y="657" text-anchor="middle" fill="#4C1D95" font-family="ui-monospace, Consolas, monospace" font-size="10">429 Retry-After backoff</text>
+  <text x="421" y="671" text-anchor="middle" fill="#6D28D9" font-family="ui-monospace, Consolas, monospace" font-size="9.5">50% API calls saved on mixed batch</text>
+
+  <!-- Stage 3 -->
+  <rect x="566" y="452" width="224" height="240" rx="10" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="566" y="452" width="224" height="28" rx="10" fill="#059669"/>
+  <text x="678" y="471" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">3. Grounding Gate ★</text>
+  <text x="580" y="502" fill="#065F46" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Zero-Hallucination Rule:</text>
+  <text x="580" y="522" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Standalone token check</text>
+  <text x="580" y="540" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Rejects IDs (65351-M)</text>
+  <text x="580" y="558" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Rejects percentages (6%)</text>
+  <text x="580" y="576" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Exact WordBox union bbox</text>
+  <text x="580" y="594" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Page + snippet proof</text>
+  <rect x="580" y="614" width="196" height="62" rx="7" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="678" y="633" text-anchor="middle" fill="#991B1B" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Unproven Proposal?</text>
+  <text x="678" y="650" text-anchor="middle" fill="#7F1D1D" font-family="ui-monospace, Consolas, monospace" font-size="10">Forced to null + reason</text>
+  <text x="678" y="665" text-anchor="middle" fill="#7F1D1D" font-family="ui-monospace, Consolas, monospace" font-size="10">Flagged UNGROUNDED_FIELD</text>
+
+  <!-- Stage 4 -->
+  <rect x="818" y="452" width="192" height="240" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="818" y="452" width="192" height="28" rx="10" fill="#D97706"/>
+  <text x="914" y="471" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">4. Validation Engine</text>
+  <text x="832" y="502" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Deterministic Checks:</text>
+  <text x="832" y="522" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Required fields</text>
+  <text x="832" y="540" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• subtotal + tax = total</text>
+  <text x="832" y="558" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• qty × price = amount</text>
+  <text x="832" y="576" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Line sum (warn if partial)</text>
+  <text x="832" y="594" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Plausible tax &amp; dates</text>
+  <text x="832" y="612" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Duplicate SHA-256</text>
+  <text x="832" y="630" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Exact &amp; fuzzy dupes</text>
+  <text x="832" y="660" fill="#B45309" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">→ extracted / needs_review</text>
+
+  <!-- Stage 5 -->
+  <rect x="1036" y="452" width="180" height="240" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+  <rect x="1036" y="452" width="180" height="28" rx="10" fill="#7C3AED"/>
+  <text x="1126" y="471" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">5. Index &amp; Reconcile</text>
+  <text x="1050" y="502" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Hybrid Search Index:</text>
+  <text x="1050" y="520" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• PostgreSQL tsvector</text>
+  <text x="1050" y="536" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• FastEmbed 384d CPU</text>
+  <text x="1050" y="552" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• pgvector HNSW insert</text>
+  <text x="1050" y="582" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Reconciliation:</text>
+  <text x="1050" y="600" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• PDF↔PDF / XLSX / CSV</text>
+  <text x="1050" y="616" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Exact + fuzzy pairing</text>
+  <text x="1050" y="632" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• Field delta diffs</text>
+  <text x="1050" y="648" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-size="10.5">• CSV &amp; 3-sheet XLSX</text>
+  <text x="1050" y="672" fill="#059669" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">→ Publish SSE done</text>
+
+  <!-- Arrows Top Tier -->
+  <line x1="292" y1="220" x2="334" y2="220" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="313" y="212" text-anchor="middle" fill="#2563EB" font-family="ui-monospace, Consolas, monospace" font-size="9.5">REST/SSE</text>
+
+  <line x1="604" y1="158" x2="646" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="604" y1="292" x2="646" y2="292" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="872" y1="158" x2="914" y2="158" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Vertical Connectors to Worker -->
+  <line x1="760" y1="352" x2="760" y2="392" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1126" y1="394" x2="1126" y2="354" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Horizontal Pipeline Arrows -->
+  <line x1="276" y1="572" x2="302" y2="572" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="538" y1="572" x2="564" y2="572" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="790" y1="572" x2="816" y2="572" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1010" y1="572" x2="1034" y2="572" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

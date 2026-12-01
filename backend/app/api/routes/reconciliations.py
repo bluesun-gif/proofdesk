@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -79,40 +80,46 @@ async def upload_and_reconcile(
     ids_a: list[str] = []
     ids_b: list[str] = []
 
-    for up in files_a:
-        res = ingest_and_process_file(
+    staged_a: list[tuple[str, bytes]] = [(up.filename or "source_a", await up.read()) for up in files_a]
+    staged_b: list[tuple[str, bytes]] = [(up.filename or "source_b", await up.read()) for up in files_b]
+
+    def _run_batch() -> dict[str, Any]:
+        for fname, content in staged_a:
+            res = ingest_and_process_file(
+                db,
+                file_bytes=content,
+                filename=fname,
+                storage=storage,
+                settings=settings,
+                force_rules_only=force_rules_only,
+            )
+            ids_a.extend(res.get("document_ids") or [])
+
+        for fname, content in staged_b:
+            res = ingest_and_process_file(
+                db,
+                file_bytes=content,
+                filename=fname,
+                storage=storage,
+                settings=settings,
+                force_rules_only=force_rules_only,
+            )
+            ids_b.extend(res.get("document_ids") or [])
+
+        if not ids_a or not ids_b:
+            raise HTTPException(status_code=400, detail="Both Source A and Source B must yield at least one document")
+
+        rec = run_reconciliation(
             db,
-            file_bytes=await up.read(),
-            filename=up.filename or "source_a",
-            storage=storage,
-            settings=settings,
-            force_rules_only=force_rules_only,
+            name=name,
+            source_a_label=source_a_label,
+            source_b_label=source_b_label,
+            source_a_doc_ids=ids_a,
+            source_b_doc_ids=ids_b,
         )
-        ids_a.extend(res.get("document_ids") or [])
+        return format_reconciliation_detail(db, rec)
 
-    for up in files_b:
-        res = ingest_and_process_file(
-            db,
-            file_bytes=await up.read(),
-            filename=up.filename or "source_b",
-            storage=storage,
-            settings=settings,
-            force_rules_only=force_rules_only,
-        )
-        ids_b.extend(res.get("document_ids") or [])
-
-    if not ids_a or not ids_b:
-        raise HTTPException(status_code=400, detail="Both Source A and Source B must yield at least one document")
-
-    rec = run_reconciliation(
-        db,
-        name=name,
-        source_a_label=source_a_label,
-        source_b_label=source_b_label,
-        source_a_doc_ids=ids_a,
-        source_b_doc_ids=ids_b,
-    )
-    return format_reconciliation_detail(db, rec)
+    return await run_in_threadpool(_run_batch)
 
 
 @router.get("", summary="List all reconciliation runs")

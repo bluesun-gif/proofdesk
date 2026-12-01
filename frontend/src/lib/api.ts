@@ -261,6 +261,7 @@ export interface MetricsResponse {
   };
   evaluation: Record<string, unknown> | null;
   stress_1000_page: Record<string, unknown> | null;
+  stress_200_scanned?: Record<string, unknown> | null;
 }
 
 export const PROXY_BASE = "/api/proxy";

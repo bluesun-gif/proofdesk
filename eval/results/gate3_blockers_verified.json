@@ -1,0 +1,80 @@
+{
+  "live_20_file_async_upload": {
+    "http_status": 202,
+    "files_uploaded": 20,
+    "upload_elapsed_secs": 0.75,
+    "under_2s": true,
+    "all_queued_to_celery": true,
+    "celery_jobs_completed": 20
+  },
+  "live_sroie_003_and_selective_patch": {
+    "sroie_003_document_id": "e3945661-5287-4b36-9ffe-7f593d5957ba",
+    "sse_events_received": 6,
+    "sroie_003_v1_values": {
+      "invoice_number": null,
+      "invoice_date": "2018-02-09",
+      "supplier_name": "PERNIAGAAN ZHENG HUI",
+      "customer_name": null,
+      "subtotal": "411.50",
+      "tax": "24.69",
+      "total": "436.20",
+      "currency": "MYR"
+    },
+    "sroie_003_total_proof": "Total (RM) : 436.20",
+    "selective_patch_v2_total_method": "manual",
+    "selective_patch_v2_untouched_methods": {
+      "invoice_date": {
+        "method": "rule",
+        "confidence": 0.9013
+      },
+      "supplier_name": {
+        "method": "rule",
+        "confidence": 0.9174
+      },
+      "subtotal": {
+        "method": "rule",
+        "confidence": 0.8859
+      },
+      "tax": {
+        "method": "rule",
+        "confidence": 0.9198
+      },
+      "currency": {
+        "method": "rule",
+        "confidence": 0.9171
+      }
+    },
+    "selective_patch_v2_overall_confidence": 0.9236
+  },
+  "header_sweep_768_to_1440_and_upload_sse": {
+    "widths_tested": [
+      768,
+      800,
+      832,
+      864,
+      896,
+      928,
+      960,
+      992,
+      1024,
+      1056,
+      1088,
+      1120,
+      1152,
+      1184,
+      1216,
+      1248,
+      1280,
+      1312,
+      1344,
+      1376,
+      1408,
+      1440
+    ],
+    "widths_count": 22,
+    "total_header_collisions": 0,
+    "total_horizontal_overflows": 0,
+    "console_errors": [],
+    "upload_ui_sse_verified": true
+  }
+}

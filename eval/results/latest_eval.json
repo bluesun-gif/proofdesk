@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:17:30Z",
+  "generated_at": "2026-12-01T23:41:28Z",
   "hardware": {
     "cpu": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
     "cpu_cores": 8,
@@ -8,48 +8,48 @@
     "python": "3.13.5"
   },
   "dataset": {
-    "total_documents": 205,
+    "total_documents": 275,
     "in_distribution_synthetic": 140,
     "heldout_unseen_layouts": 30,
-    "real_world_sroie_documents": 35,
+    "real_world_sroie_documents": 105,
     "sroie_licence_verified": "CC-BY-4.0 (https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE)"
   },
   "rules_only_full": {
     "mode": "rules_only",
     "llm_model": null,
     "predictions_file": "eval/results/predictions_rules.jsonl",
-    "documents_evaluated": 205,
-    "valid_documents_expected": 195,
-    "valid_documents_succeeded": 195,
+    "documents_evaluated": 275,
+    "valid_documents_expected": 265,
+    "valid_documents_succeeded": 265,
     "document_success_rate_pct": 100.0,
     "unexpected_failure_rate_pct": 0.0,
     "corrupt_files_tested": 10,
     "corrupt_files_cleanly_rejected": 10,
-    "overall_field_exact_pct": 87.97,
-    "overall_field_normalized_pct": 88.09,
+    "overall_field_exact_pct": 85.64,
+    "overall_field_normalized_pct": 86.18,
     "by_split_group": {
       "heldout_unseen_layouts": {
         "docs": 30,
         "valid_ok": 30,
         "field_total": 240,
-        "field_exact_pct": 40.83,
-        "field_norm_pct": 40.83,
-        "line_items_f1_pct": 61.13
+        "field_exact_pct": 45.0,
+        "field_norm_pct": 45.0,
+        "line_items_f1_pct": 75.34
       },
       "in_distribution_synthetic": {
         "docs": 140,
         "valid_ok": 130,
         "field_total": 1276,
-        "field_exact_pct": 99.61,
-        "field_norm_pct": 99.61,
-        "line_items_f1_pct": 85.23
+        "field_exact_pct": 100.0,
+        "field_norm_pct": 100.0,
+        "line_items_f1_pct": 89.3
       },
       "real_world_sroie": {
-        "docs": 35,
-        "valid_ok": 35,
-        "field_total": 105,
-        "field_exact_pct": 54.29,
-        "field_norm_pct": 56.19,
+        "docs": 105,
+        "valid_ok": 105,
+        "field_total": 315,
+        "field_exact_pct": 58.41,
+        "field_norm_pct": 61.59,
         "line_items_f1_pct": null
       }
     },
@@ -60,14 +60,14 @@
         "normalized_pct": 84.04
       },
       "invoice_date": {
-        "total": 225,
-        "exact_pct": 97.78,
-        "normalized_pct": 97.78
+        "total": 295,
+        "exact_pct": 93.9,
+        "normalized_pct": 93.9
       },
       "supplier_name": {
-        "total": 225,
-        "exact_pct": 76.89,
-        "normalized_pct": 77.78
+        "total": 295,
+        "exact_pct": 70.85,
+        "normalized_pct": 74.24
       },
       "customer_name": {
         "total": 190,
@@ -81,13 +81,13 @@
       },
       "tax": {
         "total": 190,
-        "exact_pct": 84.21,
-        "normalized_pct": 84.21
+        "exact_pct": 89.47,
+        "normalized_pct": 89.47
       },
       "total": {
-        "total": 223,
-        "exact_pct": 82.96,
-        "normalized_pct": 82.96
+        "total": 293,
+        "exact_pct": 76.45,
+        "normalized_pct": 76.45
       },
       "currency": {
         "total": 190,
@@ -96,35 +96,35 @@
       }
     },
     "line_items": {
-      "tp": 462,
-      "fp": 123,
-      "fn": 112,
-      "precision_pct": 78.97,
-      "recall_pct": 80.49,
-      "f1_pct": 79.72
+      "tp": 472,
+      "fp": 46,
+      "fn": 102,
+      "precision_pct": 91.12,
+      "recall_pct": 82.23,
+      "f1_pct": 86.45
     },
     "validation_flags": {
       "tp": 15,
-      "fp": 20,
+      "fp": 0,
       "fn": 0,
-      "precision_pct": 42.86,
+      "precision_pct": 100.0,
       "recall_pct": 100.0
     },
     "grounding": {
-      "non_null_values": 1580,
-      "grounded_with_source_proof": 1580,
+      "non_null_values": 1898,
+      "grounded_with_source_proof": 1898,
       "grounded_rate_pct": 100.0,
       "ungrounded_rejections_to_null": 0
     },
     "performance": {
-      "total_pages": 225,
-      "wall_time_secs": 444.35,
-      "throughput_pages_per_min": 30.4,
-      "doc_p50_ms": 2337.1,
-      "doc_p95_ms": 6029.1,
-      "doc_mean_ms": 2259.1,
-      "page_p50_ms": 2329.8,
-      "page_p95_ms": 5998.8
+      "total_pages": 295,
+      "wall_time_secs": 1244.11,
+      "throughput_pages_per_min": 14.2,
+      "doc_p50_ms": 4919.7,
+      "doc_p95_ms": 11993.9,
+      "doc_mean_ms": 4655.6,
+      "page_p50_ms": 4740.8,
+      "page_p95_ms": 11993.9
     },
     "by_format": {
       "corrupt_or_invalid": {
@@ -134,8 +134,8 @@
         "pages": 0,
         "field_exact_accuracy_pct": null,
         "field_norm_accuracy_pct": null,
-        "p50_ms": 0.1,
-        "p95_ms": 2.4
+        "p50_ms": 0.2,
+        "p95_ms": 33.5
       },
       "csv": {
         "docs": 13,
@@ -144,8 +144,8 @@
         "pages": 13,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 14.0,
-        "p95_ms": 22.0
+        "p50_ms": 32.9,
+        "p95_ms": 64.0
       },
       "heldout_erp_pdf": {
         "docs": 10,
@@ -154,18 +154,18 @@
         "pages": 10,
         "field_exact_accuracy_pct": 25.0,
         "field_norm_accuracy_pct": 25.0,
-        "p50_ms": 58.0,
-        "p95_ms": 70.0
+        "p50_ms": 87.9,
+        "p95_ms": 111.2
       },
       "heldout_pos_png": {
         "docs": 10,
         "success": 10,
         "failed": 0,
         "pages": 10,
-        "field_exact_accuracy_pct": 62.5,
-        "field_norm_accuracy_pct": 62.5,
-        "p50_ms": 3020.4,
-        "p95_ms": 3821.9
+        "field_exact_accuracy_pct": 75.0,
+        "field_norm_accuracy_pct": 75.0,
+        "p50_ms": 5053.9,
+        "p95_ms": 6557.6
       },
       "heldout_skewed_pdf": {
         "docs": 10,
@@ -174,8 +174,8 @@
         "pages": 10,
         "field_exact_accuracy_pct": 35.0,
         "field_norm_accuracy_pct": 35.0,
-        "p50_ms": 4192.9,
-        "p95_ms": 4975.5
+        "p50_ms": 5737.6,
+        "p95_ms": 7489.2
       },
       "jpg": {
         "docs": 12,
@@ -184,28 +184,28 @@
         "pages": 12,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 2825.3,
-        "p95_ms": 3622.4
+        "p50_ms": 4017.8,
+        "p95_ms": 6760.1
       },
       "pdf_digital": {
         "docs": 30,
         "success": 30,
         "failed": 0,
         "pages": 30,
-        "field_exact_accuracy_pct": 99.17,
-        "field_norm_accuracy_pct": 99.17,
-        "p50_ms": 21.0,
-        "p95_ms": 28.2
+        "field_exact_accuracy_pct": 100.0,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 159.2,
+        "p95_ms": 362.1
       },
       "pdf_multi_invoice": {
         "docs": 5,
         "success": 5,
         "failed": 0,
         "pages": 15,
-        "field_exact_accuracy_pct": 98.33,
-        "field_norm_accuracy_pct": 98.33,
-        "p50_ms": 52.8,
-        "p95_ms": 79.8
+        "field_exact_accuracy_pct": 100.0,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 415.9,
+        "p95_ms": 653.7
       },
       "pdf_scanned": {
         "docs": 15,
@@ -214,8 +214,8 @@
         "pages": 15,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 4890.7,
-        "p95_ms": 5547.5
+        "p50_ms": 7431.3,
+        "p95_ms": 21710.9
       },
       "png": {
         "docs": 12,
@@ -224,18 +224,18 @@
         "pages": 12,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 3115.8,
-        "p95_ms": 3770.6
+        "p50_ms": 4180.8,
+        "p95_ms": 7062.1
       },
       "sroie_real_jpg": {
-        "docs": 35,
-        "success": 35,
+        "docs": 105,
+        "success": 105,
         "failed": 0,
-        "pages": 35,
-        "field_exact_accuracy_pct": 54.29,
-        "field_norm_accuracy_pct": 56.19,
-        "p50_ms": 4782.9,
-        "p95_ms": 7291.3
+        "pages": 105,
+        "field_exact_accuracy_pct": 58.41,
+        "field_norm_accuracy_pct": 61.59,
+        "p50_ms": 6916.3,
+        "p95_ms": 12872.1
       },
       "tiff_multiframe": {
         "docs": 8,
@@ -244,18 +244,18 @@
         "pages": 16,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 5489.7,
-        "p95_ms": 6012.9
+        "p50_ms": 7808.4,
+        "p95_ms": 8542.8
       },
       "validation_trap": {
         "docs": 15,
         "success": 15,
         "failed": 0,
         "pages": 15,
-        "field_exact_accuracy_pct": 99.14,
-        "field_norm_accuracy_pct": 99.14,
-        "p50_ms": 18.7,
-        "p95_ms": 28.3
+        "field_exact_accuracy_pct": 100.0,
+        "field_norm_accuracy_pct": 100.0,
+        "p50_ms": 48.6,
+        "p95_ms": 63.2
       },
       "xls": {
         "docs": 8,
@@ -264,8 +264,8 @@
         "pages": 8,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 4.6,
-        "p95_ms": 7.4
+        "p50_ms": 11.5,
+        "p95_ms": 14.9
       },
       "xlsx": {
         "docs": 12,
@@ -274,138 +274,170 @@
         "pages": 24,
         "field_exact_accuracy_pct": 100.0,
         "field_norm_accuracy_pct": 100.0,
-        "p50_ms": 18.8,
-        "p95_ms": 32.7
+        "p50_ms": 39.8,
+        "p95_ms": 80.8
       }
     },
     "failure_examples": [
       {
-        "id": "doc_007",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_digital",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "invoice_number",
+        "expected": "REF-4000",
+        "predicted": "None"
       },
       {
-        "id": "doc_013",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_digital",
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "supplier_name",
+        "expected": "Summit Hardware Group",
+        "predicted": "Summit Hardware Group | COMMERCIAL BILLING STATEMENT"
+      },
+      {
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "customer_name",
+        "expected": "Evergreen Foods Corp.",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "subtotal",
+        "expected": "415.00",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "tax",
+        "expected": "41.50",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_141",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "total",
+        "expected": "456.50",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "invoice_number",
+        "expected": "REF-4001",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
         "field": "supplier_name",
         "expected": "Crescent Office Supplies",
-        "predicted": "Packaging Tape Case 6 32.50 195.00"
+        "predicted": "Crescent Office Supplies | COMMERCIAL BILLING STATEMENT"
       },
       {
-        "id": "doc_021",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_digital",
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "customer_name",
+        "expected": "Oak Street Hospitality",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "subtotal",
+        "expected": "1632.00",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "tax",
+        "expected": "244.80",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_142",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "total",
+        "expected": "1876.80",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "invoice_number",
+        "expected": "REF-4002",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
         "field": "supplier_name",
-        "expected": "Crescent Office Supplies",
-        "predicted": "Packaging Tape Case 3 32.50 97.50"
+        "expected": "Northwind Supply Co.",
+        "predicted": "Northwind Supply Co. | COMMERCIAL BILLING STATEMENT"
       },
       {
-        "id": "doc_023",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_digital",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "customer_name",
+        "expected": "Starlight Apparel Co.",
+        "predicted": "None"
       },
       {
-        "id": "doc_027",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_digital",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "subtotal",
+        "expected": "1332.50",
+        "predicted": "None"
       },
       {
-        "id": "doc_035",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_multi_invoice",
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "tax",
+        "expected": "66.62",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_143",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "total",
+        "expected": "1399.12",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_144",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
+        "field": "invoice_number",
+        "expected": "REF-4003",
+        "predicted": "None"
+      },
+      {
+        "id": "ho_144",
+        "split_group": "heldout_unseen_layouts",
+        "format": "heldout_erp_pdf",
         "field": "supplier_name",
-        "expected": "Nordic Precision AB",
-        "predicted": "Enterprise Support SLA 3 350.00 1,050.00"
-      },
-      {
-        "id": "doc_035",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_multi_invoice",
-        "field": "supplier_name",
-        "expected": "Crescent Office Supplies",
-        "predicted": "Enterprise Support SLA 3 350.00 1,050.00"
-      },
-      {
-        "id": "doc_036",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_037",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_038",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_040",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_041",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_043",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_044",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_047",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_048",
-        "split_group": "in_distribution_synthetic",
-        "format": "pdf_scanned",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_053",
-        "split_group": "in_distribution_synthetic",
-        "format": "jpg",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH', 'LINE_ITEM_MATH_MISMATCH']"
-      },
-      {
-        "id": "doc_057",
-        "split_group": "in_distribution_synthetic",
-        "format": "jpg",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
-      },
-      {
-        "id": "doc_065",
-        "split_group": "in_distribution_synthetic",
-        "format": "png",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH', 'LINE_ITEM_MATH_MISMATCH']"
-      },
-      {
-        "id": "doc_068",
-        "split_group": "in_distribution_synthetic",
-        "format": "png",
-        "issue": "False-positive review flag on clean doc: ['LINE_ITEMS_SUM_MISMATCH']"
+        "expected": "Dhaka Fiber Systems",
+        "predicted": "Dhaka Fiber Systems | COMMERCIAL BILLING STATEMENT"
       }
     ]
   },
@@ -422,23 +454,23 @@
       "unexpected_failure_rate_pct": 0.0,
       "corrupt_files_tested": 0,
       "corrupt_files_cleanly_rejected": 0,
-      "overall_field_exact_pct": 47.11,
-      "overall_field_normalized_pct": 48.0,
+      "overall_field_exact_pct": 50.22,
+      "overall_field_normalized_pct": 51.11,
       "by_split_group": {
         "heldout_unseen_layouts": {
           "docs": 15,
           "valid_ok": 15,
           "field_total": 120,
-          "field_exact_pct": 40.83,
-          "field_norm_pct": 40.83,
-          "line_items_f1_pct": 63.57
+          "field_exact_pct": 45.0,
+          "field_norm_pct": 45.0,
+          "line_items_f1_pct": 78.9
         },
         "real_world_sroie": {
           "docs": 35,
           "valid_ok": 35,
           "field_total": 105,
-          "field_exact_pct": 54.29,
-          "field_norm_pct": 56.19,
+          "field_exact_pct": 56.19,
+          "field_norm_pct": 58.1,
           "line_items_f1_pct": null
         }
       },
@@ -470,13 +502,13 @@
         },
         "tax": {
           "total": 15,
-          "exact_pct": 0.0,
-          "normalized_pct": 0.0
+          "exact_pct": 33.33,
+          "normalized_pct": 33.33
         },
         "total": {
           "total": 50,
-          "exact_pct": 44.0,
-          "normalized_pct": 44.0
+          "exact_pct": 48.0,
+          "normalized_pct": 48.0
         },
         "currency": {
           "total": 15,
@@ -485,12 +517,12 @@
         }
       },
       "line_items": {
-        "tp": 41,
-        "fp": 43,
-        "fn": 4,
-        "precision_pct": 48.81,
-        "recall_pct": 91.11,
-        "f1_pct": 63.57
+        "tp": 43,
+        "fp": 21,
+        "fn": 2,
+        "precision_pct": 67.19,
+        "recall_pct": 95.56,
+        "f1_pct": 78.9
       },
       "validation_flags": {
         "tp": 0,
@@ -507,13 +539,13 @@
       },
       "performance": {
         "total_pages": 50,
-        "wall_time_secs": 17.7,
-        "throughput_pages_per_min": 169.5,
-        "doc_p50_ms": 177.2,
-        "doc_p95_ms": 1286.5,
-        "doc_mean_ms": 352.4,
-        "page_p50_ms": 177.2,
-        "page_p95_ms": 1286.5
+        "wall_time_secs": 18.4,
+        "throughput_pages_per_min": 163.0,
+        "doc_p50_ms": 141.7,
+        "doc_p95_ms": 1579.6,
+        "doc_mean_ms": 364.3,
+        "page_p50_ms": 141.7,
+        "page_p95_ms": 1579.6
       },
       "by_format": {
         "heldout_erp_pdf": {
@@ -523,18 +555,18 @@
           "pages": 5,
           "field_exact_accuracy_pct": 25.0,
           "field_norm_accuracy_pct": 25.0,
-          "p50_ms": 111.9,
-          "p95_ms": 121.1
+          "p50_ms": 74.7,
+          "p95_ms": 101.6
         },
         "heldout_pos_png": {
           "docs": 5,
           "success": 5,
           "failed": 0,
           "pages": 5,
-          "field_exact_accuracy_pct": 62.5,
-          "field_norm_accuracy_pct": 62.5,
-          "p50_ms": 472.6,
-          "p95_ms": 622.6
+          "field_exact_accuracy_pct": 75.0,
+          "field_norm_accuracy_pct": 75.0,
+          "p50_ms": 392.0,
+          "p95_ms": 610.9
         },
         "heldout_skewed_pdf": {
           "docs": 5,
@@ -543,18 +575,18 @@
           "pages": 5,
           "field_exact_accuracy_pct": 35.0,
           "field_norm_accuracy_pct": 35.0,
-          "p50_ms": 1385.8,
-          "p95_ms": 1607.6
+          "p50_ms": 1720.3,
+          "p95_ms": 1989.3
         },
         "sroie_real_jpg": {
           "docs": 35,
           "success": 35,
           "failed": 0,
           "pages": 35,
-          "field_exact_accuracy_pct": 54.29,
-          "field_norm_accuracy_pct": 56.19,
-          "p50_ms": 157.5,
-          "p95_ms": 631.6
+          "field_exact_accuracy_pct": 56.19,
+          "field_norm_accuracy_pct": 58.1,
+          "p50_ms": 123.9,
+          "p95_ms": 620.3
         }
       },
       "failure_examples": [
@@ -567,12 +599,12 @@
           "predicted": "None"
         },
         {
-          "id": "sroie_003",
+          "id": "sroie_002",
           "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "total",
-          "expected": "436.20",
-          "predicted": "411.50"
+          "expected": "170.00",
+          "predicted": "None"
         },
         {
           "id": "sroie_004",
@@ -604,7 +636,7 @@
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "6.35",
-          "predicted": "6.00"
+          "predicted": "1.00"
         },
         {
           "id": "sroie_008",
@@ -620,7 +652,7 @@
           "format": "sroie_real_jpg",
           "field": "total",
           "expected": "7.95",
-          "predicted": "7.50"
+          "predicted": "4.00"
         },
         {
           "id": "sroie_010",
@@ -731,8 +763,8 @@
       "unexpected_failure_rate_pct": 0.0,
       "corrupt_files_tested": 0,
       "corrupt_files_cleanly_rejected": 0,
-      "overall_field_exact_pct": 93.78,
-      "overall_field_normalized_pct": 96.89,
+      "overall_field_exact_pct": 90.67,
+      "overall_field_normalized_pct": 92.89,
       "by_split_group": {
         "heldout_unseen_layouts": {
           "docs": 15,
@@ -746,8 +778,8 @@
           "docs": 35,
           "valid_ok": 35,
           "field_total": 105,
-          "field_exact_pct": 86.67,
-          "field_norm_pct": 93.33,
+          "field_exact_pct": 80.0,
+          "field_norm_pct": 84.76,
           "line_items_f1_pct": null
         }
       },
@@ -764,8 +796,8 @@
         },
         "supplier_name": {
           "total": 50,
-          "exact_pct": 80.0,
-          "normalized_pct": 94.0
+          "exact_pct": 68.0,
+          "normalized_pct": 78.0
         },
         "customer_name": {
           "total": 15,
@@ -784,8 +816,8 @@
         },
         "total": {
           "total": 50,
-          "exact_pct": 100.0,
-          "normalized_pct": 100.0
+          "exact_pct": 98.0,
+          "normalized_pct": 98.0
         },
         "currency": {
           "total": 15,
@@ -809,20 +841,20 @@
         "recall_pct": 0.0
       },
       "grounding": {
-        "non_null_values": 344,
-        "grounded_with_source_proof": 344,
+        "non_null_values": 339,
+        "grounded_with_source_proof": 339,
         "grounded_rate_pct": 100.0,
-        "ungrounded_rejections_to_null": 6
+        "ungrounded_rejections_to_null": 5
       },
       "performance": {
         "total_pages": 50,
-        "wall_time_secs": 291.63,
-        "throughput_pages_per_min": 10.3,
-        "doc_p50_ms": 4860.3,
-        "doc_p95_ms": 8917.7,
-        "doc_mean_ms": 5831.5,
-        "page_p50_ms": 4860.3,
-        "page_p95_ms": 8917.7
+        "wall_time_secs": 239.35,
+        "throughput_pages_per_min": 12.5,
+        "doc_p50_ms": 4262.4,
+        "doc_p95_ms": 9474.7,
+        "doc_mean_ms": 4785.0,
+        "page_p50_ms": 4262.4,
+        "page_p95_ms": 9474.7
       },
       "by_format": {
         "heldout_erp_pdf": {
@@ -832,8 +864,8 @@
           "pages": 5,
           "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 5681.1,
-          "p95_ms": 17981.8
+          "p50_ms": 3789.8,
+          "p95_ms": 4477.2
         },
         "heldout_pos_png": {
           "docs": 5,
@@ -842,8 +874,8 @@
           "pages": 5,
           "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 6961.1,
-          "p95_ms": 18728.7
+          "p50_ms": 6238.2,
+          "p95_ms": 6798.8
         },
         "heldout_skewed_pdf": {
           "docs": 5,
@@ -852,18 +884,18 @@
           "pages": 5,
           "field_exact_accuracy_pct": 100.0,
           "field_norm_accuracy_pct": 100.0,
-          "p50_ms": 6919.9,
-          "p95_ms": 8954.3
+          "p50_ms": 7298.7,
+          "p95_ms": 8319.4
         },
         "sroie_real_jpg": {
           "docs": 35,
           "success": 35,
           "failed": 0,
           "pages": 35,
-          "field_exact_accuracy_pct": 86.67,
-          "field_norm_accuracy_pct": 93.33,
-          "p50_ms": 4600.9,
-          "p95_ms": 6197.1
+          "field_exact_accuracy_pct": 80.0,
+          "field_norm_accuracy_pct": 84.76,
+          "p50_ms": 4078.5,
+          "p95_ms": 10486.0
         }
       },
       "failure_examples": [
@@ -876,12 +908,28 @@
           "predicted": "None"
         },
         {
+          "id": "sroie_004",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "PETRON BKT LANJAN SB",
+          "predicted": "ALSERKAM ENTERPRISE"
+        },
+        {
           "id": "sroie_005",
           "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "invoice_date",
           "expected": "2018-01-18",
           "predicted": "None"
+        },
+        {
+          "id": "sroie_007",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "total",
+          "expected": "6.35",
+          "predicted": "1.00"
         },
         {
           "id": "sroie_012",
@@ -900,12 +948,52 @@
           "predicted": "None"
         },
         {
+          "id": "sroie_016",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "TED HENG STATIONERY & BOOKS",
+          "predicted": "TEO HENG STATIONERY & BOOKS (001451537-M)"
+        },
+        {
+          "id": "sroie_017",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "TEO HENG STATIONERY & BOOKS",
+          "predicted": "TEO HENG STATIONERY & BOOKS (001451637-M)"
+        },
+        {
+          "id": "sroie_018",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "TEO HENG STATIONERY & BOOKS",
+          "predicted": "TEO HENG STATIONERY G BOOKS (001451637-M)"
+        },
+        {
+          "id": "sroie_021",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+          "predicted": "UNIHAKKA INTERNATIONAL SDN BHD 07 Mar 2018 18:22"
+        },
+        {
           "id": "sroie_022",
           "split_group": "real_world_sroie",
           "format": "sroie_real_jpg",
           "field": "supplier_name",
           "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
-          "predicted": "BAR WANG RICE@PERMAS JAYA"
+          "predicted": "UNIHAKKA INTERNATIONAL SDN BHD 13 Mar 2018 18:35"
+        },
+        {
+          "id": "sroie_024",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "YHM AEON TEBRAU CITY",
+          "predicted": "YHM Aeon Tebrau City S117, Second Floor, A03064"
         },
         {
           "id": "sroie_025",
@@ -922,6 +1010,22 @@
           "field": "invoice_date",
           "expected": "2019-03-03",
           "predicted": "None"
+        },
+        {
+          "id": "sroie_026",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+          "predicted": "UNIHAKKA INTERNATIONAL SDN BHD 26 Mar 2018 18:14"
+        },
+        {
+          "id": "sroie_030",
+          "split_group": "real_world_sroie",
+          "format": "sroie_real_jpg",
+          "field": "supplier_name",
+          "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+          "predicted": "UNIHAKKA INTERNATIONAL SDN BHD 20 Mar 2018 17:55"
         }
       ]
     }

@@ -755,7 +755,7 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
                 "",
                 (
                     f"Evaluated on the exact same **{g_slice['documents_evaluated']}-document hard slice** "
-                    "(all 35 real-world ICDAR 2019 SROIE thermal receipts + "
+                    "(first 35 real-world ICDAR 2019 SROIE thermal receipts + "
                     "15 held-out unseen layouts: 5 ERP + 5 POS + 5 heavily tilted scans):"
                 ),
                 "",
@@ -780,10 +780,76 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
             ]
         )
 
+    # Embed live Docker stress benchmarks & smart LLM cascade proof when present
+    s1000_path = RESULTS_DIR / "stress_1000_page.json"
+    s200_path = RESULTS_DIR / "stress_200_scanned.json"
+    cascade_path = RESULTS_DIR / "cascade_benchmark.json"
+    if s1000_path.is_file() or s200_path.is_file() or cascade_path.is_file():
+        lines.extend(["", "## 4. Stress & Scaling Benchmarks (Measured on Live Docker Stack)", ""])
+        lines.extend(
+            [
+                "| Benchmark | Document Type | Pages Processed | Split Invoices "
+                "| Throughput | Wall Time | Peak 5-Container RAM | Raw Proof |",
+                "|---|---|---:|---:|---:|---:|---:|---|",
+            ]
+        )
+        if s1000_path.is_file():
+            s1 = json.loads(s1000_path.read_text(encoding="utf-8"))
+            lines.append(
+                f"| **1,000 Digital Pages** | Digital PDF (text layer — no OCR) | "
+                f"{s1.get('processed_pages')}/{s1.get('total_pages')} ({s1.get('failed_pages')} failed) | "
+                f"{s1.get('split_invoices_detected')} | **{s1.get('throughput_pages_per_min')} digital pages/min** | "
+                f"{s1.get('wall_time_secs')} s | {s1.get('docker_peak_total_ram_mib')} MiB | "
+                f"`eval/results/stress_1000_page.json` |"
+            )
+        if s200_path.is_file():
+            s2 = json.loads(s200_path.read_text(encoding="utf-8"))
+            extrap = s2.get("extrapolation_1000_scanned_pages") or {}
+            lines.append(
+                f"| **200 Scanned OCR Pages** | Image-only PDF (100% RapidOCR CPU) | "
+                f"{s2.get('processed_pages')}/{s2.get('total_pages')} ({s2.get('failed_pages')} failed) | "
+                f"{s2.get('split_invoices_detected')} | **{s2.get('throughput_pages_per_min')} scanned pages/min** | "
+                f"{s2.get('wall_time_secs')} s | {s2.get('docker_peak_total_ram_mib')} MiB | "
+                f"`eval/results/stress_200_scanned.json` |"
+            )
+            lines.append("")
+            lines.append(
+                f"- **Extrapolation to 1,000 Scanned OCR Pages (clearly labelled linear estimate):** "
+                f"At the measured `{s2.get('throughput_pages_per_min')} scanned pages/min` on 2 CPU Celery workers, "
+                f"1,000 image-only scanned pages projects to **`{extrap.get('projected_minutes_at_2_workers')} min`** "
+                f"(or **`~{extrap.get('projected_minutes_at_8_workers')} min`** scaled horizontally to 8 CPU workers), "
+                f"with RAM staying bounded by `chunk_size={s2.get('chunk_size_pages')}`."
+            )
+        if cascade_path.is_file():
+            cb = json.loads(cascade_path.read_text(encoding="utf-8"))
+            al = cb.get("always_llm") or {}
+            sc = cb.get("smart_cascade") or {}
+            lines.extend(
+                [
+                    "",
+                    "### Smart LLM Cascade Efficiency (`eval/results/cascade_benchmark.json`)",
+                    "",
+                    (
+                        f"- **20-doc mixed batch** (10 clean digital PDFs + 5 held-out unseen "
+                        f"+ 5 real SROIE on `{cb.get('model')}`):"
+                    ),
+                    (
+                        f"  - `always_llm`: `{al.get('llm_calls_made')}/20` calls · "
+                        f"`{al.get('wall_time_secs')} s` · `{al.get('field_normalized_accuracy_pct')}%` norm acc."
+                    ),
+                    (
+                        f"  - `smart_cascade`: **`{sc.get('llm_calls_made')}/20` calls "
+                        f"(`{cb.get('api_calls_saved_pct')}%` API quota saved)** · "
+                        f"`{sc.get('wall_time_secs')} s` (**`{cb.get('speedup_factor')}x` speed-up**) · "
+                        f"`{sc.get('field_normalized_accuracy_pct')}%` norm acc."
+                    ),
+                ]
+            )
+
     lines.extend(
         [
             "",
-            "## 4. Honest Failure Analysis",
+            "## 5. Honest Failure Analysis",
             "",
             "Representative mismatches from `predictions_rules.jsonl` (unfiltered):",
             "",
@@ -804,22 +870,25 @@ def _write_markdown_report(payload: dict[str, Any]) -> None:
     lines.extend(
         [
             "",
-            "### Observed Weaknesses & Next Engineering Targets",
+            "### Observed Weaknesses & Production Improvement Path",
             (
                 "1. **Held-out unseen layouts & real-world SROIE thermal receipts (`rules_only`):** "
                 "Deterministic regexes naturally drop on unlabelled ERP headers (`Booked On:`, "
                 "`Settlement Balance`) and degraded thermal receipts; pairing rules with multimodal Gemini + "
-                "the strict whole-token grounding gate lifts accuracy substantially while blocking ungrounded "
-                "hallucinations."
+                "the strict whole-token grounding gate lifts hard-slice accuracy dramatically while blocking "
+                "ungrounded hallucinations."
             ),
             (
-                "2. **Line-item recall on rotated/noisy scans:** When RapidOCR misses a single line item row "
-                "on a skewed scan, `LINE_ITEMS_SUM_MISMATCH` flags the invoice for human review "
-                "(protecting financial integrity at the expense of extra review queue volume)."
+                "2. **Line-item recall on rotated/noisy scans:** When RapidOCR misses a line item row "
+                "on a heavily tilted scan, ProofDesk emits a non-blocking `LINE_ITEMS_SUM_MISMATCH` warning "
+                "when header totals reconcile cleanly, and escalates to an `error` only when line items exceed "
+                "the subtotal/total or header math disagrees."
             ),
             (
-                "3. **1,000-page PDF stress benchmark:** Scheduled for Gate 3 with Celery page-level "
-                "parallel fan-out workers inside Docker."
+                "3. **OCR faint-date visibility:** On degraded thermal receipts where RapidOCR drops a faded "
+                "printed date, multimodal Gemini can read the image visually, but the strict text-grounding gate "
+                "conservatively forces the field to `null` (`UNGROUNDED_FIELD`) rather than trusting an "
+                "uncorroborated value — routing it safely to human review."
             ),
             "",
         ]
@@ -884,9 +953,9 @@ def main() -> None:
     gemini_comparison = None
     settings = get_settings()
     if settings.gemini_api_key.strip() and os.environ.get("PROOFDESK_SKIP_GEMINI_EVAL") != "1":
-        # Hard slice: ALL 35 real-world SROIE receipts + 15 held-out unseen docs (5 of each layout) = 50 docs
+        # Hard slice: 35 real-world SROIE receipts + 15 held-out unseen docs (5 of each layout) = 50 docs
         slice_docs = [
-            *[d for d in docs if d["format"] == "sroie_real_jpg"],
+            *[d for d in docs if d["format"] == "sroie_real_jpg"][:35],
             *[d for d in docs if d["format"] == "heldout_erp_pdf"][:5],
             *[d for d in docs if d["format"] == "heldout_pos_png"][:5],
             *[d for d in docs if d["format"] == "heldout_skewed_pdf"][:5],

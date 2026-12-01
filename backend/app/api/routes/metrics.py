@@ -106,4 +106,5 @@ def get_metrics(
         },
         "evaluation": _find_eval_file("latest_eval.json"),
         "stress_1000_page": _find_eval_file("stress_1000_page.json"),
+        "stress_200_scanned": _find_eval_file("stress_200_scanned.json"),
     }

@@ -15,6 +15,7 @@ interface UploadResultItem {
   failure_reason?: string | null;
   idempotent_reuse?: boolean;
   async_fanout?: boolean;
+  queued?: boolean;
 }
 
 interface LiveJobProgress {
@@ -108,6 +109,24 @@ export default function UploadPage() {
           };
         });
         if (d.done || isDoneEvent) {
+          const docIds: string[] = Array.isArray(d.document_ids)
+            ? d.document_ids
+            : d.first_document_id || d.document_id
+              ? [String(d.first_document_id || d.document_id)]
+              : [];
+          setResults((prev) =>
+            prev.map((item) =>
+              item.job_id === jobId
+                ? {
+                    ...item,
+                    status: d.status || "succeeded",
+                    document_ids: docIds.length > 0 ? docIds : item.document_ids,
+                    failure_reason: d.error_message || item.failure_reason,
+                    queued: false,
+                  }
+                : item
+            )
+          );
           es.close();
         }
       } catch {
@@ -145,13 +164,16 @@ export default function UploadPage() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.detail || `Upload failed (HTTP ${res.status})`);
       }
-      const data = (await res.json()) as { count: number; results: UploadResultItem[] };
+      const data = (await res.json()) as { count: number; job_ids?: string[]; results: UploadResultItem[] };
       setResults((prev) => [...data.results, ...prev]);
       setSelectedFiles([]);
 
       for (const item of data.results) {
-        if (item.async_fanout && item.job_id) {
-          subscribeJobSSE(item.job_id, item.filename, item.total_pages || 0);
+        const shouldTrackSSE =
+          Boolean(item.job_id) &&
+          (item.queued || item.async_fanout || item.status === "queued" || item.status === "running");
+        if (shouldTrackSSE && item.job_id) {
+          subscribeJobSSE(item.job_id, item.filename, item.total_pages || 1);
         }
       }
     } catch (err) {
@@ -168,7 +190,7 @@ export default function UploadPage() {
           <p className="font-mono text-xs uppercase tracking-wider text-muted">Document Ingestion</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Upload &amp; Process</h1>
           <p className="mt-1 text-sm text-muted">
-            Drop invoices, receipts, multi-invoice PDFs, or Excel/CSV ledgers. Large PDFs automatically fan out across Celery workers with live SSE page progress.
+            Drop invoices, receipts, multi-invoice PDFs, or Excel/CSV ledgers. Every upload returns <code className="font-mono">202 Accepted</code> immediately, queues to Celery workers, and streams live SSE progress (large PDFs auto fan-out by page chunk).
           </p>
         </div>
         <Link
@@ -253,7 +275,7 @@ export default function UploadPage() {
               onChange={(e) => setAsyncMode(e.target.checked)}
               className="rounded border-border text-cobalt focus:ring-cobalt"
             />
-            <span>Force Celery page fan-out + SSE progress (auto for 12+ page PDFs)</span>
+            <span>Force multi-chunk PDF page fan-out even for small PDFs (auto for 12+ page PDFs)</span>
           </label>
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
@@ -317,10 +339,10 @@ export default function UploadPage() {
         )}
       </div>
 
-      {/* Live SSE Per-Page Fan-Out Progress Cards */}
+      {/* Live SSE Background Worker Progress Cards */}
       {Object.values(liveJobs).length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold">Live Celery Page Fan-Out Progress (SSE)</h2>
+          <h2 className="text-sm font-semibold">Live Background Worker Progress (SSE)</h2>
           {Object.values(liveJobs).map((job) => (
             <div key={job.job_id} className="rounded-xl border border-border bg-surface p-4 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

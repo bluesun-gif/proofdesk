@@ -267,6 +267,8 @@ def main() -> None:
 
     report = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "document_type": "digital_text_layer_no_ocr",
+        "label": "1,000 Digital Pages (Multi-Invoice PDF, Text Layer — No OCR)",
         "target_url": base_url,
         "pdf": pdf_meta,
         "job_id": job_id,

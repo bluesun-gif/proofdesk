@@ -116,7 +116,7 @@ def seeded_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 headers=headers,
                 files=[("files", (fname, _make_pdf(lines), "application/pdf"))],
             )
-            assert resp.status_code == 201
+            assert resp.status_code == 202
             doc_ids.append(resp.json()["results"][0]["document_ids"][0])
 
         yield client, headers, doc_ids

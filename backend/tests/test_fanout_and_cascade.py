@@ -434,7 +434,7 @@ def test_fanout_corrupt_pdf_preflight_and_sse_events_and_lazy_page_render(
             headers=headers,
             files=[("files", ("bad_async.pdf", b"%PDF-1.7\nbroken", "application/pdf"))],
         )
-        assert bad.status_code == 201
+        assert bad.status_code == 202
         assert bad.json()["results"][0]["status"] == "failed"
 
         # 2. Valid PDF via async_mode=true -> inline fan-out on SQLite -> SSE replays snapshot/progress/done
@@ -455,7 +455,7 @@ def test_fanout_corrupt_pdf_preflight_and_sse_events_and_lazy_page_render(
             headers=headers,
             files=[("files", ("good_sse.pdf", good_pdf, "application/pdf"))],
         )
-        assert ok.status_code == 201
+        assert ok.status_code == 202
         res0 = ok.json()["results"][0]
         job_id = res0["job_id"]
         doc_id = res0["document_ids"][0]
