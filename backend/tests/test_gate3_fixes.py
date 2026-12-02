@@ -327,5 +327,19 @@ def test_manual_correction_only_marks_edited_fields_as_manual(
             hist = client.get(f"/api/v1/documents/{doc_id}/extraction").json()
             assert len(hist["corrections"]) == 1
             assert list(hist["corrections"][0]["changes"].keys()) == ["total"]
+
+            # PATCH with no recognised editable fields MUST return 422 and NOT create an empty version
+            for bad_payload in ({}, {"reason": "no fields"}, {"unknown_field": "abc", "reason": "typo"}):
+                bad_resp = client.patch(
+                    f"/api/v1/documents/{doc_id}/extraction",
+                    headers={"X-API-Key": API_KEY},
+                    json=bad_payload,
+                )
+                assert bad_resp.status_code == 422, f"Expected 422 for {bad_payload}, got {bad_resp.status_code}"
+
+            hist_after = client.get(f"/api/v1/documents/{doc_id}/extraction").json()
+            assert hist_after["current"]["version"] == 2
+            assert len(hist_after["versions"]) == 2
+            assert len(hist_after["corrections"]) == 1
     finally:
         test_engine.dispose()

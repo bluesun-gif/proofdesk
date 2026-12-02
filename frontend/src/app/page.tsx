@@ -42,6 +42,7 @@ export default function DashboardPage() {
   }, [loadAll]);
 
   const op = metrics?.operational;
+  const initialLoading = loading && !metrics;
 
   return (
     <div className="space-y-6">
@@ -67,7 +68,7 @@ export default function DashboardPage() {
             href="/documents?status=needs_review"
             className="rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-well transition"
           >
-            Review Queue ({op?.needs_review_count ?? 0})
+            Review Queue{initialLoading ? "" : ` (${op?.needs_review_count ?? 0})`}
           </Link>
           <Link
             href="/reconcile"
@@ -93,60 +94,70 @@ export default function DashboardPage() {
 
       {/* Primary KPI Grid */}
       <section aria-label="Operational KPIs" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          {
-            label: "Total Documents",
-            value: loading ? "…" : String(op?.total_documents ?? 0),
-            sub: `${op?.processed_today ?? 0} today`,
-            tone: "text-ink",
-          },
-          {
-            label: "Extracted",
-            value: loading ? "…" : String(op?.extracted_count ?? 0),
-            sub: `${op?.approved_count ?? 0} approved`,
-            tone: "text-emerald-700 dark:text-emerald-400",
-          },
-          {
-            label: "Needs Review",
-            value: loading ? "…" : String(op?.needs_review_count ?? 0),
-            sub: `${op?.open_issues_count ?? 0} open issues`,
-            tone: (op?.needs_review_count ?? 0) > 0 ? "text-amber-700 dark:text-amber-400" : "text-ink",
-          },
-          {
-            label: "Failure Rate",
-            value: loading ? "…" : `${op?.failure_rate_pct ?? 0}%`,
-            sub: `${op?.failed_count ?? 0} failed`,
-            tone: (op?.failed_count ?? 0) > 0 ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400",
-          },
-          {
-            label: "Avg Confidence",
-            value:
-              loading
-                ? "…"
-                : op?.avg_confidence != null
-                  ? `${(op.avg_confidence * 100).toFixed(1)}%`
-                  : "—",
-            sub: "grounded fields",
-            tone: "text-cobalt",
-          },
-          {
-            label: "Reconciliations",
-            value: loading ? "…" : String(op?.total_reconciliations ?? 0),
-            sub: "PDF / Excel / CSV",
-            tone: "text-ink",
-          },
-        ].map((kpi) => (
-          <div
-            key={kpi.label}
-            className="rounded-xl border border-border bg-surface p-4 shadow-sm"
-          >
-            <p className="text-xs font-medium text-muted">{kpi.label}</p>
-            <p className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums ${kpi.tone}`}>
-              {kpi.value}
-            </p>
-            <p className="mt-1 text-[11px] text-muted">{kpi.sub}</p>
-          </div>
-        ))}
+        {initialLoading
+          ? Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={`kpi-skel-${idx}`}
+                className="rounded-xl border border-border bg-surface p-4 shadow-sm animate-pulse"
+                aria-busy="true"
+              >
+                <div className="h-3 w-20 rounded bg-well" />
+                <div className="mt-3 h-7 w-14 rounded bg-well" />
+                <div className="mt-2.5 h-2.5 w-24 rounded bg-well" />
+              </div>
+            ))
+          : [
+              {
+                label: "Total Documents",
+                value: String(op?.total_documents ?? 0),
+                sub: `${op?.processed_today ?? 0} today`,
+                tone: "text-ink",
+              },
+              {
+                label: "Extracted",
+                value: String(op?.extracted_count ?? 0),
+                sub: `${op?.approved_count ?? 0} approved`,
+                tone: "text-emerald-700 dark:text-emerald-400",
+              },
+              {
+                label: "Needs Review",
+                value: String(op?.needs_review_count ?? 0),
+                sub: `${op?.open_issues_count ?? 0} open issues`,
+                tone: (op?.needs_review_count ?? 0) > 0 ? "text-amber-700 dark:text-amber-400" : "text-ink",
+              },
+              {
+                label: "Failure Rate",
+                value: `${op?.failure_rate_pct ?? 0}%`,
+                sub: `${op?.failed_count ?? 0} failed`,
+                tone:
+                  (op?.failed_count ?? 0) > 0
+                    ? "text-red-700 dark:text-red-400"
+                    : "text-emerald-700 dark:text-emerald-400",
+              },
+              {
+                label: "Avg Confidence",
+                value: op?.avg_confidence != null ? `${(op.avg_confidence * 100).toFixed(1)}%` : "—",
+                sub: "grounded fields",
+                tone: "text-cobalt",
+              },
+              {
+                label: "Reconciliations",
+                value: String(op?.total_reconciliations ?? 0),
+                sub: "PDF / Excel / CSV",
+                tone: "text-ink",
+              },
+            ].map((kpi) => (
+              <div
+                key={kpi.label}
+                className="rounded-xl border border-border bg-surface p-4 shadow-sm"
+              >
+                <p className="text-xs font-medium text-muted">{kpi.label}</p>
+                <p className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums ${kpi.tone}`}>
+                  {kpi.value}
+                </p>
+                <p className="mt-1 text-[11px] text-muted">{kpi.sub}</p>
+              </div>
+            ))}
       </section>
 
       {/* Two-column layout: Recent Documents + Live System Readiness */}
@@ -163,7 +174,29 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {recentDocs.length === 0 ? (
+          {initialLoading ? (
+            <div className="divide-y divide-border" aria-busy="true" aria-label="Loading recent documents">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={`doc-skel-${idx}`}
+                  className="flex flex-col gap-2 px-4 py-3.5 sm:px-5 sm:flex-row sm:items-center sm:justify-between animate-pulse"
+                >
+                  <div className="space-y-2 flex-1">
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-10 rounded bg-well" />
+                      <div className="h-4 w-36 rounded bg-well" />
+                      <div className="h-4 w-20 rounded-full bg-well" />
+                    </div>
+                    <div className="h-3 w-56 rounded bg-well" />
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="h-5 w-20 rounded bg-well" />
+                    <div className="h-4 w-14 rounded bg-well" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : recentDocs.length === 0 ? (
             <div className="p-8 text-center">
               <p className="text-sm text-muted">No documents ingested yet.</p>
               <Link
@@ -263,7 +296,20 @@ export default function DashboardPage() {
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-muted">Connecting to /healthz…</p>
+                <div className="space-y-2 animate-pulse" aria-busy="true" aria-label="Checking infrastructure services">
+                  {Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={`svc-skel-${idx}`}
+                      className="flex items-center justify-between rounded-lg border border-border bg-well/40 px-3 py-2.5"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="h-3 w-16 rounded bg-well" />
+                        <div className="h-2.5 w-32 rounded bg-well" />
+                      </div>
+                      <div className="h-4 w-10 rounded-full bg-well" />
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>

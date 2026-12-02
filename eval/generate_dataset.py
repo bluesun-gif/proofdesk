@@ -313,7 +313,7 @@ def _spec_to_lines(spec: dict[str, Any]) -> list[str]:
     elif layout == "heldout_erp_statement":
         # Unseen ERP billing statement layout: non-standard labels, unlabelled header, x / = syntax
         lines.append(f"{gt['supplier_name']}   |   COMMERCIAL BILLING STATEMENT")
-        lines.append("108 Industrial Way, Suite 4B   Tel: +44 20 7946 0192")
+        lines.append("108 Industrial Way, Suite 4B   Tel: +000 0000-0000")
         lines.append(f"Reference / Folio: {gt['invoice_number']}    Booked On: {dt_disp}")
         lines.append(f"Account Holder: {gt['customer_name']}")
         lines.append("------------------------------------------------------------")
@@ -334,7 +334,7 @@ def _spec_to_lines(spec: dict[str, Any]) -> list[str]:
         lines.append(f"{gt['supplier_name']} SDN BHD")
         lines.append("CO. REG NO: (65351-M)   GST ID: 0019283746")
         lines.append("LOT 14, JALAN SULTAN, 81750 JOHOR")
-        lines.append("TEL: 07-388 2218   FAX: 07-388 8218")
+        lines.append("TEL: +000 0000-0001   FAX: +000 0000-0002")
         lines.append("TAX INVOICE")
         lines.append(f"DOC NO: {gt['invoice_number']}   CASHIER: AHMAD")
         lines.append(f"TXN DATE: {dt_disp} 14:22:09")

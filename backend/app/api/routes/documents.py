@@ -426,6 +426,15 @@ def patch_document_extraction(
 ) -> dict[str, Any]:
     patch_dict = body.model_dump(exclude_unset=True)
     reason = patch_dict.pop("reason", None)
+    if not patch_dict:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "No recognised editable extraction fields provided. Supply at least one of: "
+                "invoice_number, invoice_date, supplier_name, customer_name, subtotal, tax, "
+                "total, currency, or line_items."
+            ),
+        )
     try:
         doc, new_ext, correction, _issues = apply_manual_correction(
             db,
