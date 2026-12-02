@@ -260,7 +260,7 @@ function DocumentsQueueContent() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${statusBadgeClass(
                           doc.status
@@ -268,6 +268,11 @@ function DocumentsQueueContent() {
                       >
                         {doc.status}
                       </span>
+                      {doc.not_an_invoice && (
+                        <span className="inline-flex rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-800 dark:text-rose-300">
+                          Not an invoice
+                        </span>
+                      )}
                       {doc.open_issues_count > 0 && (
                         <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
                           {doc.open_issues_count}!
@@ -311,12 +316,19 @@ function DocumentsQueueContent() {
                 <span className="font-mono text-xs font-semibold text-ink truncate">
                   {doc.invoice_number || doc.filename}
                 </span>
-                <span className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${statusBadgeClass(doc.status)}`}>
-                  {doc.status}
-                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  {doc.not_an_invoice && (
+                    <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-800 dark:text-rose-300">
+                      Not an invoice
+                    </span>
+                  )}
+                  <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${statusBadgeClass(doc.status)}`}>
+                    {doc.status}
+                  </span>
+                </div>
               </div>
               <p className="text-xs text-muted truncate">
-                {doc.supplier_name || "Unknown supplier"} · {shortMime(doc.detected_mime)}
+                {doc.not_an_invoice ? "Not an invoice or receipt" : doc.supplier_name || "Unknown supplier"} · {shortMime(doc.detected_mime)}
               </p>
               <div className="flex items-center justify-between text-xs pt-1 border-t border-border/60">
                 <span className="font-mono text-muted">{doc.invoice_date || "—"}</span>

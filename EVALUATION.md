@@ -15,7 +15,7 @@
 
 | Dataset Split | Docs | Evaluated Fields | Exact Match | Normalised Match | Line-Item F1 |
 |---|---:|---:|---:|---:|---:|
-| `heldout_unseen_layouts` | 30 | 240 | 45.0% | **45.0%** | 75.34% |
+| `heldout_unseen_layouts` | 30 | 240 | 45.0% | **45.0%** | 78.87% |
 | `in_distribution_synthetic` | 140 | 1276 | 100.0% | **100.0%** | 89.3% |
 | `real_world_sroie` | 105 | 315 | 58.41% | **61.59%** | — |
 
@@ -27,12 +27,12 @@
 | Unexpected Failure Rate | **0.0%** |
 | Corrupt / Encrypted / Empty / Wrong-Type Cleanly Rejected | **10 / 10** (100% worker survival) |
 | Overall Scalar Field Accuracy (Normalised / Exact) | **86.18%** / 85.64% |
-| Line-Item Extraction (Precision / Recall / F1) | **91.12%** / **82.23%** / **86.45%** |
+| Line-Item Extraction (Precision / Recall / F1) | **92.91%** / **82.23%** / **87.25%** |
 | Validation Flag Detection (In-Dist Precision / Recall) | **100.0%** / **100.0%** |
-| Source Grounding Coverage (Non-Null Values Proven) | **100.0%** (1898/1898) |
-| Latency per Document (p50 / p95) | **4919.7 ms** / **11993.9 ms** |
-| Latency per Page (p50 / p95) | **4740.8 ms** / **11993.9 ms** |
-| Throughput | **14.2 pages/min** (295 pages in 1244.11 s) |
+| Source Grounding Coverage (Non-Null Values Proven) | **100.0%** (1897/1897) |
+| Latency per Document (p50 / p95) | **3418.4 ms** / **6659.5 ms** |
+| Latency per Page (p50 / p95) | **3391.1 ms** / **6191.8 ms** |
+| Throughput | **22.8 pages/min** (295 pages in 775.25 s) |
 
 ### Per-Field Accuracy (`rules_only`, All Splits Combined)
 
@@ -51,21 +51,21 @@
 
 | Format | Docs | Succeeded | Failed | Exact Acc | Normalised Acc | p50 Latency | p95 Latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `corrupt_or_invalid` | 10 | 0 | 10 | — | — | 0.2 ms | 33.5 ms |
-| `csv` | 13 | 13 | 0 | 100.0% | 100.0% | 32.9 ms | 64.0 ms |
-| `heldout_erp_pdf` | 10 | 10 | 0 | 25.0% | 25.0% | 87.9 ms | 111.2 ms |
-| `heldout_pos_png` | 10 | 10 | 0 | 75.0% | 75.0% | 5053.9 ms | 6557.6 ms |
-| `heldout_skewed_pdf` | 10 | 10 | 0 | 35.0% | 35.0% | 5737.6 ms | 7489.2 ms |
-| `jpg` | 12 | 12 | 0 | 100.0% | 100.0% | 4017.8 ms | 6760.1 ms |
-| `pdf_digital` | 30 | 30 | 0 | 100.0% | 100.0% | 159.2 ms | 362.1 ms |
-| `pdf_multi_invoice` | 5 | 5 | 0 | 100.0% | 100.0% | 415.9 ms | 653.7 ms |
-| `pdf_scanned` | 15 | 15 | 0 | 100.0% | 100.0% | 7431.3 ms | 21710.9 ms |
-| `png` | 12 | 12 | 0 | 100.0% | 100.0% | 4180.8 ms | 7062.1 ms |
-| `sroie_real_jpg` | 105 | 105 | 0 | 58.41% | 61.59% | 6916.3 ms | 12872.1 ms |
-| `tiff_multiframe` | 8 | 8 | 0 | 100.0% | 100.0% | 7808.4 ms | 8542.8 ms |
-| `validation_trap` | 15 | 15 | 0 | 100.0% | 100.0% | 48.6 ms | 63.2 ms |
-| `xls` | 8 | 8 | 0 | 100.0% | 100.0% | 11.5 ms | 14.9 ms |
-| `xlsx` | 12 | 12 | 0 | 100.0% | 100.0% | 39.8 ms | 80.8 ms |
+| `corrupt_or_invalid` | 10 | 0 | 10 | — | — | 0.2 ms | 9.5 ms |
+| `csv` | 13 | 13 | 0 | 100.0% | 100.0% | 27.2 ms | 60.7 ms |
+| `heldout_erp_pdf` | 10 | 10 | 0 | 25.0% | 25.0% | 80.5 ms | 166.2 ms |
+| `heldout_pos_png` | 10 | 10 | 0 | 75.0% | 75.0% | 4487.7 ms | 5623.3 ms |
+| `heldout_skewed_pdf` | 10 | 10 | 0 | 35.0% | 35.0% | 6346.6 ms | 7045.2 ms |
+| `jpg` | 12 | 12 | 0 | 100.0% | 100.0% | 2623.8 ms | 3281.6 ms |
+| `pdf_digital` | 30 | 30 | 0 | 100.0% | 100.0% | 20.2 ms | 23.6 ms |
+| `pdf_multi_invoice` | 5 | 5 | 0 | 100.0% | 100.0% | 72.0 ms | 104.6 ms |
+| `pdf_scanned` | 15 | 15 | 0 | 100.0% | 100.0% | 4050.6 ms | 4945.2 ms |
+| `png` | 12 | 12 | 0 | 100.0% | 100.0% | 2815.8 ms | 3490.8 ms |
+| `sroie_real_jpg` | 105 | 105 | 0 | 58.41% | 61.59% | 4382.2 ms | 6324.0 ms |
+| `tiff_multiframe` | 8 | 8 | 0 | 100.0% | 100.0% | 7232.8 ms | 8165.2 ms |
+| `validation_trap` | 15 | 15 | 0 | 100.0% | 100.0% | 61.6 ms | 99.2 ms |
+| `xls` | 8 | 8 | 0 | 100.0% | 100.0% | 6.9 ms | 14.1 ms |
+| `xlsx` | 12 | 12 | 0 | 100.0% | 100.0% | 40.4 ms | 62.2 ms |
 
 ## 3. Hard-Slice Comparison — `rules_only` vs Hybrid `gemini` (`gemini-3.1-flash-lite`)
 
@@ -73,11 +73,11 @@ Evaluated on the exact same **50-document hard slice** (first 35 real-world ICDA
 
 | Metric | `rules_only` (Offline, $0) | `gemini` Hybrid + Grounding Gate | Delta |
 |---|---:|---:|---:|
-| Overall Hard-Slice Field Accuracy (Normalised) | 51.11% | **92.89%** | +41.78% |
-| Real-World SROIE Receipts (35 docs) | 58.1% | **84.76%** | — |
-| Held-Out Unseen Layouts (15 docs) | 45.0% | **100.0%** | — |
-| Grounding Coverage | 100.0% | **100.0%** (5 ungrounded blocked to null) | — |
-| p50 Latency / Document | 141.7 ms | 4262.4 ms | — |
+| Overall Hard-Slice Field Accuracy (Normalised) | 51.11% | **88.44%** | +37.33% |
+| Real-World SROIE Receipts (35 docs) | 58.1% | **80.95%** | — |
+| Held-Out Unseen Layouts (15 docs) | 45.0% | **95.0%** | — |
+| Grounding Coverage | 100.0% | **100.0%** (4 ungrounded blocked to null) | — |
+| p50 Latency / Document | 90.1 ms | 7530.6 ms | — |
 
 ## 4. Stress & Scaling Benchmarks (Measured on Live Docker Stack)
 

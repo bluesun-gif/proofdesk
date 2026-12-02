@@ -229,9 +229,14 @@ export default function DashboardPage() {
                       >
                         {doc.status}
                       </span>
+                      {doc.not_an_invoice && (
+                        <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-800 dark:text-rose-300">
+                          Not an invoice
+                        </span>
+                      )}
                     </div>
                     <p className="mt-0.5 text-xs text-muted truncate">
-                      {doc.supplier_name || "Unknown supplier"} · {doc.filename}
+                      {doc.not_an_invoice ? "Not an invoice or receipt" : doc.supplier_name || "Unknown supplier"} · {doc.filename}
                       {doc.invoice_date ? ` · ${doc.invoice_date}` : ""}
                     </p>
                   </div>

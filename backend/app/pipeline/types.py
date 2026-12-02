@@ -120,6 +120,9 @@ class InvoiceExtractionResult(BaseModel):
     llm_model: str | None = None
     cascade_used_llm: bool = False
     cascade_reason: str | None = None
+    document_type: Literal["invoice", "receipt", "other"] = "invoice"
+    document_type_confidence: float = 1.0
+    document_type_signals: list[str] = Field(default_factory=list)
 
     def scalar_fields(self) -> dict[str, ExtractedField]:
         return {

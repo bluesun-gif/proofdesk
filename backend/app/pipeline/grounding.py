@@ -244,6 +244,66 @@ def _ground_currency_value(
     return None, 0.0
 
 
+_STRUCTURED_LABEL_PREFIX_RE = re.compile(
+    r"^\s*(?:from|supplier|vendor|seller|merchant|company|bill\s*to|billed\s*to|sold\s*to|"
+    r"ship\s*to|customer|client|buyer|account\s*holder|invoice\s*(?:no\.?|number|#|date)|"
+    r"inv\.?\s*(?:no\.?|#)|receipt\s*(?:no\.?|#)|doc\s*no|ref(?:erence)?\s*(?:code|/)|"
+    r"date|dated|issue\s*date|txn\s*date|subtotal|sub\s*-\s*total|tax|vat|gst|"
+    r"total|grand\s*total|amount\s*due|balance\s*due|currency|curr\.?)\s*[:#\-]",
+    re.IGNORECASE,
+)
+
+_PROSE_FUNCTION_WORDS = {
+    "the",
+    "and",
+    "that",
+    "which",
+    "where",
+    "with",
+    "into",
+    "from",
+    "this",
+    "for",
+    "are",
+    "will",
+    "should",
+    "must",
+    "without",
+    "including",
+    "between",
+    "through",
+    "manually",
+    "automatically",
+    "employees",
+    "extract",
+    "verify",
+    "enter",
+    "information",
+}
+
+
+def _is_prose_snippet(snippet: str | None) -> bool:
+    """Detect when a grounded snippet is a narrative prose sentence rather than a header/label/table line."""
+    if not snippet:
+        return False
+    s = snippet.strip()
+    words = s.split()
+    if len(words) <= 6:
+        return False
+    if _STRUCTURED_LABEL_PREFIX_RE.match(s) and len(words) <= 12:
+        return False
+    # Tabular / monetary lines (e.g. line items or summary rows) are structured, not prose
+    if re.search(r"\b\d[\d,]*[.,]\d{2}\b", s) and len(words) <= 14:
+        return False
+    lower_words = [w.strip(".,;:()[]{}\"'").lower() for w in words]
+    fn_hits = sum(1 for w in lower_words if w in _PROSE_FUNCTION_WORDS)
+    if len(words) >= 10 and not _STRUCTURED_LABEL_PREFIX_RE.match(s):
+        return True
+    if fn_hits >= 3 and not _STRUCTURED_LABEL_PREFIX_RE.match(s):
+        return True
+    return False
+
+
 def _ground_string_value(
     target: str,
     pages: list[ParsedPage],
@@ -256,11 +316,13 @@ def _ground_string_value(
     compact_target = norm_target.replace(" ", "")
     target_tokens = norm_target.split()
 
+    prose_fallback: tuple[FieldSource, float] | None = None
+
     for page in pages:
         if page.status != "ok":
             continue
 
-        # 1. Exact normalised substring match on a line
+        # 1. Exact normalised substring match on a line — prefer non-prose / structured lines first
         for ln in page.text.splitlines():
             ln_norm = normalize_text(ln)
             if not ln_norm:
@@ -269,7 +331,11 @@ def _ground_string_value(
                 matched_boxes = _locate_boxes_for_tokens(page.words, target_tokens, compact_target)
                 bbox = _union_bbox(matched_boxes)
                 conf = _mean_ocr_conf(matched_boxes, page.ocr_confidence or 0.95)
-                return FieldSource(page=page.page_number, bbox=bbox, snippet=ln.strip()[:240]), conf
+                src = FieldSource(page=page.page_number, bbox=bbox, snippet=ln.strip()[:240])
+                if not _is_prose_snippet(src.snippet):
+                    return src, conf
+                if prose_fallback is None:
+                    prose_fallback = (src, conf)
 
         # 2. High-threshold fuzzy match on multi-character names/IDs (handles OCR 0/O, l/1 noise)
         if len(norm_target) >= 4:
@@ -287,10 +353,15 @@ def _ground_string_value(
                 matched_boxes = _locate_boxes_for_tokens(page.words, target_tokens, compact_target)
                 bbox = _union_bbox(matched_boxes)
                 ocr_c = _mean_ocr_conf(matched_boxes, page.ocr_confidence or 0.88)
-                return (
-                    FieldSource(page=page.page_number, bbox=bbox, snippet=best_line[:240]),
-                    ocr_c * (best_score / 100.0),
-                )
+                src = FieldSource(page=page.page_number, bbox=bbox, snippet=best_line[:240])
+                conf = ocr_c * (best_score / 100.0)
+                if not _is_prose_snippet(src.snippet):
+                    return src, conf
+                if prose_fallback is None:
+                    prose_fallback = (src, conf)
+
+    if prose_fallback is not None:
+        return prose_fallback
 
     return None, 0.0
 
@@ -356,7 +427,13 @@ def ground_extraction(
     agreement = method_agreement or {}
     full_text = "\n".join(p.text for p in pages if p.status == "ok" and p.text)
 
-    def _calibrate_confidence(base_ocr: float, agreed: bool, field_method: str, is_ambig: bool) -> float:
+    def _calibrate_confidence(
+        base_ocr: float,
+        agreed: bool,
+        field_method: str,
+        is_ambig: bool,
+        prose_only: bool = False,
+    ) -> float:
         score = max(0.0, min(1.0, base_ocr))
         if agreed and field_method == "both":
             score = min(0.99, score * 0.55 + 0.44)
@@ -366,6 +443,9 @@ def ground_extraction(
             score = min(0.94, score * 0.92)
         if is_ambig:
             score = min(score, 0.72)
+        if prose_only:
+            # A value that only appeared inside narrative prose must never show high confidence
+            score = min(score, 0.45)
         return round(score, 4)
 
     def _verify_scalar(name: str, field: ExtractedField) -> ExtractedField:
@@ -400,11 +480,13 @@ def ground_extraction(
                 ),
             )
 
+        prose_only = _is_prose_snippet(src.snippet)
         calibrated = _calibrate_confidence(
             base_ocr=ground_conf,
             agreed=agreement.get(name, False),
             field_method=field.method,
             is_ambig=field.currency_ambiguous,
+            prose_only=prose_only,
         )
         return ExtractedField(
             value=field.value,
@@ -488,4 +570,7 @@ def ground_extraction(
         overall_confidence=overall,
         extraction_mode=result.extraction_mode,
         llm_model=result.llm_model,
+        document_type=result.document_type,
+        document_type_confidence=result.document_type_confidence,
+        document_type_signals=result.document_type_signals,
     )

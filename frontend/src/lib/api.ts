@@ -42,6 +42,8 @@ export interface ExtractionPayload {
   version: number;
   is_current: boolean;
   overall_confidence: number | null;
+  document_type?: "invoice" | "receipt" | "other";
+  not_an_invoice?: boolean;
   created_by: string;
   created_at: string;
   fields: Record<string, FieldMeta>;
@@ -71,6 +73,8 @@ export interface DocumentSummary {
   status: string;
   failure_reason: string | null;
   extraction_mode: string;
+  document_type?: "invoice" | "receipt" | "other";
+  not_an_invoice?: boolean;
   open_issues_count: number;
   invoice_number: string | null;
   invoice_date: string | null;
@@ -93,6 +97,8 @@ export interface DocumentDetail {
   status: string;
   failure_reason: string | null;
   extraction_mode: string;
+  document_type?: "invoice" | "receipt" | "other";
+  not_an_invoice?: boolean;
   created_at: string;
   updated_at: string;
   job: {

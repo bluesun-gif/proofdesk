@@ -9,8 +9,8 @@ All results below come from **real, locally executed runs** against the committe
 | Suite / Check | Environment | Command | Result | Duration |
 | :--- | :--- | :--- | :--- | ---: |
 | **Backend Linter** | Windows Host (Python 3.13.5) | `ruff check app tests ../eval` | **0 errors** (`All checks passed!`) | < 1 s |
-| **Backend Unit & Integration Suite** | Windows Host (Python 3.13.5, SQLite isolated) | `pytest -q --tb=short` | **101 passed, 0 failed** | 39.65 s |
-| **Backend Container Suite** | Linux Docker `proofdesk-api` (Python 3.12) | `docker exec proofdesk-api pytest -q --tb=short` | **100 passed, 1 skipped\*, 0 failed** | 50.56 s |
+| **Backend Unit & Integration Suite** | Windows Host (Python 3.13.5, SQLite isolated) | `pytest -q --tb=short` | **108 passed, 0 failed** | 50.77 s |
+| **Backend Container Suite** | Linux Docker `proofdesk-api` (Python 3.12) | `docker exec proofdesk-api pytest -q --tb=short` | **107 passed, 1 skipped\*, 0 failed** | 49.39 s |
 | **Frontend ESLint** | Node.js / Next.js 15.5.29 | `cd frontend && npm run lint` | **0 errors, 0 warnings** | ~2 s |
 | **Frontend Production Build** | Node.js / Next.js 15.5.29 | `cd frontend && npm run build` | **10/10 routes built cleanly** | 15.0 s |
 | **Compose Spec Validation** | Docker Compose v2 | `docker compose config --quiet` | **Exit 0** | < 1 s |
@@ -27,34 +27,35 @@ All results below come from **real, locally executed runs** against the committe
 
 ---
 
-## 2. Backend Test Suite Breakdown (101 Tests)
+## 2. Backend Test Suite Breakdown (108 Tests)
 
 | Test Module | Tests | What It Verifies |
 | :--- | ---: | :--- |
 | `tests/test_api_vertical_slice.py` | 6 | End-to-end upload → extract → validate → PATCH correction → approve → audit log; `X-API-Key` & `Bearer JWT` auth; batch filters & pagination; upload size cap; zero-macro `.xlsx` cached-only reads; partial page failure isolation |
 | `tests/test_fanout_and_cascade.py` | 10 | Sub Total / Excl. GST / Before Tax never taken as total; `(RM)` currency & no false `KWD` on shoe SKUs; letterhead ignores priced items; smart LLM cascade skips clean docs & escalates incomplete/low-OCR docs; Gemini `429` exponential backoff; inline page-level fan-out splitting & duplicate-hash guards; partial page failure (`partial_success`); corrupt PDF preflight + SSE events + lazy page rendering |
-| `tests/test_gate3_fixes.py` | 4 | **20-file mixed PDF+CSV upload returns `HTTP 202` with `20 job_ids` in `< 2.0 s`**; exact OCR transcript & real `X51005200931.jpg` (`sroie_003`) extract `total = 436.20` (ignoring `GST SUMMARY`); selective `PATCH` marks **only** edited fields `method="manual"` while preserving untouched field & line-item provenance and computing honest `overall_confidence` |
+| `tests/test_gate3_fixes.py` | 4 | **20-file mixed PDF+CSV upload returns `HTTP 202` with `20 job_ids` in `< 2.0 s`**; exact OCR transcript & real `X51005200931.jpg` (`sroie_003`) extract `total = 436.20` (ignoring `GST SUMMARY`); selective `PATCH` marks **only** edited fields `method="manual"` while preserving untouched provenance; empty/unrecognised `PATCH` returns `HTTP 422` without creating empty versions |
 | `tests/test_grounding_regressions.py` | 8 | Digit-fragment grounding block (`sroie_005`); non-monetary ID lines blocked from grounding amounts; locale-aware DMY vs MDY dates; decimal parser rejects percentages/registration codes/multi-numbers; supplier letterhead filters; MYR/Ringgit normalization; multi-number OCR line isolation; LLM hallucination fallback to grounded rules value |
 | `tests/test_health.py` | 6 | `/healthz` payload & security headers; `/docs` OpenAPI availability; extraction mode auto-selection; magic-byte validation & path-traversal filename sanitization; sharded local storage isolation; all 12 ORM tables registered |
+| `tests/test_non_invoice_gate.py` | 7 | Pre-extraction document-type classifier (`invoice` / `receipt` / `other`) on `fixtures/non_invoice_task.pdf`, business letter, CV/resume, and blank form (`NOT_AN_INVOICE` + `needs_review` + all 8 scalar fields `null` with reason `"document is not an invoice"`); strict party-name rejection of prose verbs/field-name lists (`"Extract"`, `"name, subtotal, tax, total"`); prose-only confidence cap (`<= 0.45` + `LOW_CONFIDENCE_FIELD`); zero misclassification on real receipts & missing-total invoices |
 | `tests/test_pipeline.py` | 9 | Decimal/date/currency normalizers; digital PDF + multi-invoice splitting; RapidOCR on PNG/JPG/multi-frame TIFF; XLSX multi-sheet + XLS + CSV ingestion; grounding gate rejects hallucinated values; LLM timeout & invalid JSON fallback; LLM+rule agreement confidence boost; validation rules; corrupt/encrypted/empty/wrong-type rejection |
 | `tests/test_providers_and_edge_cases.py` | 28 | Parametrized decimal parsing matrix; parametrized currency symbol/code matrix (`USD`, `EUR`, `GBP`, `MYR`, `BDT`, etc.); Ollama & OpenAI-compatible provider parsing/fallback; reconciliation tolerance & missing-side CSV export; fallback vector search & snippet highlighting; OpenAPI schema coverage of all blueprint endpoints; shared-prefix party bbox disambiguation |
 | `tests/test_reconciliation.py` | 4 | Write-auth enforcement on reconciliation routes; PDF↔PDF exact/fuzzy/mismatch/missing matching; PDF↔Excel upload & CSV/XLSX export; PDF↔CSV currency-mismatch detection |
 | `tests/test_search_and_metrics.py` | 7 | Keyword search + `<mark>` snippet highlighting; semantic cosine ranking; hybrid RRF fusion combining keyword & semantic ranks; structured filters (currency, status, issues, date, amount); manual correction triggers search re-indexing; live operational `/metrics` KPIs; `file_type` document filtering |
 | `tests/test_validation_rules.py` | 19 | Clean invoice passes with 0 issues; each required field missing (`invoice_number`, `invoice_date`, `supplier_name`, `total`); ungrounded required (error) vs optional (warning); invalid numeric; non-positive total; negative amounts; line-item math tolerance; line-item sum mismatch; total math tolerance; implausible tax rate boundary; future invoice date timezone grace; currency mismatch/ambiguity; duplicate file hash self-exclusion; fuzzy duplicate date window; low-confidence field threshold |
-| **Total** | **101** | **101/101 passing on host; 100 passed / 1 skipped on Linux Docker** |
+| **Total** | **108** | **108/108 passing on host; 107 passed / 1 skipped on Linux Docker** |
 
 ### Raw Output — Host Run (`pytest -q --tb=short`)
 ```text
-........................................................................ [ 71%]
-.............................                                            [100%]
-101 passed, 3 warnings in 39.65s
+........................................................................ [ 66%]
+....................................                                     [100%]
+108 passed, 3 warnings in 50.77s
 ```
 
 ### Raw Output — Linux Docker Container (`docker exec proofdesk-api pytest -q --tb=short`)
 ```text
-..................s..................................................... [ 71%]
-.............................                                            [100%]
-100 passed, 1 skipped, 3 warnings in 50.56s
+..................s..................................................... [ 66%]
+....................................                                     [100%]
+107 passed, 1 skipped, 3 warnings in 49.39s
 ```
 
 ### Raw Output — Backend Linter (`ruff check app tests ..\eval`)

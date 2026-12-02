@@ -79,12 +79,16 @@ def _format_extraction(db: Session, ext: Extraction) -> dict[str, Any]:
         .all()
     )
 
+    not_an_invoice = any(iss.rule_code == "NOT_AN_INVOICE" and not iss.resolved for iss in issues)
+
     return {
         "id": ext.id,
         "document_id": ext.document_id,
         "version": ext.version,
         "is_current": ext.is_current,
         "overall_confidence": ext.overall_confidence,
+        "document_type": "other" if not_an_invoice else "invoice",
+        "not_an_invoice": not_an_invoice,
         "created_by": ext.created_by,
         "created_at": ext.created_at.isoformat(),
         "fields": ext.fields_meta,
@@ -254,6 +258,16 @@ def list_documents(
                 ValidationIssue.resolved.is_(False),
             )
         ).scalar_one()
+        is_not_invoice = (
+            db.execute(
+                select(func.count(ValidationIssue.id)).where(
+                    ValidationIssue.document_id == doc.id,
+                    ValidationIssue.rule_code == "NOT_AN_INVOICE",
+                    ValidationIssue.resolved.is_(False),
+                )
+            ).scalar_one()
+            > 0
+        )
 
         if has_issues is True and open_issues_count == 0:
             continue
@@ -273,6 +287,8 @@ def list_documents(
                 "status": doc.status,
                 "failure_reason": doc.failure_reason,
                 "extraction_mode": doc.extraction_mode,
+                "document_type": "other" if is_not_invoice else "invoice",
+                "not_an_invoice": is_not_invoice,
                 "open_issues_count": open_issues_count,
                 "invoice_number": ext.invoice_number if ext else None,
                 "invoice_date": ext.invoice_date.isoformat() if (ext and ext.invoice_date) else None,
@@ -326,6 +342,8 @@ def get_document_detail(
         db.execute(select(Job).where(Job.document_id == doc.id).order_by(Job.created_at.desc())).scalars().first()
     )
 
+    formatted_ext = _format_extraction(db, current_ext) if current_ext else None
+
     return {
         "id": doc.id,
         "file_id": doc.file_id,
@@ -337,6 +355,8 @@ def get_document_detail(
         "status": doc.status,
         "failure_reason": doc.failure_reason,
         "extraction_mode": doc.extraction_mode,
+        "document_type": formatted_ext["document_type"] if formatted_ext else "invoice",
+        "not_an_invoice": formatted_ext["not_an_invoice"] if formatted_ext else False,
         "created_at": doc.created_at.isoformat(),
         "updated_at": doc.updated_at.isoformat(),
         "job": {
@@ -362,7 +382,7 @@ def get_document_detail(
             }
             for p in pages
         ],
-        "extraction": _format_extraction(db, current_ext) if current_ext else None,
+        "extraction": formatted_ext,
     }
 
 

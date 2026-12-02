@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from app.pipeline.doc_classifier import classify_document_type
 from app.pipeline.grounding import ground_extraction
 from app.pipeline.llm_providers import BaseLLMProvider, get_llm_provider
 from app.pipeline.normalizers import (
@@ -166,12 +167,49 @@ def extract_invoice_from_pages(
     force_rules_only: bool = False,
     use_cascade: bool = True,
 ) -> InvoiceExtractionResult:
-    """Run full L1 (rules) -> Cascade Gate -> L2 (optional LLM) -> L3 (mandatory grounding gate) pipeline."""
+    """Run Document-Type Gate -> L1 (rules) -> Cascade Gate -> L2 (optional LLM) -> L3 (mandatory grounding)."""
+    provider = llm_provider or get_llm_provider(force_rules_only=force_rules_only)
+
+    # Layer 0: Pre-extraction document-type gate (invoice | receipt | other)
+    doc_cls = classify_document_type(pages)
+    if doc_cls.document_type == "other":
+        non_inv_field = lambda: ExtractedField(  # noqa: E731
+            value=None,
+            confidence=0.0,
+            source=None,
+            method="rule",
+            ungrounded_reason="document is not an invoice",
+        )
+        return InvoiceExtractionResult(
+            invoice_number=non_inv_field(),
+            invoice_date=non_inv_field(),
+            supplier_name=non_inv_field(),
+            customer_name=non_inv_field(),
+            subtotal=non_inv_field(),
+            tax=non_inv_field(),
+            total=non_inv_field(),
+            currency=non_inv_field(),
+            line_items=[],
+            overall_confidence=0.0,
+            extraction_mode=provider.mode,
+            llm_model=provider.model_name,
+            cascade_used_llm=False,
+            cascade_reason="skipped_not_an_invoice",
+            document_type="other",
+            document_type_confidence=doc_cls.confidence,
+            document_type_signals=doc_cls.signals,
+        )
+
     # Layer 1: Deterministic rules + layout extraction, immediately verified by Layer 3 grounding
-    rules_result = extract_from_pages_rules(pages)
+    rules_result = extract_from_pages_rules(pages).model_copy(
+        update={
+            "document_type": doc_cls.document_type,
+            "document_type_confidence": doc_cls.confidence,
+            "document_type_signals": doc_cls.signals,
+        }
+    )
     grounded_rules = ground_extraction(rules_result, pages)
 
-    provider = llm_provider or get_llm_provider(force_rules_only=force_rules_only)
     agreement: dict[str, bool] = {}
 
     if provider.mode != "rules_only":
@@ -215,6 +253,13 @@ def extract_invoice_from_pages(
                 full_text=full_text,
                 mode=provider.mode,
                 model_name=provider.model_name,
+            )
+            merged = merged.model_copy(
+                update={
+                    "document_type": doc_cls.document_type,
+                    "document_type_confidence": doc_cls.confidence,
+                    "document_type_signals": doc_cls.signals,
+                }
             )
             # Layer 3: Ground merged result; recover any field where LLM hallucinated if rules had a grounded value
             grounded = ground_extraction(merged, pages, method_agreement=agreement)

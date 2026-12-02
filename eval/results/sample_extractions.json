@@ -426,7 +426,7 @@
       ]
     },
     "extraction": {
-      "overall_confidence": 0.9152,
+      "overall_confidence": 0.9127,
       "extraction_mode": "rules_only",
       "llm_model": null,
       "fields": {
@@ -439,7 +439,7 @@
         },
         "invoice_date": {
           "value": "2026-07-07",
-          "confidence": 0.8978,
+          "confidence": 0.8979,
           "method": "rule",
           "source": {
             "page": 1,
@@ -507,15 +507,15 @@
         },
         "tax": {
           "value": "16.62",
-          "confidence": 0.9189,
+          "confidence": 0.9013,
           "method": "rule",
           "source": {
             "page": 1,
             "bbox": [
-              0.1009,
-              0.50694,
+              0.1019,
+              0.5076,
               0.44655,
-              0.52809
+              0.52743
             ],
             "snippet": "TOTAL GST @6%: RM 16.62",
             "cell_ref": null

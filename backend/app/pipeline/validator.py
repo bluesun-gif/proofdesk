@@ -43,6 +43,22 @@ def validate_extraction(
     ref_today = today or date.today()
     scalars = extraction.scalar_fields()
 
+    # 0. Pre-extraction non-invoice gate
+    if extraction.document_type == "other":
+        issues.append(
+            ValidationIssueResult(
+                rule_code="NOT_AN_INVOICE",
+                severity="error",
+                field_name=None,
+                message="This document doesn't look like an invoice or receipt",
+                details={
+                    "document_type": "other",
+                    "signals": extraction.document_type_signals,
+                },
+            )
+        )
+        return issues, True
+
     # 1. Missing required fields & ungrounded rejections
     for field_name in REQUIRED_FIELDS:
         field = scalars[field_name]

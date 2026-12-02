@@ -144,6 +144,143 @@ _COMPANY_SUFFIX_RE = re.compile(
     re.IGNORECASE,
 )
 
+_PARTY_FIELD_LIST_VOCAB = {
+    "name",
+    "subtotal",
+    "tax",
+    "total",
+    "vat",
+    "gst",
+    "date",
+    "number",
+    "currency",
+    "amount",
+    "price",
+    "quantity",
+    "qty",
+    "description",
+    "items",
+    "item",
+    "line",
+    "invoice",
+    "receipt",
+    "supplier",
+    "customer",
+    "vendor",
+    "client",
+    "buyer",
+    "seller",
+}
+
+_PARTY_BANNED_SINGLE_WORDS = {
+    "invoice",
+    "receipt",
+    "document",
+    "summary",
+    "details",
+    "notes",
+    "description",
+    "scenario",
+    "assignment",
+    "deliverables",
+    "requirements",
+    "task",
+    "project",
+    "extract",
+    "extracted",
+    "return",
+    "build",
+    "design",
+    "implement",
+    "submit",
+    "please",
+    "verify",
+    "handle",
+    "process",
+    "create",
+    "update",
+    "delete",
+    "review",
+    "check",
+    "evaluate",
+    "write",
+    "total",
+    "subtotal",
+    "tax",
+    "amount",
+    "date",
+    "name",
+    "page",
+    "copy",
+    "draft",
+    "paid",
+    "cash",
+    "card",
+    "user",
+    "admin",
+    "cashier",
+    "from",
+    "to",
+    "bill",
+    "supplier",
+    "customer",
+    "vendor",
+    "client",
+    "buyer",
+    "none",
+    "null",
+    "unknown",
+    "n/a",
+}
+
+_PARTY_PROSE_STOPWORDS = {
+    "the",
+    "that",
+    "which",
+    "where",
+    "with",
+    "into",
+    "should",
+    "must",
+    "without",
+    "including",
+    "between",
+    "through",
+    "using",
+    "manually",
+    "automatically",
+    "extract",
+    "validate",
+    "implement",
+    "please",
+    "verify",
+    "enter",
+    "information",
+    "internal",
+    "systems",
+    "employees",
+    "candidate",
+    "candidates",
+}
+
+
+def _is_prose_sentence_line(line: str) -> bool:
+    """Return True if a line looks like body prose rather than a header/label/address line."""
+    stripped = line.strip()
+    words = stripped.split()
+    if len(words) >= 12:
+        return True
+    lower_words = [w.strip(".,;:()[]{}\"'").lower() for w in words]
+    prose_hits = sum(1 for w in lower_words if w in _PARTY_PROSE_STOPWORDS)
+    if prose_hits >= 2 and not _COMPANY_SUFFIX_RE.search(stripped):
+        return True
+    # Comma-separated list of schema/field words (e.g. "supplier name, customer name, subtotal, tax, total")
+    if stripped.count(",") >= 2:
+        field_hits = sum(1 for w in lower_words if w in _PARTY_FIELD_LIST_VOCAB)
+        if field_hits >= 3:
+            return True
+    return False
+
 
 def _clean_party_name(raw: str) -> str | None:
     text = raw.strip(" :-\t|,*#")
@@ -172,8 +309,44 @@ def _clean_party_name(raw: str) -> str | None:
 
     if _HEADER_SKIP_RE.match(text):
         return None
-    if text.lower() in {"invoice", "tax invoice", "receipt", "bill to", "from", "supplier", "customer", "copy"}:
+
+    lowered = text.lower()
+    if lowered in {"invoice", "tax invoice", "receipt", "bill to", "from", "supplier", "customer", "copy"}:
         return None
+
+    tokens = [t.strip(".,;:()[]{}\"'") for t in text.split() if t.strip(".,;:()[]{}\"'")]
+    if not tokens:
+        return None
+    lower_tokens = [t.lower() for t in tokens]
+
+    # Reject all-lowercase strings (e.g. "name, subtotal, tax, total" or prose fragments)
+    if text == lowered and not _COMPANY_SUFFIX_RE.search(text):
+        return None
+
+    # Reject comma lists of schema/field names (e.g. "name, subtotal, tax, total")
+    if text.count(",") >= 2 and sum(1 for t in lower_tokens if t in _PARTY_FIELD_LIST_VOCAB) >= 2:
+        return None
+    if len(tokens) >= 2 and all(t in _PARTY_FIELD_LIST_VOCAB for t in lower_tokens):
+        return None
+
+    # Reject banned common single words / imperative verbs (e.g. "Extract", "Return", "Task")
+    if len(tokens) == 1:
+        tok = lower_tokens[0]
+        if tok in _PARTY_BANNED_SINGLE_WORDS or tok in _PARTY_FIELD_LIST_VOCAB:
+            return None
+        # Reject lowercase single words completely
+        if tokens[0][0].islower():
+            return None
+
+    # Reject paragraph/prose sentences masquerading as a party name
+    if len(tokens) > 8 and not _COMPANY_SUFFIX_RE.search(text):
+        return None
+    prose_hits = sum(1 for t in lower_tokens if t in _PARTY_PROSE_STOPWORDS)
+    if prose_hits >= 2 and not _COMPANY_SUFFIX_RE.search(text):
+        return None
+    if lower_tokens[0] in {"extract", "return", "build", "design", "implement", "write", "submit", "please", "verify"}:
+        return None
+
     return text[:180]
 
 
@@ -240,16 +413,29 @@ def _extract_parties(
 
     for idx, (page_num, line) in enumerate(lines):
         stripped = line.strip()
-        if not stripped:
+        if not stripped or _is_prose_sentence_line(stripped):
             continue
 
-        if re.search(r"\bbill\s*to\b|\bcustomer\b", stripped, re.IGNORECASE) and re.search(
-            r"\bfrom\b|\bsupplier\b|\bvendor\b", stripped, re.IGNORECASE
+        # Only split two-column "From: ... Bill To: ..." lines when explicit structured labels
+        # appear (never prose sentences mentioning "supplier" and "customer").
+        if re.match(r"^(?:from|supplier|vendor|seller|billed\s*from)\s*[:\-]", stripped, re.IGNORECASE) and re.search(
+            r"(?:\s{2,}|\|)\s*(?:bill\s*to|billed\s*to|sold\s*to|customer|buyer)\s*[:\-]?",
+            stripped,
+            re.IGNORECASE,
         ):
-            parts = re.split(r"(?=\bbill\s*to\b|\bcustomer\b)", stripped, maxsplit=1, flags=re.IGNORECASE)
+            parts = re.split(
+                r"(?=\b(?:bill\s*to|billed\s*to|sold\s*to|customer|buyer)\s*[:\-]?)",
+                stripped,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )
             if len(parts) == 2:
-                left_val = re.sub(r"^(?:from|supplier|vendor)\s*[:\-]?\s*", "", parts[0], flags=re.I)
-                right_val = re.sub(r"^(?:bill\s*to|customer)\s*[:\-]?\s*", "", parts[1], flags=re.I)
+                left_val = re.sub(
+                    r"^(?:from|supplier|vendor|seller|billed\s*from)\s*[:\-]?\s*", "", parts[0], flags=re.I
+                )
+                right_val = re.sub(
+                    r"^(?:bill\s*to|billed\s*to|sold\s*to|customer|buyer)\s*[:\-]?\s*", "", parts[1], flags=re.I
+                )
                 if supplier[0] is None:
                     c_left = _clean_party_name(left_val)
                     if c_left:
@@ -268,9 +454,10 @@ def _extract_parties(
                     supplier = (inline, page_num, stripped)
                 elif idx + 1 < len(lines):
                     nxt_page, nxt_line = lines[idx + 1]
-                    nxt = _clean_party_name(nxt_line)
-                    if nxt:
-                        supplier = (nxt, nxt_page, nxt_line.strip())
+                    if not _is_prose_sentence_line(nxt_line):
+                        nxt = _clean_party_name(nxt_line)
+                        if nxt:
+                            supplier = (nxt, nxt_page, nxt_line.strip())
 
         if customer[0] is None:
             m_cus = _CUSTOMER_LABELS.match(stripped)
@@ -280,16 +467,17 @@ def _extract_parties(
                     customer = (inline, page_num, stripped)
                 elif idx + 1 < len(lines):
                     nxt_page, nxt_line = lines[idx + 1]
-                    nxt = _clean_party_name(nxt_line)
-                    if nxt:
-                        customer = (nxt, nxt_page, nxt_line.strip())
+                    if not _is_prose_sentence_line(nxt_line):
+                        nxt = _clean_party_name(nxt_line)
+                        if nxt:
+                            customer = (nxt, nxt_page, nxt_line.strip())
 
     # Letterhead heuristic for supplier when no explicit label appeared:
     # Pass 1: strongly prefer a line with a recognized company suffix (SDN BHD, Ltd., Inc., Corp., etc.)
     if supplier[0] is None:
         for page_num, line in lines[:10]:
             stripped = line.strip()
-            if not stripped or len(stripped) > 95 or "@" in stripped:
+            if not stripped or len(stripped) > 95 or "@" in stripped or _is_prose_sentence_line(stripped):
                 continue
             if re.search(r"\b\d[\d,]*\.\d{2}\b", stripped):
                 continue
@@ -299,11 +487,11 @@ def _extract_parties(
                     supplier = (cand, page_num, stripped)
                     break
 
-    # Pass 2: fallback to first clean non-address, non-noise letterhead line
+    # Pass 2: fallback to first clean non-address, non-prose letterhead line
     if supplier[0] is None:
         for page_num, line in lines[:8]:
             stripped = line.strip()
-            if not stripped or len(stripped) > 85 or "@" in stripped:
+            if not stripped or len(stripped) > 85 or "@" in stripped or _is_prose_sentence_line(stripped):
                 continue
             if re.match(r"^\d+[\s,]", stripped) or re.search(r"\b\d[\d,]*\.\d{2}\b", stripped):
                 continue

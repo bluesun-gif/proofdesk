@@ -336,6 +336,8 @@ export default function ReviewWorkspacePage() {
 
   const ext = doc.extraction;
   const issues = ext?.validation_issues || [];
+  const notAnInvoiceIssue = issues.find((i) => i.rule_code === "NOT_AN_INVOICE" && !i.resolved);
+  const isNotAnInvoice = Boolean(doc.not_an_invoice || ext?.not_an_invoice || notAnInvoiceIssue);
   const hasPageViewer = doc.pages.length > 0 && doc.pages.some((p) => p.has_image);
   const currentPageIdx = Math.max(0, doc.pages.findIndex((p) => p.page_number === activePage));
 
@@ -358,6 +360,11 @@ export default function ReviewWorkspacePage() {
             <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${statusBadgeClass(doc.status)}`}>
               {doc.status}
             </span>
+            {isNotAnInvoice && (
+              <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-800 dark:text-rose-300">
+                Not an invoice
+              </span>
+            )}
             {ext && (
               <span className="rounded-full border border-border bg-well px-2 py-0.5 font-mono text-[10px] text-muted">
                 v{ext.version} · {doc.extraction_mode}
@@ -458,6 +465,29 @@ export default function ReviewWorkspacePage() {
       {doc.status === "failed" && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-800 dark:text-red-300">
           <strong>Ingestion Failed:</strong> {doc.failure_reason || "Unreadable or unsupported document"}
+        </div>
+      )}
+
+      {isNotAnInvoice && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 shadow-sm flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between"
+        >
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-rose-800 dark:text-rose-200">
+                NOT_AN_INVOICE
+              </span>
+              <h2 className="text-sm font-semibold text-rose-900 dark:text-rose-200">
+                {notAnInvoiceIssue?.message || "This document doesn't look like an invoice or receipt"}
+              </h2>
+            </div>
+            <p className="text-xs text-rose-900/85 dark:text-rose-200/85">
+              ProofDesk&apos;s pre-extraction document-type gate classified this file as a non-invoice document, so all
+              fields were intentionally left empty (<code className="font-mono">null</code>, reason:{" "}
+              <code className="font-mono">document is not an invoice</code>) instead of guessing from prose text.
+            </p>
+          </div>
         </div>
       )}
 
