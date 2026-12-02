@@ -63,6 +63,11 @@ export default function ReviewWorkspacePage() {
   // Panels
   const [showHistory, setShowHistory] = useState<boolean>(false);
   const [showJson, setShowJson] = useState<boolean>(false);
+  const jsonPanelRef = useRef<HTMLDivElement | null>(null);
+  // The JSON inspector renders at the bottom of a long page: bring it into view when opened.
+  useEffect(() => {
+    if (showJson) jsonPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [showJson]);
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
 
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -1022,7 +1027,11 @@ export default function ReviewWorkspacePage() {
 
           {/* 6. Raw Grounded Extraction JSON Inspector */}
           {showJson && ext && (
-            <div className="rounded-xl border border-border bg-surface p-4 shadow-sm space-y-2">
+            <div
+              ref={jsonPanelRef}
+              data-testid="json-inspector"
+              className="scroll-mt-20 rounded-xl border border-border bg-surface p-4 shadow-sm space-y-2"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold">Grounded Extraction JSON</h2>
                 <button
