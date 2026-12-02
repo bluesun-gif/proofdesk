@@ -47,6 +47,14 @@ class Settings(BaseSettings):
     )
     force_async_dispatch: bool = Field(default=False, alias="PROOFDESK_FORCE_ASYNC_DISPATCH")
 
+    # Outgoing Webhooks (n8n / Make / Zapier / ERP automation)
+    webhook_url: str = Field(default="", alias="PROOFDESK_WEBHOOK_URL")
+    webhook_secret: str = Field(default="", alias="PROOFDESK_WEBHOOK_SECRET")
+    webhook_timeout_seconds: float = Field(default=8.0, alias="PROOFDESK_WEBHOOK_TIMEOUT_SECONDS")
+    webhook_max_attempts: int = Field(default=3, alias="PROOFDESK_WEBHOOK_MAX_ATTEMPTS")
+    webhook_allow_private_urls: bool = Field(default=True, alias="PROOFDESK_WEBHOOK_ALLOW_PRIVATE_URLS")
+    frontend_public_url: str = Field(default="http://localhost:3000", alias="PROOFDESK_FRONTEND_URL")
+
     # Optional pluggable LLM providers (zero keys => rules_only mode)
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-3.1-flash-lite", alias="GEMINI_MODEL")

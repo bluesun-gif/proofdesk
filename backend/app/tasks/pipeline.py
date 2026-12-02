@@ -30,6 +30,7 @@ from app.pipeline.search_index import build_searchable_text, embed_texts
 from app.pipeline.service import _load_existing_fingerprints, _persist_extraction_and_validation, get_storage
 from app.pipeline.types import ParsedPage, WordBox
 from app.pipeline.validator import ExistingInvoiceFingerprint
+from app.pipeline.webhooks import emit_document_webhooks
 from app.security import detect_mime_from_bytes, sanitize_filename
 from app.storage.base import StorageBackend
 
@@ -250,6 +251,7 @@ def finalize_fanout_core(
                 "done": True,
             },
         )
+        emit_document_webhooks(db, [doc], job_id=job_id, settings=settings)
         return {"job_id": job_id, "status": "failed", "document_ids": [doc.id]}
 
     page_groups = split_pages_into_invoices(parsed_pages)
@@ -382,6 +384,7 @@ def finalize_fanout_core(
             "done": True,
         },
     )
+    emit_document_webhooks(db, [d for d, _, _ in created_docs], job_id=job_id, settings=settings)
 
     return {
         "job_id": job_id,
@@ -746,6 +749,7 @@ def process_stored_file_core(
                 "done": True,
             },
         )
+        emit_document_webhooks(db, [doc], job_id=job_id, settings=settings)
         return {
             "file_id": file_rec.id,
             "job_id": job_id,
@@ -889,6 +893,7 @@ def process_stored_file_core(
             "done": True,
         },
     )
+    emit_document_webhooks(db, created_docs, job_id=job_id, settings=settings)
 
     return {
         "file_id": file_rec.id,

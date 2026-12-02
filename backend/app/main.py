@@ -14,6 +14,7 @@ from app.api.routes.jobs import router as jobs_router
 from app.api.routes.metrics import router as metrics_router
 from app.api.routes.reconciliations import router as reconciliations_router
 from app.api.routes.search import router as search_router
+from app.api.routes.webhooks import router as webhooks_router
 from app.config import get_settings
 from app.db import models  # noqa: F401
 from app.db.base import Base
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(search_router)
     app.include_router(reconciliations_router)
     app.include_router(metrics_router)
+    app.include_router(webhooks_router)
 
     @app.get("/", include_in_schema=False)
     def root() -> dict[str, str]:
