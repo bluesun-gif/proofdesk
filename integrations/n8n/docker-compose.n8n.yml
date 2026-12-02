@@ -1,0 +1,32 @@
+# Optional n8n overlay for ProofDesk outgoing webhook automation.
+# Usage from repository root:
+#   docker compose -f docker-compose.yml -f integrations/n8n/docker-compose.n8n.yml up -d
+#
+# Then open http://localhost:5678, import integrations/n8n/proofdesk_invoice_automation.json,
+# activate it, and register http://n8n:5678/webhook/proofdesk-events via POST /api/v1/webhooks.
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: proofdesk-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: UTC
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      PROOFDESK_API_URL: http://api:8000
+      PROOFDESK_API_KEY: ${PROOFDESK_API_KEY:-proofdesk-dev-key-change-me}
+      PROOFDESK_WEBHOOK_SECRET: ${PROOFDESK_WEBHOOK_SECRET:-change-me-shared-webhook-secret}
+    volumes:
+      - proofdesk_n8n_data:/home/node/.n8n
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  proofdesk_n8n_data:

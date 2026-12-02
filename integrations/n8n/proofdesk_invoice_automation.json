@@ -1,0 +1,464 @@
+{
+  "name": "ProofDesk Invoice Automation (HMAC Verified)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proofdesk-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "node-webhook-trigger",
+      "name": "ProofDesk Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        320
+      ],
+      "webhookId": "proofdesk-events"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.PROOFDESK_WEBHOOK_SECRET || 'change-me-shared-webhook-secret';\nconst toleranceSec = Number($env.PROOFDESK_WEBHOOK_TOLERANCE_SECONDS || 300);\n\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sigHeader = headers['x-proofdesk-signature'] || headers['X-ProofDesk-Signature'] || '';\n\n// Reconstruct raw body bytes (prefer rawBody Buffer when available)\nlet rawBody = '';\nif (item.binary && item.binary.data) {\n  rawBody = Buffer.from(item.binary.data.data, 'base64').toString('utf8');\n} else if (typeof item.json.rawBody === 'string') {\n  rawBody = item.json.rawBody;\n} else {\n  rawBody = JSON.stringify(item.json.body || {});\n}\n\nconst parts = {};\nfor (const segment of String(sigHeader).split(',')) {\n  const idx = segment.indexOf('=');\n  if (idx > 0) {\n    parts[segment.slice(0, idx).trim()] = segment.slice(idx + 1).trim();\n  }\n}\n\nlet signatureValid = false;\nlet verifyReason = 'ok';\n\nif (!parts.t || !parts.v1) {\n  verifyReason = 'missing_signature_header';\n} else {\n  const ts = Number(parts.t);\n  const now = Math.floor(Date.now() / 1000);\n  if (!Number.isFinite(ts) || Math.abs(now - ts) > toleranceSec) {\n    verifyReason = 'timestamp_out_of_window';\n  } else {\n    const expected = crypto\n      .createHmac('sha256', secret)\n      .update(`${ts}.${rawBody}`, 'utf8')\n      .digest('hex');\n    const a = Buffer.from(expected, 'utf8');\n    const b = Buffer.from(parts.v1, 'utf8');\n    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {\n      signatureValid = true;\n    } else {\n      verifyReason = 'signature_mismatch';\n    }\n  }\n}\n\nconst payload = item.json.body || {};\nreturn [\n  {\n    json: {\n      signature_valid: signatureValid,\n      verify_reason: verifyReason,\n      event: payload.event || headers['x-proofdesk-event'] || 'unknown',\n      delivery_id: payload.delivery_id || headers['x-proofdesk-delivery'] || null,\n      job_id: payload.job_id || null,\n      document: payload.document || {},\n      extraction: payload.extraction || {},\n      validation_issues: payload.validation_issues || []\n    }\n  }\n];"
+      },
+      "id": "node-verify-hmac",
+      "name": "Verify HMAC-SHA256 Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-sig-valid",
+              "leftValue": "={{ $json.signature_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-if-signature",
+      "name": "Signature Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        680,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Invalid webhook signature', reason: $json.verify_reason }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "node-respond-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "document.extracted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "document.approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "clean_invoice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "document.needs_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "needs_review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "document.failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-event",
+      "name": "Route by Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        940,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-route",
+              "name": "route",
+              "value": "clean_ledger",
+              "type": "string"
+            },
+            {
+              "id": "a-inv-no",
+              "name": "invoice_number",
+              "value": "={{ $json.extraction.invoice_number }}",
+              "type": "string"
+            },
+            {
+              "id": "a-inv-date",
+              "name": "invoice_date",
+              "value": "={{ $json.extraction.invoice_date }}",
+              "type": "string"
+            },
+            {
+              "id": "a-supplier",
+              "name": "supplier_name",
+              "value": "={{ $json.extraction.supplier_name }}",
+              "type": "string"
+            },
+            {
+              "id": "a-total",
+              "name": "total",
+              "value": "={{ $json.extraction.total }}",
+              "type": "string"
+            },
+            {
+              "id": "a-currency",
+              "name": "currency",
+              "value": "={{ $json.extraction.currency }}",
+              "type": "string"
+            },
+            {
+              "id": "a-doc-id",
+              "name": "document_id",
+              "value": "={{ $json.document.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a-review-url",
+              "name": "review_url",
+              "value": "={{ $json.document.review_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-format-clean",
+      "name": "Format Clean Ledger Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r-route",
+              "name": "route",
+              "value": "review_queue",
+              "type": "string"
+            },
+            {
+              "id": "r-subject",
+              "name": "alert_subject",
+              "value": "={{ '[ProofDesk Review Needed] ' + ($json.document.filename || $json.document.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "r-issues",
+              "name": "issue_codes",
+              "value": "={{ ($json.validation_issues || []).map(i => i.rule_code).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "r-url",
+              "name": "review_url",
+              "value": "={{ $json.document.review_url }}",
+              "type": "string"
+            },
+            {
+              "id": "r-doc-id",
+              "name": "document_id",
+              "value": "={{ $json.document.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-build-review",
+      "name": "Build Review Alert Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-route",
+              "name": "route",
+              "value": "failure_triage",
+              "type": "string"
+            },
+            {
+              "id": "f-reason",
+              "name": "failure_reason",
+              "value": "={{ $json.document.failure_reason || 'Unknown ingestion failure' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-doc-id",
+              "name": "document_id",
+              "value": "={{ $json.document.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-build-failure",
+      "name": "Build Failure Alert Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, route: $json.route || 'acknowledged', document_id: $json.document_id || null, invoice_number: $json.invoice_number || null, issue_codes: $json.issue_codes || null }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-respond-200",
+      "name": "Respond 200 Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "ProofDesk Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC-SHA256 Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC-SHA256 Signature": {
+      "main": [
+        [
+          {
+            "node": "Signature Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature Valid?": {
+      "main": [
+        [
+          {
+            "node": "Route by Event Type",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Event Type": {
+      "main": [
+        [
+          {
+            "node": "Format Clean Ledger Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Review Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Failure Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Clean Ledger Row": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Review Alert Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Failure Alert Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "proofdesk"
+    },
+    {
+      "name": "document-ai"
+    }
+  ]
+}

@@ -42,6 +42,7 @@ from app.pipeline.types import (
     ParsedPage,
 )
 from app.pipeline.validator import ExistingInvoiceFingerprint, validate_extraction
+from app.pipeline.webhooks import emit_document_webhooks
 from app.security import detect_mime_from_bytes, sanitize_filename
 from app.storage.base import StorageBackend
 from app.storage.local import LocalStorageBackend
@@ -350,6 +351,7 @@ def ingest_and_process_file(
         job.finished_at = _utcnow()
         _log_job_event(db, job, "parse", doc.failure_reason or "Parse failed", level="error")
         db.commit()
+        emit_document_webhooks(db, [doc], job_id=job.id, settings=cfg)
         return {
             "file_id": file_rec.id,
             "job_id": job.id,
@@ -455,6 +457,7 @@ def ingest_and_process_file(
         payload={"document_ids": [d.id for d in created_docs]},
     )
     db.commit()
+    emit_document_webhooks(db, created_docs, job_id=job.id, settings=cfg)
 
     return {
         "file_id": file_rec.id,

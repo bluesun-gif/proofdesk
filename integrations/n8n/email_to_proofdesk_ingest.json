@@ -1,0 +1,82 @@
+{
+  "name": "ProofDesk Email & Upload Intake to API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proofdesk-intake",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-intake-trigger",
+      "name": "Invoice Intake Webhook (or Swap with IMAP Email Trigger)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        280
+      ],
+      "webhookId": "proofdesk-intake"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.PROOFDESK_API_URL || 'http://api:8000') + '/api/v1/documents' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.PROOFDESK_API_KEY || 'proofdesk-dev-key-change-me' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-upload-proofdesk",
+      "name": "Upload Attachment to ProofDesk API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Invoice Intake Webhook (or Swap with IMAP Email Trigger)": {
+      "main": [
+        [
+          {
+            "node": "Upload Attachment to ProofDesk API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "proofdesk"
+    },
+    {
+      "name": "intake"
+    }
+  ]
+}

@@ -26,6 +26,7 @@ from app.db.models import (
 from app.db.session import get_db
 from app.pipeline.parsers.pdf_parser import render_single_pdf_page_png
 from app.pipeline.service import apply_manual_correction, get_storage
+from app.pipeline.webhooks import emit_document_webhooks
 from app.security import require_write_auth
 from app.tasks.pipeline import DEFAULT_CHUNK_SIZE, dispatch_pending_document_tasks, enqueue_document_job
 
@@ -480,6 +481,7 @@ def approve_document(
     document_id: str,
     actor: str = Depends(require_write_auth),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     doc = db.get(Document, document_id)
     if doc is None:
@@ -489,6 +491,7 @@ def approve_document(
 
     doc.status = "approved"
     db.commit()
+    emit_document_webhooks(db, [doc], settings=settings, override_event="document.approved")
     return {"document_id": doc.id, "status": doc.status, "approved_by": actor}
 
 
