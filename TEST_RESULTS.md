@@ -132,4 +132,34 @@ Executed against the live Docker Compose stack (`proofdesk-api`, `proofdesk-work
 
 ## 5. Fresh-Clone Quickstart Test (Clean Empty Folder)
 
-*(Pending execution on committed `HEAD` — exact measured run log appended immediately after Step 8.)*
+Executed word-for-word per [`README.md`](README.md) from committed `HEAD` (`d70fdc4`) into a clean empty temporary directory, with `GEMINI_API_KEY` unset (zero-key default) and fresh Docker volumes:
+
+```bash
+git clone <repo> <empty-dir>
+cd <empty-dir>
+cp .env.example .env
+docker compose up -d --build
+```
+
+- **Cold-cache fresh-clone boot (first build in clean folder, full `pip install` + `npm install` + `next build` + Alembic migrations):** all 5 containers (`postgres`, `redis`, `api`, `worker`, `web`) reached `Up (healthy)` in **~7 min 35 s** (under the 10-minute bar, zero manual fixes).
+- **Warm-cache fresh-clone boot + full end-to-end smoke test:**
+  - `git clone`: `2.02 s`
+  - `cp .env.example .env` + `docker compose up -d --build` → all 5 containers `Up (healthy)`: **`54.99 s`** (`57.47 s` total from clone).
+  - **`GET http://localhost:8000/healthz`:** `HTTP 200` — `status: "ok"`, `extraction_mode: "rules_only"`, `database: "postgresql (pgvector enabled)"`, `redis: "connected"`, `worker: "1 worker(s) online"`.
+  - **`GET http://localhost:8000/docs`:** `HTTP 200`.
+  - **`GET http://localhost:3000`:** `HTTP 200`.
+  - **Live end-to-end smoke upload on empty DB (`POST /api/v1/documents` with `fresh_smoke.csv`):**
+    - Returned **`HTTP 202 Accepted`** in **`630.3 ms`** with `job_id`.
+    - Celery worker processed asynchronously (`job_final_status: "succeeded"`).
+    - `GET /api/v1/documents` returned `total: 1` (`INV-FRESH-001`, `Fresh Clone Supplies Ltd.`, `USD 440.00`).
+    - `GET /api/v1/search?q=Fresh+Clone&mode=hybrid` returned `1` hit.
+  - Temporary fresh-clone stack, volumes, and folder were torn down cleanly (`docker compose down -v`) after verification.
+
+```text
+NAME                 IMAGE                     COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+proofdesk-api        proofdesk-backend:local   "/app/entrypoint.sh …"   api        47 seconds ago   Up 38 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+proofdesk-postgres   pgvector/pgvector:pg16    "docker-entrypoint.s…"   postgres   47 seconds ago   Up 46 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+proofdesk-redis      redis:7-alpine            "docker-entrypoint.s…"   redis      47 seconds ago   Up 45 seconds (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+proofdesk-web        proofdesk-web:local       "docker-entrypoint.s…"   web        46 seconds ago   Up 14 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+proofdesk-worker     proofdesk-backend:local   "/app/entrypoint.sh …"   worker     47 seconds ago   Up 39 seconds (healthy)   8000/tcp
+```
