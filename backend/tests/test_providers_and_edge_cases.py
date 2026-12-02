@@ -256,3 +256,23 @@ def test_grounding_distinguishes_shared_prefix_party_boxes_and_skips_year_split_
     # Supplier spans all 3 words on line 1 (x1=0.38); Customer spans all 3 words on line 4 (x1=0.33)
     assert grounded.supplier_name.source.bbox == [0.17, 0.05, 0.38, 0.07]
     assert grounded.customer_name.source.bbox == [0.14, 0.17, 0.33, 0.19]
+
+
+def test_log_redaction_hides_api_keys_in_formatted_urls() -> None:
+    """httpx logs request URLs via %-args; a Gemini ?key=... must never reach the log output."""
+    import logging
+
+    from app.logging_config import PIIRedactionFilter
+
+    record = logging.LogRecord(
+        "httpx", logging.INFO, __file__, 1, 'HTTP Request: POST %s "%s"',
+        (
+            "https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=AQ.FAKEKEYFORTESTS0000000000000",
+            "HTTP/1.1 200 OK",
+        ),
+        None,
+    )
+    PIIRedactionFilter().filter(record)
+    out = record.getMessage()
+    assert "FAKEKEY" not in out and "?key=[REDACTED_TOKEN]" in out
+    assert "HTTP/1.1 200 OK" in out

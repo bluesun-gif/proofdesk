@@ -242,3 +242,17 @@ def test_llm_hallucination_falls_back_to_grounded_rules_value() -> None:
     assert res.total.value == Decimal("240.00")
     assert res.total.source is not None
     assert res.invoice_number.value == "INV-REAL-88"
+
+
+def test_receipt_date_glued_to_time_still_grounds() -> None:
+    """Thermal OCR glues the time onto the date ('18/01/201817:09:21'); the real date must still ground."""
+    from app.pipeline.grounding import _ground_date_value
+
+    text = "ORD #90 -REG#19- 18/01/201817:09:21\nTakeOut Total (incl GST) 38.90"
+    page = ParsedPage(page_number=1, width=600, height=900, text=text, ocr_used=True)
+    src, _conf = _ground_date_value(date(2018, 1, 18), [page], text)
+    assert src is not None
+    assert "18/01/2018" in (src.snippet or "")
+    # A date that is not on the receipt must still be rejected.
+    missing, _ = _ground_date_value(date(2018, 1, 19), [page], text)
+    assert missing is None
