@@ -22,6 +22,7 @@ ProofDesk handles financial documents (invoices, receipts, ERP ledgers) from unt
 - **Server-Side API Proxy (`frontend/src/app/api/proxy/[...path]/route.ts`):** The browser never receives `PROOFDESK_API_KEY`; Next.js injects `X-API-Key` strictly on the server side when forwarding requests and streaming SSE/images to FastAPI.
 - **CORS Allow-List:** Restricted via `PROOFDESK_CORS_ORIGINS` (default `http://localhost:3000,http://127.0.0.1:3000`).
 - **Secrets Hygiene:** `.env` is gitignored; `.env.example` holds placeholder defaults only. In production deployments, replace `PROOFDESK_API_KEY`, `PROOFDESK_JWT_SECRET`, and Postgres credentials with high-entropy secrets from a vault/secret manager.
+- **Production Fail-Fast Guard (`backend/app/config.py`):** With `PROOFDESK_ENV=production`, the API refuses to start if `PROOFDESK_API_KEY` (<24 chars) or `PROOFDESK_JWT_SECRET` (<32 chars) are still the documented dev values, if webhooks are enabled without a 32+ char `PROOFDESK_WEBHOOK_SECRET`, or if private-network webhook targets are allowed. Covered by `tests/test_production_config_guard.py`.
 - **Least-Privilege Containers:** Both `proofdesk-api`/`proofdesk-worker` (`proofdesk` UID) and `proofdesk-web` (`nextjs` UID `1001`) execute as non-root Linux users.
 
 ---
@@ -34,7 +35,7 @@ ProofDesk handles financial documents (invoices, receipts, ERP ledgers) from unt
 
 ---
 
-## 4. Dependency Vulnerability Audit Results (2026-12-02)
+## 4. Dependency Vulnerability Audit Results (re-run 2026-12-03)
 
 ### Python Backend (`pip-audit`)
 - **Command:** `pip-audit --desc off` (after upgrading `Pillow>=13.0.0` and `pytest>=9.0.3` in `backend/requirements.txt` & `backend/pyproject.toml`)
@@ -43,10 +44,8 @@ ProofDesk handles financial documents (invoices, receipts, ERP ledgers) from unt
 
 ### Frontend (`npm audit --omit=dev`)
 - **Command:** `cd frontend && npm audit --omit=dev`
-- **Result:** **`2` transitive vulnerabilities (1 moderate, 1 high)** inside Next.js 15's bundled `node_modules/next/node_modules/postcss <=8.5.22` (`GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`).
-- **Risk Assessment & Mitigation:**
-  - ProofDesk does **not** process untrusted user CSS or source maps through PostCSS at runtime — PostCSS runs **strictly at Docker build time** on ProofDesk's own static Tailwind stylesheets (`globals.css`).
-  - Upstream remediation requires a breaking major upgrade to `next@16.4.6` (`npm audit fix --force`); tracked for post-evaluation upgrade once Next.js 16 ESLint/App Router migration is scheduled.
+- **Result (2026-12-03):** **`found 0 vulnerabilities`.**
+- *(The 2026-12-02 audit flagged Next.js 15's bundled `postcss <=8.5.22` (`GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`). Fixed without a breaking Next.js major upgrade by pinning `postcss@^8.5.34` through npm `overrides`; `npm run build` re-verified.)*
 
 ---
 

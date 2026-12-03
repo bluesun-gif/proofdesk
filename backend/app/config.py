@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ExtractionMode = Literal["rules_only", "gemini", "ollama", "openai_compatible"]
@@ -63,6 +63,24 @@ class Settings(BaseSettings):
     openai_compat_base_url: str = Field(default="", alias="OPENAI_COMPAT_BASE_URL")
     openai_compat_api_key: str = Field(default="", alias="OPENAI_COMPAT_API_KEY")
     openai_compat_model: str = Field(default="", alias="OPENAI_COMPAT_MODEL")
+
+    @model_validator(mode="after")
+    def _refuse_default_secrets_in_production(self) -> "Settings":
+        """Fail fast if a production deployment still uses the documented dev secrets."""
+        if self.proofdesk_env.strip().lower() not in {"production", "prod"}:
+            return self
+        problems = []
+        if "change-me" in self.api_key or len(self.api_key) < 24:
+            problems.append("PROOFDESK_API_KEY must be a random value of at least 24 characters")
+        if "change-me" in self.jwt_secret or len(self.jwt_secret) < 32:
+            problems.append("PROOFDESK_JWT_SECRET must be a random value of at least 32 characters")
+        if self.webhook_url.strip() and len(self.webhook_secret) < 32:
+            problems.append("PROOFDESK_WEBHOOK_SECRET must be at least 32 characters when webhooks are enabled")
+        if self.webhook_allow_private_urls:
+            problems.append("PROOFDESK_WEBHOOK_ALLOW_PRIVATE_URLS must be false in production")
+        if problems:
+            raise ValueError("Unsafe production configuration: " + "; ".join(problems))
+        return self
 
     @property
     def cors_origins(self) -> list[str]:
