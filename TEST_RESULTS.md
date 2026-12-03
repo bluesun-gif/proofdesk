@@ -2,6 +2,8 @@
 
 All results below come from **real, locally executed runs** against the committed codebase (`main` branch, `2026-12-02`). No numbers are estimated or mocked except where a unit test explicitly stubs an external LLM or Celery `.delay()` broker for speed and determinism.
 
+> **Latest run (2026-12-03, `main` @ `8be6740`):** host suite **122 passed, 0 failed** (99.89 s, Windows, Python 3.13.5). This adds the webhook/n8n tests from PR #2 and the production-config guard tests from PR #3; GitHub Actions CI (backend pytest, frontend build, compose validation) is green. `npm audit --omit=dev` reports 0 vulnerabilities and `pip-audit` reports none. The detailed tables below are the 2026-12-02 baseline (108 tests).
+
 ---
 
 ## 1. Summary Matrix
